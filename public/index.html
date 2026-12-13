@@ -410,6 +410,18 @@
 
     <div class="footer">
         <p data-campaign-footer>Campaign management for game masters and players</p>
+        <p id="app-version" hidden></p>
     </div>
+    <script>
+        fetch('/api/health')
+            .then(response => response.ok ? response.json() : null)
+            .then(health => {
+                if (!health?.version) return;
+                const versionLine = document.getElementById('app-version');
+                versionLine.textContent = `Version ${health.version}`;
+                versionLine.hidden = false;
+            })
+            .catch(() => {}); // The version is informational; leave it hidden if unavailable.
+    </script>
 </body>
 </html>

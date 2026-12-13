@@ -8,6 +8,7 @@ require('dotenv').config();
 const { getDatabase, closeDatabase } = require('./database/connection');
 const { runMigrations } = require('./database/migrate');
 const { errorHandler } = require('./middleware/errorHandler');
+const { version } = require('../package.json');
 
 // Import routes
 const characterRoutes = require('./routes/characters');
@@ -82,7 +83,7 @@ app.use('/api/system/content', systemContentRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
-    res.json({ status: 'ok', message: 'DM Helper API is running' });
+    res.json({ status: 'ok', message: 'DM Helper API is running', version });
 });
 
 // Serve the landing page on root
