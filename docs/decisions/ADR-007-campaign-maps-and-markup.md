@@ -3,7 +3,7 @@
 Status: Accepted
 Date: 2026-12-16
 Decision owners: Patrick
-Related tasks and contracts: TASK-050 (proposed)
+Related tasks and contracts: TASK-050
 
 ## Context
 

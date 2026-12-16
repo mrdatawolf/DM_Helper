@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/navigation.css">
     <link rel="stylesheet" href="/css/dark-theme.css">
+    <link rel="stylesheet" href="/css/maps.css">
     <style>
         .shadow-controls {
             display: flex;
@@ -83,6 +84,7 @@
             <button class="tab-btn" data-tab="claims">Claims Rankings</button>
             <button class="tab-btn" data-tab="journal">Journal</button>
             <button class="tab-btn" data-tab="story-arcs">Story Arcs</button>
+            <button class="tab-btn" data-tab="maps">Maps</button>
             <button class="tab-btn" data-tab="primal-patterns">Primal Patterns</button>
         </nav>
 
@@ -223,6 +225,15 @@
             </div>
         </div>
 
+        <!-- Maps Tab -->
+        <div id="maps-tab" class="tab-content">
+            <div class="tab-header">
+                <h2>Maps</h2>
+                <button class="btn-primary" onclick="openMapForm()">+ Upload Map</button>
+            </div>
+            <div id="maps-list" class="grid"></div>
+        </div>
+
         <!-- Story Arcs Tab -->
         <div id="story-arcs-tab" class="tab-content">
             <div class="tab-header">
@@ -317,5 +328,6 @@
     <script type="module" src="/js/dm/dm-story-arc-editor.js"></script>
     <script type="module" src="/js/dm/dm-story-beats.js"></script>
     <script type="module" src="/js/dm/dm-scenes-combats.js"></script>
+    <script type="module" src="/js/dm/dm-maps.js"></script>
 </body>
 </html>

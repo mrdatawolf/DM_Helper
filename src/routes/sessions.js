@@ -4,6 +4,7 @@ const { getDatabase } = require('../database/connection');
 const { authenticate, requireCampaignMembership, requireCampaignRole } = require('../middleware/auth');
 const { asyncHandler } = require('../middleware/errorHandler');
 const { buildUpdateQuery } = require('../utils/buildUpdateQuery');
+const { isDM } = require('./tracker-shared');
 
 router.use(authenticate, requireCampaignMembership);
 
@@ -67,7 +68,7 @@ router.get('/', asyncHandler((req, res) => {
             WHERE sc.session_id = ? AND sc.campaign_id = ? AND cc.campaign_id = ?
         `).all(s.id, req.campaign.id, req.campaign.id);
     }
-    attachSessionChapters(db, req.campaign.id, rows);
+    if (isDM(req.user, req.campaign)) attachSessionChapters(db, req.campaign.id, rows);
 
     res.json(rows);
 }));
@@ -96,11 +97,15 @@ router.get('/:id', asyncHandler((req, res) => {
         WHERE sc.session_id = ? AND sc.campaign_id = ? AND cc.campaign_id = ?
     `).all(req.params.id, req.campaign.id, req.campaign.id);
 
-    session.beats = db.prepare(`
-        SELECT b.* FROM beats b
-        JOIN session_beats sb ON sb.beat_id = b.id
-        WHERE sb.session_id = ? AND sb.campaign_id = ? AND b.campaign_id = ?
-    `).all(req.params.id, req.campaign.id, req.campaign.id);
+    // Planned beats, chapters, and arcs are DM material, as in the arcs and beats routes.
+    if (isDM(req.user, req.campaign)) {
+        session.beats = db.prepare(`
+            SELECT b.* FROM beats b
+            JOIN session_beats sb ON sb.beat_id = b.id
+            WHERE sb.session_id = ? AND sb.campaign_id = ? AND b.campaign_id = ?
+        `).all(req.params.id, req.campaign.id, req.campaign.id);
+        attachSessionChapters(db, req.campaign.id, [session]);
+    }
 
     session.npcs = db.prepare(`
         SELECT n.id, n.name, n.creature_type, sn.context
@@ -108,8 +113,6 @@ router.get('/:id', asyncHandler((req, res) => {
         JOIN session_npcs sn ON sn.npc_id = n.id
         WHERE sn.session_id = ? AND sn.campaign_id = ? AND n.campaign_id = ?
     `).all(req.params.id, req.campaign.id, req.campaign.id);
-
-    attachSessionChapters(db, req.campaign.id, [session]);
 
     res.json(session);
 }));

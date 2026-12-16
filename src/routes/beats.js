@@ -1,14 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const { getDatabase } = require('../database/connection');
-const { authenticate, requireCampaignMembership, requireCampaignRole } = require('../middleware/auth');
+const { authenticate, requireCampaignRole } = require('../middleware/auth');
 const { asyncHandler } = require('../middleware/errorHandler');
 
-// Write operations require a logged-in DM; reads stay open
-router.use(authenticate, requireCampaignMembership);
-router.use((req, res, next) => req.method === 'GET'
-    ? next()
-    : requireCampaignRole('dm')(req, res, next));
+// DM only, reads included: these rows carry private notes and unrevealed plot.
+router.use(authenticate, requireCampaignRole('dm'));
 
 function withAssignments(db, campaignId, beat) {
     beat.assignments = db.prepare(`

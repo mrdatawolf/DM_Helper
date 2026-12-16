@@ -60,6 +60,13 @@ production-grade SaaS tenant hardening are outside this architecture's scope.
   independently testable module — a plain function, not a class or a new
   architectural layer. Reach for this per-case rather than building a
   general model layer (see ADR-002).
+- **Campaign maps** (ADR-007): `src/routes/maps.js` owns maps and their marks and
+  filters both by role before responding; `src/utils/mapImages.js` stores images
+  in `MAP_UPLOAD_DIR`, outside `public/`, so they are only served through the
+  authenticated route. `public/js/maps/` is the viewer both dashboards share.
+- **`public/js/dm/dm-story-drafts.js`**: keeps unsaved Story Arcs text, focus, and
+  cursor across re-renders, and runs saves one at a time. New text boxes on that
+  tab should opt in with `data-draft-key` and save through `saveBoxes`.
 - **`public/dm-dashboard.html`, `public/player-dashboard.html`**: the two main
   views, each loading a sequence of plain `<script>` tags (no bundler, no
   `type="module"`).

@@ -1,7 +1,7 @@
 # TASK-049: Stop the Story Arcs tab losing what the DM types
 
 Owner role: Implementer
-Assigned agent:
+Assigned agent: Claude
 Proposed by: Claude
 Proposed date: 2026-12-16
 Approved by: Patrick
@@ -57,14 +57,14 @@ Failed saves are also only logged to the browser console.
 
 ## Acceptance criteria
 
-- [ ] Editing one box and immediately typing in another keeps all text in both,
+- [x] Editing one box and immediately typing in another keeps all text in both,
       on screen and in the database, and focus stays in the second box.
-- [ ] Two campaigns can each save and reload their own Grand Narrative, and
+- [x] Two campaigns can each save and reload their own Grand Narrative, and
       neither sees the other's.
-- [ ] Grand Narrative saves on a freshly initialized database.
-- [ ] An existing Grand Narrative survives the migration unchanged.
-- [ ] An outside click on a Story Arcs modal with unsaved text does not lose it.
-- [ ] A failed save shows a message and leaves the text in the box.
+- [x] Grand Narrative saves on a freshly initialized database.
+- [x] An existing Grand Narrative survives the migration unchanged.
+- [x] An outside click on a Story Arcs modal with unsaved text does not lose it.
+- [x] A failed save shows a message and leaves the text in the box.
 
 ## Validation requirements
 
@@ -82,4 +82,25 @@ None.
 
 ## Implementation handoff
 
-Not started.
+Implemented by Claude, 2026-12-16. Ready for review.
+
+- Migration `020-grand-narrative-per-campaign.js` replaces the single-row table
+  with one row per campaign. The `PUT` route now creates the row when missing.
+- `PUT /api/arcs/:id` is now a partial update: fields left out of the request
+  keep their stored value, so two quick saves cannot overwrite each other.
+- `dm-story-drafts.js` (new) saves a box without rebuilding the tab, shows
+  "Saving… / Saved / Not saved", and preserves unsaved text, focus, and cursor
+  when something else does rebuild it.
+- The arc, chapter, and beat modals ask before discarding typed text. Closing the
+  browser tab with unsaved text also warns.
+- Switching arcs is refused while the open arc has text that failed to save.
+
+Validated: new tests in `tests/story-arcs.test.js` and
+`tests/migration.test.js`; 13 browser checks in Chromium covering each criterion,
+including a simulated failed save. The migration was rehearsed on a copy of
+`dm_helper.db.pre-task-014-backup-20260831`: the existing Grand Narrative was
+unchanged, with no foreign-key violations. A current production copy was not
+available.
+
+Deviation: `schema.sql` was not changed. `grand_narrative`, like the other story
+tables, is defined only by migrations.

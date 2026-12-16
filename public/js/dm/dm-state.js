@@ -27,6 +27,7 @@ export const state = {
     storyArcs: [],
     activeArcId: null,
     beats: [],
+    maps: [],
     npcs: [],
     grandNarrative: {},
 };

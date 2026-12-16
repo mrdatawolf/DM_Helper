@@ -4,6 +4,7 @@ node_modules
 *.db
 *.db-journal
 dm_helper.db.*
+map_uploads
 npm-debug.log*
 docs
 tests

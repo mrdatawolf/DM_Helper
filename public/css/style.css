@@ -1205,6 +1205,9 @@ header h1 {
    .form-group textarea, whose min-heights it overrides at equal specificity. */
 textarea.story-textbox { min-height: 66vh; }
 
+.save-status { min-height: 1.3em; font-size: 0.8rem; color: #7f8c8d; }
+.save-status-failed { color: #e74c3c; font-weight: 600; }
+
 .arc-empty {
     text-align: center;
     padding: 40px 20px;

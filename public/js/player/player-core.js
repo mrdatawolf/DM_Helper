@@ -7,6 +7,7 @@ import { applyGuideGate } from './player-wizard.js';
 import { loadJournalEntries } from './player-journal.js';
 import { syncSpoilerButton, loadVisitedShadows } from './player-shadows.js';
 import { syncCreatureSpoilerButton, loadCreatures } from './player-creatures.js';
+import { loadPlayerMaps } from './player-maps.js';
 import { loadStoryTimeline } from './player-session-tracker.js';
 
 // Human label for imprint values: 0/1 booleans or legacy strings like "Basic"
@@ -102,6 +103,8 @@ function switchTab(tabName) {
     } else if (tabName === 'creatures') {
         syncCreatureSpoilerButton();
         loadCreatures();
+    } else if (tabName === 'maps') {
+        loadPlayerMaps();
     } else if (tabName === 'sessions') {
         loadStoryTimeline();
     }

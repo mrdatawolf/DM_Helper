@@ -1,13 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const { getDatabase } = require('../database/connection');
-const { authenticate, requireCampaignMembership, requireCampaignRole } = require('../middleware/auth');
+const { authenticate, requireCampaignRole } = require('../middleware/auth');
 const { asyncHandler } = require('../middleware/errorHandler');
 
-router.use(authenticate, requireCampaignMembership);
-router.use((req, res, next) => req.method === 'GET'
-    ? next()
-    : requireCampaignRole('dm')(req, res, next));
+// DM only, reads included: these rows carry private notes and unrevealed plot.
+router.use(authenticate, requireCampaignRole('dm'));
 
 function characterBelongsToCampaign(db, characterId, campaignId) {
     return characterId == null || Boolean(db.prepare(
@@ -19,7 +17,7 @@ function characterBelongsToCampaign(db, characterId, campaignId) {
 
 router.get('/grand-narrative', asyncHandler((req, res) => {
     const db = getDatabase();
-    res.json(db.prepare('SELECT * FROM grand_narrative WHERE id = 1 AND campaign_id = ?')
+    res.json(db.prepare('SELECT * FROM grand_narrative WHERE campaign_id = ?')
         .get(req.campaign.id) || {});
 }));
 
@@ -27,13 +25,15 @@ router.put('/grand-narrative', asyncHandler((req, res) => {
     const db = getDatabase();
     const { title, summary, factions, dm_notes } = req.body;
     db.prepare(`
-        UPDATE grand_narrative
-        SET title = ?, summary = ?, factions = ?, dm_notes = ?,
+        INSERT INTO grand_narrative (campaign_id, title, summary, factions, dm_notes)
+        VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(campaign_id) DO UPDATE SET
+            title = excluded.title, summary = excluded.summary,
+            factions = excluded.factions, dm_notes = excluded.dm_notes,
             updated_at = CURRENT_TIMESTAMP
-        WHERE id = 1 AND campaign_id = ?
-    `).run(title || 'The Grand Narrative', summary || null, factions || null, dm_notes || null,
-        req.campaign.id);
-    res.json(db.prepare('SELECT * FROM grand_narrative WHERE id = 1 AND campaign_id = ?')
+    `).run(req.campaign.id, title || 'The Grand Narrative', summary || null, factions || null,
+        dm_notes || null);
+    res.json(db.prepare('SELECT * FROM grand_narrative WHERE campaign_id = ?')
         .get(req.campaign.id));
 }));
 
@@ -117,25 +117,31 @@ router.get('/:id', asyncHandler((req, res) => {
     res.json({ ...arc, chapters });
 }));
 
+// Partial update: a field left out of the body keeps its stored value, so two
+// boxes saved close together cannot overwrite each other with stale text.
 router.put('/:id', asyncHandler((req, res) => {
     const db = getDatabase();
-    if (!db.prepare('SELECT id FROM story_arcs WHERE id = ? AND campaign_id = ?')
-        .get(req.params.id, req.campaign.id)) {
-        return res.status(404).json({ error: 'Arc not found' });
+    const existing = db.prepare('SELECT * FROM story_arcs WHERE id = ? AND campaign_id = ?')
+        .get(req.params.id, req.campaign.id);
+    if (!existing) return res.status(404).json({ error: 'Arc not found' });
+
+    const next = { ...existing };
+    for (const field of ['character_id', 'title', 'theme', 'description', 'status', 'dm_notes', 'order_index']) {
+        if (req.body[field] !== undefined) next[field] = req.body[field];
     }
-    const { character_id, title, theme, description, status, dm_notes, order_index } = req.body;
-    if (!characterBelongsToCampaign(db, character_id, req.campaign.id)) {
+    if (!next.title) return res.status(400).json({ error: 'Title is required' });
+    if (!characterBelongsToCampaign(db, next.character_id || null, req.campaign.id)) {
         return res.status(404).json({ error: 'Character not found' });
     }
     db.prepare(`
         UPDATE story_arcs
         SET character_id = ?, title = ?, theme = ?, description = ?, status = ?, dm_notes = ?,
-            order_index  = COALESCE(?, order_index),
+            order_index  = ?,
             updated_at   = CURRENT_TIMESTAMP
         WHERE id = ? AND campaign_id = ?
     `).run(
-        character_id || null, title, theme ?? null, description || null,
-        status, dm_notes || null, order_index ?? null,
+        next.character_id || null, next.title, next.theme || null, next.description || null,
+        next.status, next.dm_notes || null, next.order_index ?? existing.order_index,
         req.params.id, req.campaign.id
     );
     const arc = db.prepare(`

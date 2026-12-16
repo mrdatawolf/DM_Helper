@@ -50,6 +50,8 @@ players, not a public multi-tenant SaaS product.
 - Player dashboard: character sheet viewing/editing (within DM-granted limits),
   gear/powers/familiars, known shadows, journal, session tracker, character
   creation wizard.
+- Campaign maps: the DM uploads a map image, attaches it to a shadow, arc, or
+  chapter, marks it up, shares it with players, and can let them mark it too.
 - JWT-based authentication with DM/admin/super-admin role distinctions.
 - A spoiler system so the DM can mark shadows/NPCs as hidden-until-revealed.
 - Multiple campaigns in one deployment, each owned and run by a DM with its own
@@ -64,8 +66,9 @@ players, not a public multi-tenant SaaS product.
 - Real-time/live collaboration (no websockets; standard request/response).
 - Mobile native apps — the frontend is server-rendered static HTML + vanilla JS
   intended to work in a desktop or mobile browser, not a packaged app.
-- General-purpose VTT features (maps, tokens, dice-rolling automation beyond
-  what player-dice.js already provides).
+- General-purpose VTT features (tokens, grids, fog of war, live cursors,
+  dice-rolling automation beyond what player-dice.js already provides). Story
+  maps with shared markup are included; see ADR-007.
 
 ## Constraints
 

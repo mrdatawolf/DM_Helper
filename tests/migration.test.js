@@ -424,3 +424,27 @@ test('018 backfills existing campaigns and is idempotent without resetting one-s
         assert.throws(() => db.exec('UPDATE campaigns SET kind = NULL'), { code: 'SQLITE_CONSTRAINT_NOTNULL' });
     } finally { db.close(); }
 });
+
+test('020 gives each campaign its own grand narrative and preserves the existing one', () => {
+    const { up } = require('../src/database/migrations/020-grand-narrative-per-campaign');
+    const db = new Database(':memory:');
+    db.pragma('foreign_keys = ON');
+    db.exec(fs.readFileSync(path.join(__dirname, '../src/database/schema.sql'), 'utf8'));
+    features(db);
+    db.exec(`
+        ALTER TABLE grand_narrative ADD COLUMN campaign_id INTEGER REFERENCES campaigns(id);
+        INSERT INTO campaigns (id, name, system_id) VALUES (1, 'One', 'dnd5e'), (2, 'Two', 'dnd5e');
+        INSERT INTO grand_narrative (id, title, summary, factions, dm_notes, updated_at, campaign_id)
+        VALUES (1, 'Shattering', 'Sum', 'Fac', 'Notes', '2026-01-02 03:04:05', 1);
+    `);
+    const before = db.prepare('SELECT * FROM grand_narrative').get();
+
+    up(db);
+    assert.doesNotThrow(() => up(db), '020 must be idempotent');
+    const after = db.prepare('SELECT * FROM grand_narrative').all();
+    assert.strictEqual(after.length, 1);
+    for (const key of Object.keys(before)) assert.strictEqual(after[0][key], before[key], key);
+
+    db.prepare("INSERT INTO grand_narrative (campaign_id, summary) VALUES (2, 'Second')").run();
+    assert.throws(() => db.prepare('INSERT INTO grand_narrative (campaign_id) VALUES (2)').run(), /UNIQUE/);
+});

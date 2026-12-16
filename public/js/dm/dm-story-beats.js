@@ -79,7 +79,7 @@ function openCreateBeatModal() {
             </select>
         </div>` : ''}
         <button class="btn-primary" onclick="handleCreateBeat()" style="width:100%;margin-top:8px;">Create Beat</button>
-    `);
+    `, { guardUnsaved: true });
 }
 
 async function handleCreateBeat() {
@@ -114,7 +114,7 @@ async function toggleBeatComplete(beatId, completed) {
         await loadStoryArcs();
         if (state.activeArcId) selectArc(state.activeArcId);
     } catch (err) {
-        console.error('Failed to toggle beat:', err);
+        showToast('Failed to update beat: ' + err.message);
     }
 }
 
@@ -232,7 +232,7 @@ async function unassignBeat(beatId, chapterId) {
         await loadStoryArcs();
         if (state.activeArcId) selectArc(state.activeArcId);
     } catch (err) {
-        console.error('Failed to unassign beat:', err);
+        showToast('Failed to remove beat from chapter: ' + err.message);
     }
 }
 

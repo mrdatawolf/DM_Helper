@@ -1,5 +1,7 @@
 import { state } from './dm-state.js';
 import { closeModal, showModal } from './dm-modal-utils.js';
+import { hasUnsavedDrafts, keepDrafts, loadSettled, pendingSaves, saveBoxes, saveStatus } from './dm-story-drafts.js';
+import { renderArcMaps } from './dm-maps.js';
 import { loadStoryArcs } from './dm-story-arcs.js';
 import { renderBeatsPool } from './dm-story-beats.js';
 const ARC_STATUS_LABELS     = { planned: 'Planned', active: 'Active', dormant: 'Dormant', completed: 'Completed' };
@@ -43,7 +45,7 @@ function renderArcRows() {
                     const done     = a.chapter_done  || 0;
                     const pct      = total ? Math.round((done / total) * 100) : 0;
                     const isActive = a.id === state.activeArcId;
-                    return `<div class="arc-card${isActive ? ' active' : ''}" onclick="selectArc(${a.id})">
+                    return `<div class="arc-card${isActive ? ' active' : ''}" onclick="selectArc(${a.id}, true)">
                         <div class="arc-status arc-status-${a.status}">${ARC_STATUS_LABELS[a.status] || a.status}</div>
                         <div class="arc-card-title">${escHtml(a.title)}</div>
                         <div class="arc-beat-bar-wrap"><div class="arc-beat-bar" style="width:${pct}%"></div></div>
@@ -57,13 +59,25 @@ function renderArcRows() {
 
 // ── Arc Detail ─────────────────────────────────────────────────
 
-async function selectArc(id) {
+// Cards pass scroll = true. After a save or refresh of the arc already on screen
+// the page stays where the DM left it.
+async function selectArc(id, scroll = id !== state.activeArcId) {
+    if (id !== state.activeArcId) {
+        await pendingSaves();
+        if (hasUnsavedDrafts(document.getElementById('arc-detail-view'))) {
+            showToast('This arc has text that could not be saved. Click in the box and out again to retry before switching.', 'error');
+            return;
+        }
+    }
     state.activeArcId = id;
     renderArcRows();
     try {
-        const arc = await apiFetch(`/api/arcs/${id}`);
-        renderArcDetail(arc);
-        document.getElementById('arc-detail-view')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        const arc = await loadSettled(() => apiFetch(`/api/arcs/${id}`));
+        if (state.activeArcId !== id) return; // another arc was picked meanwhile
+        keepDrafts(() => renderArcDetail(arc));
+        if (scroll) {
+            document.getElementById('arc-detail-view')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
     } catch (err) {
         console.error('Failed to load arc detail:', err);
     }
@@ -91,22 +105,28 @@ function renderArcDetail(arc) {
         </div>
 
         <textarea class="arc-theme-field story-textbox" rows="2"
-            onblur="saveArcField(${arc.id}, 'theme', this.value)"
+            data-draft-key="arc-${arc.id}-theme"
+                        onblur="saveArcField(${arc.id}, 'theme', this)"
             placeholder="A poetic tagline for this arc…">${escHtml(arc.theme || '')}</textarea>
+        ${saveStatus(`arc-${arc.id}-theme`)}
 
         <div class="arc-detail-body">
             <div>
                 <div class="arc-section">
                     <h4>Description</h4>
                     <textarea class="arc-field story-textbox" rows="3"
-                        onblur="saveArcField(${arc.id}, 'description', this.value)"
+                        data-draft-key="arc-${arc.id}-description"
+                        onblur="saveArcField(${arc.id}, 'description', this)"
                         placeholder="What is this arc about?">${escHtml(arc.description || '')}</textarea>
+        ${saveStatus(`arc-${arc.id}-description`)}
                 </div>
                 <div class="arc-section">
                     <h4>DM Notes <span style="font-weight:400;font-size:0.8rem;color:#aaa;">(private)</span></h4>
                     <textarea class="arc-field story-textbox" rows="4"
-                        onblur="saveArcField(${arc.id}, 'dm_notes', this.value)"
+                        data-draft-key="arc-${arc.id}-dm_notes"
+                        onblur="saveArcField(${arc.id}, 'dm_notes', this)"
                         placeholder="Secrets, foreshadowing, hooks…">${escHtml(arc.dm_notes || '')}</textarea>
+        ${saveStatus(`arc-${arc.id}-dm_notes`)}
                 </div>
             </div>
 
@@ -120,6 +140,7 @@ function renderArcDetail(arc) {
                         ${arc.chapters.map((ch, i) => renderChapterItem(arc.id, ch, i)).join('')}
                     </div>` : '<div class="arc-empty-small">No chapters yet — add the first episode of this arc.</div>'}
                 </div>
+                <div id="arc-maps">${renderArcMaps(arc.id)}</div>
             </div>
         </div>
     </div>`;
@@ -195,7 +216,7 @@ function openCreateArcModal(presetCharId) {
                 style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;"></textarea>
         </div>
         <button class="btn-primary" onclick="handleCreateArc()" style="width:100%;margin-top:8px;">Create Arc</button>
-    `);
+    `, { guardUnsaved: true });
 }
 
 async function handleCreateArc() {
@@ -223,6 +244,7 @@ async function handleCreateArc() {
 }
 
 async function openEditArcModal(arcId) {
+    await pendingSaves(); // clicking Edit may just have saved a box
     const arc = state.storyArcs.find(a => a.id === arcId);
     if (!arc) return;
     const charOptions = state.characters.map(c =>
@@ -265,7 +287,7 @@ async function openEditArcModal(arcId) {
                 style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;">${escHtml(arc.dm_notes || '')}</textarea>
         </div>
         <button class="btn-primary" onclick="handleEditArc(${arcId})" style="width:100%;margin-top:8px;">Save Changes</button>
-    `);
+    `, { guardUnsaved: true });
 }
 
 async function handleEditArc(arcId) {
@@ -293,36 +315,31 @@ async function handleEditArc(arcId) {
 }
 
 async function updateArcStatus(arcId, status) {
-    const arc = state.storyArcs.find(a => a.id === arcId);
-    if (!arc) return;
     try {
         await apiFetch(`/api/arcs/${arcId}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ character_id: arc.character_id, title: arc.title,
-                theme: arc.theme, description: arc.description, dm_notes: arc.dm_notes, status })
+            body: JSON.stringify({ status })
         });
         await loadStoryArcs();
-        selectArc(arcId);
     } catch (err) {
-        console.error('Failed to update arc status:', err);
+        showToast('Failed to update arc status: ' + err.message);
     }
 }
 
-async function saveArcField(arcId, field, value) {
-    const arc = state.storyArcs.find(a => a.id === arcId);
-    if (!arc) return;
-    try {
-        await apiFetch(`/api/arcs/${arcId}`, {
+// Saves one box in place. The tab is not rebuilt, so the DM can keep typing in
+// the next box.
+function saveArcField(arcId, field, el) {
+    const value = el.value;
+    return saveBoxes([el], async () => {
+        const saved = await apiFetch(`/api/arcs/${arcId}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ character_id: arc.character_id, title: arc.title,
-                theme: arc.theme, description: arc.description, dm_notes: arc.dm_notes, status: arc.status, [field]: value })
+            body: JSON.stringify({ [field]: value })
         });
-        await loadStoryArcs();
-    } catch (err) {
-        console.error('Failed to save arc field:', err);
-    }
+        const arc = state.storyArcs.find(a => a.id === arcId);
+        if (arc) arc[field] = saved[field];
+    });
 }
 
 async function deleteArc(arcId) {
@@ -358,7 +375,7 @@ function openAddChapterModal(arcId) {
                 style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;"></textarea>
         </div>
         <button class="btn-primary" onclick="handleAddChapter(${arcId})" style="width:100%;margin-top:8px;">Add Chapter</button>
-    `);
+    `, { guardUnsaved: true });
 }
 
 async function handleAddChapter(arcId) {
@@ -392,7 +409,7 @@ async function updateChapterStatus(arcId, chapterId, status) {
         await loadStoryArcs();
         selectArc(arcId);
     } catch (err) {
-        console.error('Failed to update chapter status:', err);
+        showToast('Failed to update chapter status: ' + err.message);
     }
 }
 
@@ -440,7 +457,7 @@ async function openEditChapterModal(arcId, chapterId) {
             </div>
             <button class="btn-primary" onclick="handleEditChapter(${arcId}, ${chapterId})"
                 style="width:100%;margin-top:8px;">Save Changes</button>
-        `);
+        `, { guardUnsaved: true });
     } catch (err) {
         showToast('Failed to load chapter: ' + err.message);
     }
