@@ -90,7 +90,7 @@ function renderArcDetail(arc) {
             <button class="btn-danger btn-sm"    onclick="deleteArc(${arc.id})">Delete</button>
         </div>
 
-        <textarea class="arc-theme-field" rows="2"
+        <textarea class="arc-theme-field story-textbox" rows="2"
             onblur="saveArcField(${arc.id}, 'theme', this.value)"
             placeholder="A poetic tagline for this arc…">${escHtml(arc.theme || '')}</textarea>
 
@@ -98,13 +98,13 @@ function renderArcDetail(arc) {
             <div>
                 <div class="arc-section">
                     <h4>Description</h4>
-                    <textarea class="arc-field" rows="3"
+                    <textarea class="arc-field story-textbox" rows="3"
                         onblur="saveArcField(${arc.id}, 'description', this.value)"
                         placeholder="What is this arc about?">${escHtml(arc.description || '')}</textarea>
                 </div>
                 <div class="arc-section">
                     <h4>DM Notes <span style="font-weight:400;font-size:0.8rem;color:#aaa;">(private)</span></h4>
-                    <textarea class="arc-field" rows="4"
+                    <textarea class="arc-field story-textbox" rows="4"
                         onblur="saveArcField(${arc.id}, 'dm_notes', this.value)"
                         placeholder="Secrets, foreshadowing, hooks…">${escHtml(arc.dm_notes || '')}</textarea>
                 </div>
@@ -172,7 +172,7 @@ function openCreateArcModal(presetCharId) {
         </div>
         <div class="form-group">
             <label>Theme <span style="font-weight:400;font-size:0.8rem;color:#aaa;">(poetic tagline)</span></label>
-            <textarea id="arc-theme" rows="2" placeholder="A poetic one-line hook for this arc…"
+            <textarea class="story-textbox" id="arc-theme" rows="2" placeholder="A poetic one-line hook for this arc…"
                 style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;font-style:italic;"></textarea>
         </div>
         <div class="form-group">
@@ -186,12 +186,12 @@ function openCreateArcModal(presetCharId) {
         </div>
         <div class="form-group">
             <label>Description</label>
-            <textarea id="arc-desc" rows="3" placeholder="What is this arc about?"
+            <textarea class="story-textbox" id="arc-desc" rows="3" placeholder="What is this arc about?"
                 style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;"></textarea>
         </div>
         <div class="form-group">
             <label>DM Notes (private)</label>
-            <textarea id="arc-notes" rows="2" placeholder="Secrets, hooks…"
+            <textarea class="story-textbox" id="arc-notes" rows="2" placeholder="Secrets, hooks…"
                 style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;"></textarea>
         </div>
         <button class="btn-primary" onclick="handleCreateArc()" style="width:100%;margin-top:8px;">Create Arc</button>
@@ -243,7 +243,7 @@ async function openEditArcModal(arcId) {
         </div>
         <div class="form-group">
             <label>Theme <span style="font-weight:400;font-size:0.8rem;color:#aaa;">(poetic tagline)</span></label>
-            <textarea id="arc-edit-theme" rows="2"
+            <textarea class="story-textbox" id="arc-edit-theme" rows="2"
                 style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;font-style:italic;"
                 placeholder="A poetic one-line hook for this arc…">${escHtml(arc.theme || '')}</textarea>
         </div>
@@ -256,12 +256,12 @@ async function openEditArcModal(arcId) {
         </div>
         <div class="form-group">
             <label>Description</label>
-            <textarea id="arc-edit-desc" rows="3"
+            <textarea class="story-textbox" id="arc-edit-desc" rows="3"
                 style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;">${escHtml(arc.description || '')}</textarea>
         </div>
         <div class="form-group">
             <label>DM Notes (private)</label>
-            <textarea id="arc-edit-notes" rows="2"
+            <textarea class="story-textbox" id="arc-edit-notes" rows="2"
                 style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;">${escHtml(arc.dm_notes || '')}</textarea>
         </div>
         <button class="btn-primary" onclick="handleEditArc(${arcId})" style="width:100%;margin-top:8px;">Save Changes</button>
@@ -349,12 +349,12 @@ function openAddChapterModal(arcId) {
         </div>
         <div class="form-group">
             <label>Description</label>
-            <textarea id="chapter-desc" rows="3" placeholder="More detail…"
+            <textarea class="story-textbox" id="chapter-desc" rows="3" placeholder="More detail…"
                 style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;"></textarea>
         </div>
         <div class="form-group">
             <label>DM Notes (private)</label>
-            <textarea id="chapter-notes" rows="2" placeholder="Hidden context, triggers…"
+            <textarea class="story-textbox" id="chapter-notes" rows="2" placeholder="Hidden context, triggers…"
                 style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;"></textarea>
         </div>
         <button class="btn-primary" onclick="handleAddChapter(${arcId})" style="width:100%;margin-top:8px;">Add Chapter</button>
@@ -428,13 +428,13 @@ async function openEditChapterModal(arcId, chapterId) {
             </div>
             <div class="form-group">
                 <label>Description</label>
-                <textarea id="ch-edit-desc" rows="3"
+                <textarea class="story-textbox" id="ch-edit-desc" rows="3"
                     style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;"
                     placeholder="What happens in this chapter?">${escHtml(ch.description || '')}</textarea>
             </div>
             <div class="form-group">
                 <label>DM Notes</label>
-                <textarea id="ch-edit-notes" rows="3"
+                <textarea class="story-textbox" id="ch-edit-notes" rows="3"
                     style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;"
                     placeholder="Hidden context, triggers, foreshadowing…">${escHtml(ch.dm_notes || '')}</textarea>
             </div>

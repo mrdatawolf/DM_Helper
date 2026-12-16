@@ -1200,6 +1200,11 @@ header h1 {
 }
 .arc-theme-field::placeholder { color: #c5b89a; font-style: italic; }
 
+/* Every textarea on the Story Arcs tab and in its modals: about two thirds of
+   the browser window. Must follow .arc-field, .arc-theme-field, and
+   .form-group textarea, whose min-heights it overrides at equal specificity. */
+textarea.story-textbox { min-height: 66vh; }
+
 .arc-empty {
     text-align: center;
     padding: 40px 20px;

@@ -62,12 +62,12 @@ function openCreateBeatModal() {
         </div>
         <div class="form-group">
             <label>Description</label>
-            <textarea id="beat-desc" rows="2" placeholder="More detail…"
+            <textarea class="story-textbox" id="beat-desc" rows="2" placeholder="More detail…"
                 style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;"></textarea>
         </div>
         <div class="form-group">
             <label>DM Notes (private)</label>
-            <textarea id="beat-notes" rows="2" placeholder="Hidden context, triggers…"
+            <textarea class="story-textbox" id="beat-notes" rows="2" placeholder="Hidden context, triggers…"
                 style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;"></textarea>
         </div>
         ${chapterOptions.length ? `

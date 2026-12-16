@@ -25,20 +25,20 @@ function renderGrandNarrative() {
             <div class="gn-two-col">
                 <div class="arc-section">
                     <h4>Summary</h4>
-                    <textarea class="arc-field" rows="5" id="gn-summary-input"
+                    <textarea class="arc-field story-textbox" rows="5" id="gn-summary-input"
                         onblur="saveGrandNarrative()"
                         placeholder="The overarching force and stakes…">${escHtml(gn.summary || '')}</textarea>
                 </div>
                 <div class="arc-section">
                     <h4>Factions &amp; Forces</h4>
-                    <textarea class="arc-field" rows="5" id="gn-factions-input"
+                    <textarea class="arc-field story-textbox" rows="5" id="gn-factions-input"
                         onblur="saveGrandNarrative()"
                         placeholder="Key powers, their goals and conflicts…">${escHtml(gn.factions || '')}</textarea>
                 </div>
             </div>
             <div class="arc-section">
                 <h4>DM Notes <span style="font-weight:400;font-size:0.8rem;color:#aaa;">(private)</span></h4>
-                <textarea class="arc-field" rows="3" id="gn-notes-input"
+                <textarea class="arc-field story-textbox" rows="3" id="gn-notes-input"
                     onblur="saveGrandNarrative()"
                     placeholder="Hidden truths, endgame plans…">${escHtml(gn.dm_notes || '')}</textarea>
             </div>
