@@ -1,4 +1,4 @@
-# TASK-052: Level-1 spell selection
+# TASK-055: Level-1 spell selection
 
 Owner role: Implementer
 Assigned agent:
@@ -7,8 +7,8 @@ Proposed date: 2026-12-19
 Approved by: Patrick
 Approved date: 2026-12-19
 Related contracts: CONTRACT-004, CONTRACT-002
-Related ADRs: ADR-007
-Dependencies: TASK-051
+Related ADRs: ADR-008
+Dependencies: TASK-054
 
 ## Desired outcome
 
@@ -31,7 +31,7 @@ The sheet already stores `spellcasting_ability`, slot totals, and a `spells` arr
 
 ### Excluded
 
-- Spell changes on level-up (TASK-053).
+- Spell changes on level-up (TASK-056).
 - Spell components tied to equipment, such as a spellcasting focus.
 
 ## Plan
@@ -52,7 +52,7 @@ Per-caster tests; full `npm test`; manual walk-through for a Wizard, a Cleric, a
 
 ## Risks and assumptions
 
-Depends on TASK-049's spell data accuracy.
+Depends on TASK-052's spell data accuracy.
 
 ## Blocker
 

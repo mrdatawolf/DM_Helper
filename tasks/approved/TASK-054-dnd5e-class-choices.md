@@ -1,4 +1,4 @@
-# TASK-051: Class skill, proficiency, and level-1 option choices
+# TASK-054: Class skill, proficiency, and level-1 option choices
 
 Owner role: Implementer
 Assigned agent:
@@ -7,8 +7,8 @@ Proposed date: 2026-12-19
 Approved by: Patrick
 Approved date: 2026-12-19
 Related contracts: CONTRACT-004, CONTRACT-002
-Related ADRs: ADR-007
-Dependencies: TASK-050 (establishes the creation data path)
+Related ADRs: ADR-008
+Dependencies: TASK-053 (establishes the creation data path)
 
 ## Desired outcome
 
@@ -25,12 +25,12 @@ Class data already lists saving throws, but they never reach the sheet. Level-1 
 - Automatic grants: saving throws, armor, weapon, and tool proficiencies, hit die, and level-1 max hit points (per CONTRACT-004).
 - Chosen grants: class skills (respecting duplicates already granted by background, per CONTRACT-004), Weapon Mastery, and each SRD class's level-1 options.
 - Level-1 class features written to the sheet's feature data.
-- Removing the 1–20 level input from creation, or restricting it to 1, per CONTRACT-004 and ADR-007.
+- Removing the 1–20 level input from creation, or restricting it to 1, per CONTRACT-004 and ADR-008.
 - Tests per class for grants and choice validation.
 
 ### Excluded
 
-- Spells and cantrips (TASK-052), subclasses and higher levels (TASK-053), equipment.
+- Spells and cantrips (TASK-055), subclasses and higher levels (TASK-056), equipment.
 
 ## Plan
 

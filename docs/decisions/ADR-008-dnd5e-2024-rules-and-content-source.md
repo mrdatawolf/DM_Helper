@@ -1,9 +1,9 @@
-# ADR-007: D&D 5e uses the 2024 rules, SRD 5.2 content, and a level-1-plus-level-up build model
+# ADR-008: D&D 5e uses the 2024 rules, SRD 5.2 content, and a level-1-plus-level-up build model
 
 Status: Accepted
 Date: 2026-12-19
 Decision owners: Patrick
-Related tasks and contracts: TASK-048 (build-choices contract, to become CONTRACT-004); TASK-049 through TASK-053.
+Related tasks and contracts: TASK-051 (build-choices contract, to become CONTRACT-004); TASK-052 through TASK-056.
 
 ## Context
 
@@ -46,10 +46,10 @@ To fully build out character creation, three durable choices are needed: which e
 
 ## Follow-up work
 
-- TASK-048: write CONTRACT-004, the D&D 2024 build-choices contract (wizard-to-sheet data path, choice model, step order, level-up behavior, Amber interplay).
-- TASK-049: SRD 5.2 content data pack, with attribution.
-- TASK-050: species and background choices.
-- TASK-051: class choices (skills, proficiencies, level-1 class options, Weapon Mastery).
-- TASK-052: level-1 spell selection.
-- TASK-053: level-up flow and creation above level 1.
+- TASK-051: write CONTRACT-004, the D&D 2024 build-choices contract (wizard-to-sheet data path, choice model, step order, level-up behavior, Amber interplay).
+- TASK-052: SRD 5.2 content data pack, with attribution.
+- TASK-053: species and background choices.
+- TASK-054: class choices (skills, proficiencies, level-1 class options, Weapon Mastery).
+- TASK-055: level-1 spell selection.
+- TASK-056: level-up flow and creation above level 1.
 - Later: starting equipment; point buy and rolled ability scores; a custom-content authoring UI if wanted.

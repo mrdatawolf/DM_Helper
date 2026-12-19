@@ -1,4 +1,4 @@
-# TASK-050: Species and background choices in the D&D wizard
+# TASK-053: Species and background choices in the D&D wizard
 
 Owner role: Implementer
 Assigned agent:
@@ -7,8 +7,8 @@ Proposed date: 2026-12-19
 Approved by: Patrick
 Approved date: 2026-12-19
 Related contracts: CONTRACT-004, CONTRACT-002
-Related ADRs: ADR-007
-Dependencies: TASK-048, TASK-049
+Related ADRs: ADR-008
+Dependencies: TASK-051, TASK-052
 
 ## Desired outcome
 
@@ -30,7 +30,7 @@ Species is currently a free-text field in the identity step. Backgrounds do not 
 
 ### Excluded
 
-- Class skills and features (TASK-051), spells (TASK-052), level-up (TASK-053), equipment.
+- Class skills and features (TASK-054), spells (TASK-055), level-up (TASK-056), equipment.
 - Languages beyond what CONTRACT-004 assigns to this step.
 
 ## Plan

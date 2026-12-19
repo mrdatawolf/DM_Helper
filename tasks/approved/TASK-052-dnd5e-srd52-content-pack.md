@@ -1,4 +1,4 @@
-# TASK-049: SRD 5.2 content data pack for D&D 2024
+# TASK-052: SRD 5.2 content data pack for D&D 2024
 
 Owner role: Implementer
 Assigned agent:
@@ -6,9 +6,9 @@ Proposed by: Claude with Patrick
 Proposed date: 2026-12-19
 Approved by: Patrick
 Approved date: 2026-12-19
-Related contracts: CONTRACT-004 (from TASK-048)
-Related ADRs: ADR-007
-Dependencies: TASK-048 (contract approved)
+Related contracts: CONTRACT-004 (from TASK-051)
+Related ADRs: ADR-008
+Dependencies: TASK-051 (contract approved)
 
 ## Desired outcome
 

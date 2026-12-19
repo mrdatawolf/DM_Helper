@@ -1,4 +1,4 @@
-# TASK-053: Level-up flow and creation above level 1
+# TASK-056: Level-up flow and creation above level 1
 
 Owner role: Implementer
 Assigned agent:
@@ -7,8 +7,8 @@ Proposed date: 2026-12-19
 Approved by: Patrick
 Approved date: 2026-12-19
 Related contracts: CONTRACT-004
-Related ADRs: ADR-007
-Dependencies: TASK-051, TASK-052
+Related ADRs: ADR-008
+Dependencies: TASK-054, TASK-055
 
 ## Desired outcome
 
@@ -16,7 +16,7 @@ A player (or the DM) can level a D&D character up one level at a time, making th
 
 ## Context
 
-ADR-007 makes one level-up path serve both play-time advancement and higher-level creation. The 2024 per-level choices include hit points, subclass at the class's subclass level, ability score improvement or a feat at improvement levels, new class features and their options, and spell additions or changes for casters.
+ADR-008 makes one level-up path serve both play-time advancement and higher-level creation. The 2024 per-level choices include hit points, subclass at the class's subclass level, ability score improvement or a feat at improvement levels, new class features and their options, and spell additions or changes for casters.
 
 ## Scope
 
