@@ -543,6 +543,11 @@ test('a campaign with no universe receives no Amber attributes, content, or seed
     assert.strictEqual((await api('GET', '/api/universe/content/wizard', { token: campaign.body.token })).status, 404);
     assert.strictEqual((await api('GET', '/api/system/content/wizard', { token: campaign.body.token })).status, 200);
     assert.strictEqual((await api('GET', '/api/universe/content/guide', { token: campaign.body.token })).status, 404);
+    const systemGuide = await fetch(base + '/api/system/content/guide', {
+        headers: { Authorization: `Bearer ${campaign.body.token}` }
+    });
+    assert.strictEqual(systemGuide.status, 200);
+    assert.strictEqual(await systemGuide.text(), fs.readFileSync(path.join(__dirname, '../src/systems/dnd5e/content/PLAYER_GUIDE.md'), 'utf8'));
     assert.strictEqual((await api('POST', '/api/shadows', {
         token: campaign.body.token,
         body: { name: 'Homebrew Influence', pattern_influence: 'Homebrew Power' }

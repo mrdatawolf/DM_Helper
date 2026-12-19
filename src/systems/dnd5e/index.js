@@ -1,3 +1,4 @@
+const path = require('path');
 const { dndModifier } = require('../../../public/js/ability-conversion');
 const { DND5E_CHARACTER_COLUMNS } = require('../../database/migrations/014-character-extension-data');
 const { mutateDocument, readDocument, writeDocument } = require('../extension-data');
@@ -56,7 +57,10 @@ module.exports = Object.freeze({
     id: 'dnd5e',
     label: 'D&D 5e',
     namespace: 'system:dnd5e',
-    content: Object.freeze({ wizard: require('./content/player-wizard-data') }),
+    content: Object.freeze({
+        wizard: require('./content/player-wizard-data'),
+        guidePath: path.join(__dirname, 'content', 'PLAYER_GUIDE.md')
+    }),
     sheet: Object.freeze({
         read: 'character_extension_data',
         browserRenderer: '/js/player/player-character-sheet.js',

@@ -1,0 +1,1 @@
+module.exports = [require('./fighter'), require('./barbarian'), require('./monk'), require('./rogue'), require('./paladin'), require('./ranger'), require('./cleric'), require('./druid'), require('./bard'), require('./sorcerer'), require('./warlock'), require('./wizard')];

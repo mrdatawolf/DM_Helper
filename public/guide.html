@@ -219,11 +219,14 @@
     </div>
 
     <script>
-        // Fetch and render the markdown guide
-        fetch('/api/universe/content/guide')
-            .then(response => {
-                if (!response.ok) throw new Error('No player guide is available for the active campaign.');
-                return response.text();
+        // Fetch the rules-system guide (e.g. D&D) and the setting guide (e.g. Amber);
+        // show whichever exist, system first.
+        const fetchGuide = url => fetch(url).then(response => (response.ok ? response.text() : null)).catch(() => null);
+        Promise.all([fetchGuide('/api/system/content/guide'), fetchGuide('/api/universe/content/guide')])
+            .then(guides => {
+                const available = guides.filter(Boolean);
+                if (!available.length) throw new Error('No player guide is available for the active campaign.');
+                return available.join('\n\n---\n\n');
             })
             .then(markdown => {
                 // Configure marked for better rendering

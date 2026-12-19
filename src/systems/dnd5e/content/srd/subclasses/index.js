@@ -1,0 +1,1 @@
+module.exports = [require('./champion'), require('./path-of-the-berserker'), require('./warrior-of-the-open-hand'), require('./thief'), require('./oath-of-devotion'), require('./hunter'), require('./life-domain'), require('./circle-of-the-land'), require('./college-of-lore'), require('./draconic-sorcery'), require('./fiend-patron'), require('./evoker')];
