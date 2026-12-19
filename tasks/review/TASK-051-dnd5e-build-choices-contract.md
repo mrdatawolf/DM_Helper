@@ -1,7 +1,7 @@
 # TASK-051: Design the D&D 2024 build-choices contract
 
 Owner role: Contract Designer
-Assigned agent:
+Assigned agent: openai-coder (Codex)
 Proposed by: Claude with Patrick
 Proposed date: 2026-12-19
 Approved by: Patrick
@@ -70,4 +70,70 @@ None.
 
 ## Implementation handoff
 
-Not started.
+Task: TASK-051
+Implementer: openai-coder (Codex), Contract Designer
+Date: 2026-12-19
+
+### Changes made
+
+Created Proposed CONTRACT-004 with content/choice schemas, creation transport,
+field mapping, stacking/order, advancement, legacy handling and worked examples.
+Moved this task approved → in-progress → review; no acceptance claimed.
+
+### Validation performed
+
+Read required guidance, ADR-008 (Accepted), ADR-005/006, CONTRACT-002/003,
+named code, D&D projection, migration 014, spell/feat routes and TASK-052–056.
+Checked template sections and field mapping against those sources. No network
+used and no runtime tests run for this documentation-only deliverable.
+
+### Acceptance criteria evidence
+
+CONTRACT-004 follows the template and covers every Included topic. Required
+Human Wizard examples and Fighter 1→4 example are in Required behavior.
+Open questions Q1–Q8 explicitly identify approval and verification dependencies.
+Implementation readiness remains conditional on those resolutions; this is a
+Proposed contract for independent review and Patrick's approval, not acceptance.
+
+### Assumptions and deviations
+
+Offline instruction supersedes the task's request to verify against the SRD
+itself. Unverified examples and rules are explicitly conditional (Q8).
+Structured transport exceeds CONTRACT-002's existing filtering contract;
+retirement/supersession requires human approval (Q1), not an edit here.
+
+### Unresolved risks
+
+Q1–Q8 cover storage/interface approval, Amber ordering/caps and private modifier
+inputs, HP, duplicates, history/legacy, partial advancement, permissions and
+SRD verification. Follow-up implementation must not silently choose policies.
+
+### Documentation updated
+
+Created docs/contracts/CONTRACT-004-dnd5e-build-choices.md.
+Moved TASK-051 with its unchanged filename to tasks/review/ and filled this
+handoff. No code, tests, other documents or git write operations changed.
+
+## Review findings
+
+Reviewer: Claude (claude-reviewer)
+Date: 2026-12-19
+
+- The contract's claims about the code were spot-checked and hold. The wizard
+  payload filter admits only `max_hp`/`current_hp` for dnd5e
+  (`public/js/player/player-wizard-integration.js`). The Amber penalty-shift
+  and no-imprint choices exist only in the browser draft and feed
+  `abilityScoreModifiers` without being sent to the server
+  (`public/js/universes/amber/wizard-steps.js`).
+- Gap found: moving class selection to order 21, ahead of abilities, also
+  breaks the class cards' own `classGateStatus` minimum-score warnings, not
+  only the Amber advisory. This is recorded under Q2 in the contract's
+  decisions section.
+- Patrick resolved Q1–Q8 on 2026-12-19. The answers, and SRD 5.2.1
+  verification of the worked examples and the HP, cap and attribution rules,
+  are recorded in the contract's "Human decisions and SRD verification"
+  section. The SRD has no rule for duplicate proficiencies, so Q4 is a labeled
+  house rule.
+- Follow-up required before TASK-053: CONTRACT-005, which retires and
+  supersedes CONTRACT-002 to admit the structured `dnd5e_build` submission.
+- No remaining blocking findings. The contract is ready for Patrick's approval.
