@@ -14,9 +14,9 @@ How to read the tags:
 - **[Idea]** Proposed and liked, or still being tried on. Not locked.
 - **[Repo]** Already written in this repository before this draft.
 - **[Open #]** Depends on that numbered open question in section 10.
-- **🌹 Corwin** (his silver rose) Directly shapes how Corwin is played: his choices, what he knows
-  or could learn, and people tied to him. Search the file for 🌹 to find them
-  all.
+- **🌹 Corwin** (his silver rose) Directly shapes how Corwin is played: his
+  choices, what he knows or could learn, and people tied to him. Search the
+  file for 🌹 to find them all.
 
 ### 🌹 Corwin's quick list
 
@@ -28,8 +28,12 @@ The items that most directly affect Corwin's play, with where to find them:
    and 7)
 3. He may be running his own version of the plan, which still serves Morrí.
    (Section 7)
-4. Lilly is of his bloodline, and does not know it. (Section 6)
-5. Wertycus comes from a world very close to his Shadow Earth. (Section 6)
+4. The whole party is his family, and none of them knows it (section 6):
+   - Lilly is of his bloodline.
+   - Shorven is his grandson, Merlin's secret son.
+   - Wertycus is his grand-nephew, Fiona's grandson.
+5. The magic users who destroyed Shelvar answer to Dara, or one of her heirs.
+   (Section 6)
 6. His travels with the party are how they start to learn what the sap really
    does. (Section 5)
 
@@ -256,8 +260,8 @@ season can turn when someone realises where the seams could lead. **[Idea]**
 | Character | What we know | What they want |
 |---|---|---|
 | **Lilly Lemondrop** 🌹 | An orphan. Broken Refrain imprint; companion Leluna. Has already shadow-walked through dream without knowing how. **Of Corwin's bloodline**, and does not know it. **[Open 2]** | To help her world heal. |
-| **Shorven** | Heir of Shelvar, but his bloodline is at least partly a lie. Primal Pattern tie. Carries pure sap that seems to lessen or undo the corruption (section 5). **[Open 3]** | To help his world heal. |
-| **Wertycus** 🌹 | Joined last session. From Shadow Earth, at least a very close shadow to the one Corwin lived on. Primal Pattern tie. **[Open 4]** | To understand what happened to them, and to help. |
+| **Shorven** 🌹 | Heir of Shelvar, but secretly Merlin's son, which makes him Corwin's grandson. Primal Pattern tie, with Chaos blood through Merlin. Carries pure sap that seems to lessen or undo the corruption (section 5). **[Open 3]** | To help his world heal. |
+| **Wertycus** 🌹 | Joined last session. Fiona's grandson, sent by her to investigate the magic users. Now remembers only a life on Shadow Earth, at least a very close shadow to the one Corwin lived on. Primal Pattern tie. **[Open 4]** | To understand what happened to them, and to help. |
 
 ### 🌹 Lilly: Corwin's blood **[Decided]**
 
@@ -267,27 +271,34 @@ imprint and why she can walk through dream without knowing how: she carries the
 maker's blood. It also means Corwin is travelling with a relative who does not
 know it, and possibly without knowing it himself. **[Open 2]**
 
-### Shorven: a secret parent **[Decided, Open 3]**
+### 🌹 Shorven: Merlin's son **[Decided, Open 3]**
 
-Shorven's bloodline is at least partly a lie. Either his father or his mother
-has a secret origin, or his mother had an affair and he came from it.
+Shorven's bloodline is partly a lie. He is Corwin's heir through Merlin: Merlin
+spent time in Xan-Time after the books end and fathered a child, and that child
+is Shorven. That makes Shorven Corwin's grandson.
 
-**🌹 An Amber parent [Idea].** The princes of Amber left children across Shadow,
-which suits the affair option. It would explain his Primal Pattern tie and the
-Order sap. It would also give Chaos's agents a sharper reason to strike Shelvar:
-the family was not just a source of Order, it carried Amber's blood. And it
-would make Shorven Corwin's nephew.
+Merlin is the son of Corwin and Dara, so he carries both Amber and the Courts.
+Through him, Shorven gives the party its Chaos side.
 
-### Wertycus: a tie that explains the exile **[Decided, Open 4]**
+### 🌹 Wertycus: Fiona's grandson **[Decided]**
 
-Wertycus's Primal Pattern tie will also explain why the magic users pushed them
-out of Shadow Earth.
+Wertycus is the grandson of Fiona, Corwin's sister, which makes Wertycus
+Corwin's grand-nephew. Fiona sent Wertycus to learn more about the magic users,
+because they had found a way into the liminal shadows. This ties to the books,
+where Fiona takes a close interest in Corwin's Pattern and what it does to the
+balance.
 
-### The party and the seam **[Idea]**
+Wertycus knows Fiona is their grandmother. But something the magic users did
+leaves them remembering only a life on Shadow Earth. Getting the rest of their
+memory back is Wertycus's own thread to explore in play.
 
-Lilly is tied to the Refrain; Shorven and Wertycus to the Pattern. Nobody is
-tied to Chaos. That can be deliberate, with the Chaos side staying the outsider
-until the magic users or the Courts step in, or a gap to fill later.
+### The party covers all three powers **[Decided]**
+
+- **Lilly:** the Refrain, through Corwin's blood.
+- **Shorven:** Pattern and Chaos, through Merlin.
+- **Wertycus:** the Pattern, through Fiona.
+
+All three are Corwin's family, and he is travelling with all of them.
 
 ### What has happened in play **[Decided]**
 
@@ -307,25 +318,37 @@ until the magic users or the Courts step in, or a gap to fill later.
 
 ### Shelvar and the magic users **[Decided, Open 5]**
 
-The liminal did not destroy Shelvar. Chaos-oriented magic users did, working
-not directly for any of the major powers. Chaos sees its hold on Xan-Time
-slipping, blames Order, and struck at a source of Order there to "fix" the
-balance. Why that source in particular still needs working out.
+The liminal did not destroy Shelvar. Chaos-oriented magic users did. They do not
+work directly for any of the major powers, but they are controlled by Dara, or
+by one of her heirs. **🌹** Dara is Merlin's mother and Corwin's former lover.
+
+They have found a way into the liminal shadows. Order and Chaos both want in,
+and this group got there first, which makes it valuable to everyone. It also
+explains how they reached Xan-Time to strike Shelvar.
+
+Chaos sees its hold on Xan-Time slipping, blames Order, and struck at a source
+of Order there to "fix" the balance. Why that source in particular still needs
+working out.
 
 That puts Shelvar inside the main story. Its destruction is the first shot in
 the Order and Chaos conflict the liminal set off. The liminal did not kill
 Shorven's family, but it caused the chain of events that did.
 
-**Wertycus's exile [Decided, Open 4].** The magic users had to stop Wertycus
-meddling with them on Shadow Earth. They sent Wertycus to Xan-Time because they
-already had access to it, having attacked it. They needed Wertycus not to
-remember what they were doing, but could not kill them. Why not is still open.
+**🌹 Dara and Shorven.** Shorven is Merlin's son, and so Dara's
+great-grandson. If Dara's people destroyed Shelvar, she struck at her own
+blood. Did she know? **[Open 5]**
 
-*Suggestion for why not [Idea]:* in the books, Brand spilling Amber blood on the
-Pattern created the Black Road. If Wertycus's Pattern tie runs through blood,
-killing them could do something nobody can predict or control: mark the
-Pattern, draw Order's attention, or open a road the magic users do not want
-opened. Wiping their memory and moving them is the safe option.
+### 🌹 Wertycus's exile **[Decided]**
+
+Wertycus found the magic users while investigating them for Fiona. They could
+not kill Wertycus: killing Fiona's grandson would bring Amber's best sorceress
+after them. So they did something that left Wertycus remembering only a life on
+Shadow Earth, and moved them to Xan-Time. They already had access to Xan-Time,
+having attacked it, and it puts Wertycus out of Fiona's direct reach.
+
+**Fiona [Idea].** If she cannot reach Xan-Time directly, she may need someone
+who can, and Corwin can. That sets up a scene: Fiona asking her brother for
+help, perhaps without saying why yet.
 
 **Irony to keep [Idea].** Wertycus's shadow leans toward Order. By throwing
 Wertycus into Xan-Time, Chaos's agents added a second Order presence to the
@@ -380,12 +403,16 @@ uses "magic" is worth exploring.
 **The people around him.**
 
 - **Lilly** is of his bloodline (section 6). **[Decided, Open 2]**
-- **Wertycus** is from a world Corwin knows is at least a very close shadow to
-  the Shadow Earth he lived on. **[Decided]** Wertycus arriving with no memory
-  echoes Corwin waking with amnesia at the start of *Nine Princes in Amber*.
+- **Shorven** is his grandson, Merlin's secret son (section 6). **[Decided,
+  Open 3]**
+- **Wertycus** is his grand-nephew, Fiona's grandson (section 6). Corwin knows
+  Wertycus's world is at least a very close shadow to the Shadow Earth he lived
+  on. **[Decided]** Wertycus losing their memory echoes Corwin waking with
+  amnesia at the start of *Nine Princes in Amber*. **[Idea]**
+- **Dara**, his former lover and Merlin's mother, controls the magic users who
+  destroyed Shelvar, or one of her heirs does (section 6). **[Decided]**
+- **Fiona**, his sister, sent Wertycus and may come to him for help (section 6).
   **[Idea]**
-- **Shorven** may be his nephew, if the hidden parent is from Amber (section 6).
-  **[Idea, Open 3]**
 
 **How it shows [Idea].** The places he takes the party are not quite normal
 shadows. Each trip extends Morrí's territory a little. Corwin thinks he is
@@ -428,23 +455,25 @@ so a Pattern-maker who imposes his will gets less from it than he expects.
 
 **🌹 Open 2. Lilly and Corwin.** Is she his daughter or a later descendant? Did
 Morrí put her in Corwin's path on purpose? Does Corwin know, and if not, when
-does he find out in play?
+does he find out in play? With Shorven also of Corwin's line, are Lilly and
+Shorven related, perhaps both Merlin's children?
 
 **Answer:**
 
-**Open 3. Shorven's hidden parent.** Which parent has the secret, and who are
-they? Is the Amber-parent idea (which would make him Corwin's nephew) worth
-keeping?
+**🌹 Open 3. Shorven and Merlin.** Does Merlin know he has a son? Did Shorven's
+mother know who Merlin was? Did the king of Shelvar know Shorven was not his?
 
 **Answer:**
 
-**Open 4. Wertycus.** What is their Primal Pattern tie, what were they meddling
-in on Shadow Earth, and why could the magic users not kill them?
+**Open 4. Wertycus's memory.** What did the magic users do to Wertycus's
+memory, and what ways back can the table explore? What exactly had Wertycus
+found out when they were caught?
 
 **Answer:**
 
-**Open 5. Why Shelvar?** Chaos struck a source of Order on Xan-Time; why that
-source in particular? And where is the royal family now?
+**🌹 Open 5. Why Shelvar, and does Dara know?** Chaos struck a source of Order on
+Xan-Time; why that source in particular? Did Dara, or the heir running the
+group, know Merlin's son was there? Where is the royal family now?
 
 **Answer:**
 
