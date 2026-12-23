@@ -5,8 +5,8 @@ from Corwin's player.
 
 This is the shared picture of what season 1 is really about, so the two people
 steering it are steering the same way. Patrick's answers have been folded into
-the sections below; his original wording is in commits `cf708b0` and `e83269e`.
-The questions still open are in section 10.
+the sections below; his original wording is in commits `cf708b0`, `e83269e` and
+`3a50337`. The questions still open are in section 10.
 
 How to read the tags:
 
@@ -14,6 +14,24 @@ How to read the tags:
 - **[Idea]** Proposed and liked, or still being tried on. Not locked.
 - **[Repo]** Already written in this repository before this draft.
 - **[Open #]** Depends on that numbered open question in section 10.
+- **🌹 Corwin** (his silver rose) Directly shapes how Corwin is played: his choices, what he knows
+  or could learn, and people tied to him. Search the file for 🌹 to find them
+  all.
+
+### 🌹 Corwin's quick list
+
+The items that most directly affect Corwin's play, with where to find them:
+
+1. He is serving Morrí without realizing it, and Morrí will play hurt if called
+   on it. (Section 7)
+2. He fears the seams, above all one joining Amber and the Courts. (Sections 4
+   and 7)
+3. He may be running his own version of the plan, which still serves Morrí.
+   (Section 7)
+4. Lilly is of his bloodline, and does not know it. (Section 6)
+5. Wertycus comes from a world very close to his Shadow Earth. (Section 6)
+6. His travels with the party are how they start to learn what the sap really
+   does. (Section 5)
 
 ---
 
@@ -70,7 +88,7 @@ from the books without contradicting them.
   of what his growth causes is unintended, and some is plain mistakes.
   **[Decided]**
 
-### Morrí's secret: the hypocrite of choice **[Decided]**
+### 🌹 Morrí's secret: the hypocrite of choice **[Decided]**
 
 Morrí claimed he wanted no part of the game, and joined it the moment he had the
 chance. He is the patron of choice, and he manipulates Corwin, because Corwin
@@ -123,13 +141,28 @@ shadow, it becomes the join between the two: a seam.
   is part of what Morrí wants: less definition.
 - **Seams make shortcuts.** A high-Order shadow matches a high-Chaos shadow, so a
   seam can join places that were very far apart, or very hard to reach from one
-  another, before. A seam between extreme shadows runs from near Amber to near
-  the Courts.
+  another, before.
 
-**The Black Road echo [Idea].** In the books, Chaos cut the Black Road through
-Shadow toward Amber. Corwin and the family remember it. The first deep seam they
-find will look like it happening again, which makes a sensible wrong answer for
-them to chase.
+### 🌹 The deep danger: seams as Black Roads **[Decided]**
+
+A shortcut between extreme shadows acts like the Black Road, which Chaos once
+cut through Shadow toward Amber. It lets either side attack the other with
+almost no way to build real defences. If you can be attacked anywhere, nowhere
+is safe.
+
+Worst of all: Amber and the Courts are the strongest mirror pair, and it is safe
+to assume they would be the ones to get a Refrain seam between them. Then the
+two strongest points in the universe would have to fight each other directly.
+
+- **To Morrí**, this might be good: a reset of everything.
+- **To Corwin**, it would be horrific. He fought the Patternfall war to end
+  exactly this kind of fight.
+
+**How much season 1 shows [Idea].** Only a hint. The small reveal at the end can
+be the moment someone realises that seams can join extremes. Saying out loud
+that Amber and the Courts could be joined belongs to a later season. Until
+then, the first deep seam the family finds will look like the Black Road
+happening again, which is a sensible wrong answer to chase.
 
 ### What the liminal feels like **[Idea]**
 
@@ -151,10 +184,10 @@ No clue has to change. "One points to Chaos, the other to Order" is a sensible
 wrong answer. If the players do find Order or Chaos there, it came because of
 the change and did not cause it.
 
-**Two faces of one seam [Idea].** Lilly and Shorven's wrong shadows point
-toward Chaos; Wertycus's points toward Order. If they are standing in a seam,
-they are seeing its two sides. The wrong answer is half right: both sides are
-real, and what is new is the thing joining them.
+**Two faces of one seam [Idea].** The wrong shadows Lilly and Shorven followed
+point toward Chaos; Wertycus's points toward Order. If they are standing in a
+seam, they are seeing its two sides. The wrong answer is half right: both sides
+are real, and what is new is the thing joining them.
 
 ### The corruption is friction **[Decided]**
 
@@ -168,11 +201,20 @@ Shorven's pure Shelvar sap seems to heal the corruption. Really it is Order
 pushing the liminal back in that spot. Every time the players use it, they undo
 a little of Morrí's work.
 
-**The sap as a vote [Idea].** This makes the season's choice concrete before
-anyone says it out loud. Each use of the sap is a vote for Order. At the reveal
-the players learn they have not just been offered a side; they have been
-choosing one all along, possibly against the patron of the man travelling with
-them. It is worth tracking how often they use it.
+**🌹 They learn this before the end [Decided].** The players find out what the
+sap really does before the season-end choice, so the choice is an informed one.
+The story starts moving them toward it, and Corwin's travels with them are what
+begin to give them that insight.
+
+**🌹 Corwin and the sap [Idea].** Given his fear of the seams, Corwin may be the
+one who wants the sap used on a dangerous seam: Corwin reaching for an Order
+tool against Morrí's work, with the players watching. That shows the split
+between him and Morrí without anyone explaining it.
+
+**The sap as a vote [Idea].** Each use of the sap is a vote for Order. When the
+players learn what it does, they find they have not just been offered a side;
+they have been choosing one all along. It is worth tracking how often they use
+it.
 
 ### How Order and Chaos react **[Decided]**
 
@@ -213,9 +255,39 @@ season can turn when someone realises where the seams could lead. **[Idea]**
 
 | Character | What we know | What they want |
 |---|---|---|
-| **Lilly Lemondrop** | Broken Refrain imprint; companion Leluna. Has already shadow-walked through dream without knowing how. Tied to the Argent Refrain in a way still to be explored. **[Open 4]** | To help her world heal. |
-| **Shorven** | Heir of Shelvar. Primal Pattern tie, nature unknown. **[Open 4]** Carries pure sap that seems to lessen or undo the corruption, on a being or in a local area (section 5). | To help his world heal. |
-| **Wertycus** | Joined last session. From Shadow Earth, at least a very close shadow to the one Corwin lived on. Also has a Primal Pattern tie. **[Open 4]** | To understand what happened to them, and to help. |
+| **Lilly Lemondrop** 🌹 | An orphan. Broken Refrain imprint; companion Leluna. Has already shadow-walked through dream without knowing how. **Of Corwin's bloodline**, and does not know it. **[Open 2]** | To help her world heal. |
+| **Shorven** | Heir of Shelvar, but his bloodline is at least partly a lie. Primal Pattern tie. Carries pure sap that seems to lessen or undo the corruption (section 5). **[Open 3]** | To help his world heal. |
+| **Wertycus** 🌹 | Joined last session. From Shadow Earth, at least a very close shadow to the one Corwin lived on. Primal Pattern tie. **[Open 4]** | To understand what happened to them, and to help. |
+
+### 🌹 Lilly: Corwin's blood **[Decided]**
+
+Lilly is a daughter of Corwin's bloodline. She does not know it, or how. As an
+orphan, there are many ways to give her the tie. It explains her broken Refrain
+imprint and why she can walk through dream without knowing how: she carries the
+maker's blood. It also means Corwin is travelling with a relative who does not
+know it, and possibly without knowing it himself. **[Open 2]**
+
+### Shorven: a secret parent **[Decided, Open 3]**
+
+Shorven's bloodline is at least partly a lie. Either his father or his mother
+has a secret origin, or his mother had an affair and he came from it.
+
+**🌹 An Amber parent [Idea].** The princes of Amber left children across Shadow,
+which suits the affair option. It would explain his Primal Pattern tie and the
+Order sap. It would also give Chaos's agents a sharper reason to strike Shelvar:
+the family was not just a source of Order, it carried Amber's blood. And it
+would make Shorven Corwin's nephew.
+
+### Wertycus: a tie that explains the exile **[Decided, Open 4]**
+
+Wertycus's Primal Pattern tie will also explain why the magic users pushed them
+out of Shadow Earth.
+
+### The party and the seam **[Idea]**
+
+Lilly is tied to the Refrain; Shorven and Wertycus to the Pattern. Nobody is
+tied to Chaos. That can be deliberate, with the Chaos side staying the outsider
+until the magic users or the Courts step in, or a gap to fill later.
 
 ### What has happened in play **[Decided]**
 
@@ -233,23 +305,33 @@ season can turn when someone realises where the seams could lead. **[Idea]**
    with no memory of what just happened. Wertycus also has a wrong shadow, but a
    different one, pointing a different way.
 
-### Shelvar **[Idea, Open 3]**
+### Shelvar and the magic users **[Decided, Open 5]**
 
-The liminal did not destroy Shelvar. Patrick's current leaning: the attackers
-were Chaos-oriented magic users, not working directly for any of the major
-powers. Chaos sees its hold on Xan-Time slipping, blames Order, and struck at a
-source of Order there to "fix" the balance. The same magic users may have pushed
-Wertycus to Xan-Time to stop them meddling in their affairs on Shadow Earth.
+The liminal did not destroy Shelvar. Chaos-oriented magic users did, working
+not directly for any of the major powers. Chaos sees its hold on Xan-Time
+slipping, blames Order, and struck at a source of Order there to "fix" the
+balance. Why that source in particular still needs working out.
 
 That puts Shelvar inside the main story. Its destruction is the first shot in
 the Order and Chaos conflict the liminal set off. The liminal did not kill
 Shorven's family, but it caused the chain of events that did.
 
-Irony to keep: Wertycus's shadow leans toward Order. If Chaos's agents threw
-them into Xan-Time, they added a second Order presence to the place they were
-trying to rebalance. **[Idea]**
+**Wertycus's exile [Decided, Open 4].** The magic users had to stop Wertycus
+meddling with them on Shadow Earth. They sent Wertycus to Xan-Time because they
+already had access to it, having attacked it. They needed Wertycus not to
+remember what they were doing, but could not kill them. Why not is still open.
 
-## 7. Corwin
+*Suggestion for why not [Idea]:* in the books, Brand spilling Amber blood on the
+Pattern created the Black Road. If Wertycus's Pattern tie runs through blood,
+killing them could do something nobody can predict or control: mark the
+Pattern, draw Order's attention, or open a road the magic users do not want
+opened. Wiping their memory and moving them is the safe option.
+
+**Irony to keep [Idea].** Wertycus's shadow leans toward Order. By throwing
+Wertycus into Xan-Time, Chaos's agents added a second Order presence to the
+place they were trying to rebalance.
+
+## 7. 🌹 Corwin
 
 **Where the game starts.** After Merlin's books. Nobody knows where Corwin has
 been since he drew the Pattern, apart from when he helped Merlin. **[Decided]**
@@ -274,9 +356,10 @@ and act hurt that Corwin was slower than he thought. **[Decided]**
 
 ### Where the tension with Morrí comes from
 
-- **The shortcuts.** Corwin sees the danger in seams that link high-Order
-  shadows to high-Chaos shadows. That is at least part of where the tension
-  between him and Morrí comes from. **[Decided, Open 2]**
+- **The shortcuts.** Corwin sees the danger in seams linking high-Order shadows
+  to high-Chaos shadows: Black Roads with no defence, and in the end Amber and
+  the Courts forced to fight directly (section 4). Morrí might welcome that as a
+  reset; Corwin would find it horrific. **[Decided, Open 6]**
 - **The harm.** Corwin is very powerful, but he is worried that his actions are
   causing bad things to happen in worlds. **[Decided]**
 - **His own version.** He may disagree with Morrí's current plans and be putting
@@ -294,9 +377,15 @@ what limits him, is not settled.
 powers, and has learned the family magic and his son Merlin's powers, how he
 uses "magic" is worth exploring.
 
-**Wertycus [Decided].** Corwin knows Wertycus's world is at least a very close
-shadow to the Shadow Earth he lived on. Wertycus arriving with no memory echoes
-Corwin waking with amnesia at the start of *Nine Princes in Amber*. **[Idea]**
+**The people around him.**
+
+- **Lilly** is of his bloodline (section 6). **[Decided, Open 2]**
+- **Wertycus** is from a world Corwin knows is at least a very close shadow to
+  the Shadow Earth he lived on. **[Decided]** Wertycus arriving with no memory
+  echoes Corwin waking with amnesia at the start of *Nine Princes in Amber*.
+  **[Idea]**
+- **Shorven** may be his nephew, if the hidden parent is from Amber (section 6).
+  **[Idea, Open 3]**
 
 **How it shows [Idea].** The places he takes the party are not quite normal
 shadows. Each trip extends Morrí's territory a little. Corwin thinks he is
@@ -307,7 +396,7 @@ rather than bend it. **[Decided]** He can play the irony on purpose. One way to
 run it: Patrick passes him Morrí's pull privately, as a direction or an urge, and
 he decides how Corwin acts on it. **[Idea]**
 
-## 8. How Corwin's arrival works **[Idea]**
+## 8. 🌹 How Corwin's arrival works **[Idea]**
 
 1. The players are mid-investigation in an Argent Refrain shadow. **[Decided]**
 2. Corwin takes them out of it, into the liminal rather than another shadow.
@@ -330,36 +419,40 @@ win?
 Rough answers are fine. Write under each **Answer**. Suggestions are only
 suggestions.
 
-**Open 1. How strong is Corwin in play, and what limits him?** Wanting outside
-perspectives explains why he holds back by choice. Is there also something he
-cannot do? *Suggestion:* the liminal answers to choice, not force, so a
-Pattern-maker who imposes his will gets less from it than he expects.
+**🌹 Open 1. How strong is Corwin in play, and what limits him?** Wanting
+outside perspectives explains why he holds back by choice. Is there also
+something he cannot do? *Suggestion:* the liminal answers to choice, not force,
+so a Pattern-maker who imposes his will gets less from it than he expects.
 
 **Answer:**
 
-**Open 2. What exactly does Corwin fear about the shortcuts, and does Morrí
-mean them?** Is the danger a road for war between Amber and the Courts, the two
-extremes bleeding into each other, or something else? And are the deep seams
-part of Morrí's plan, or one of his mistakes? If they are a mistake Morrí will
-not admit, that is a strong reason for Corwin to start his own version.
+**🌹 Open 2. Lilly and Corwin.** Is she his daughter or a later descendant? Did
+Morrí put her in Corwin's path on purpose? Does Corwin know, and if not, when
+does he find out in play?
 
-**Answer:** The shortcuts act as the black road and he can see that this would allow attacks to both sides with almost no way to build real defenses.  if they can be attacked anywhere nowhere is safe. Worse if Amber and the Courts are connected (and it would be safe to assume they are the mirrors that would get a Refrain split that means the strongest points now have to dirrectly fight.  To Morri this might be good, a resetting of everything but to Corwin this would be horrific.)
+**Answer:**
 
-**Open 3. Shelvar.** Is it settled that Chaos-oriented magic users did it? Who
-are they, and where is the royal family now?
+**Open 3. Shorven's hidden parent.** Which parent has the secret, and who are
+they? Is the Amber-parent idea (which would make him Corwin's nephew) worth
+keeping?
 
-**Answer:**Yes but we have to work out why. I think Wertcus was moved here because they had access to this world (because they attacked it) and they needed him to not remember what they were doing but cou;dn't kill him (anothe rpoint we need to work thru)
+**Answer:**
 
-**Open 4. The player characters' ties.** What is Lilly's tie to the Argent
-Refrain, and what are Shorven's and Wertycus's Primal Pattern ties? Rough
-directions are enough; the table can discover the details.
+**Open 4. Wertycus.** What is their Primal Pattern tie, what were they meddling
+in on Shadow Earth, and why could the magic users not kill them?
 
-**Answer:** Lilly is a daughter of Corwin's bloodline.  She doesn't know it or how but as an orphan we have many ways to give her the tie. Shorven will be a bigger issue, it will mean his bloodline is at least partially a lie (either father or mother have a secret origin or mother had an affair and he came from it). I think Wertycus' tie will also inform why the magic users pushed him out of Shadow Earth.
+**Answer:**
 
-**Open 5. When do the players learn what the sap really does?** Before the
-season-end choice, at it, or after they have used it?
+**Open 5. Why Shelvar?** Chaos struck a source of Order on Xan-Time; why that
+source in particular? And where is the royal family now?
 
-**Answer:** before. We will want to start moving them toward it so they can start making informed choices. I think Corwin's travels with them will start giving them insight.
+**Answer:**
+
+**🌹 Open 6. Does Morrí want the Amber–Courts seam?** He might welcome it as a
+reset. Is it his aim, something he would accept, or a danger he has not seen?
+The answer sets how sharp the split with Corwin is.
+
+**Answer:**
 
 ---
 
