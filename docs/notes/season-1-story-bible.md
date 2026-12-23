@@ -143,7 +143,7 @@ the change and did not cause it.
 
 ### Who they are **[Decided]**
 
-- **Lily Lemondrop** (also spelled Lilly). Has a broken Refrain imprint and a
+- **Lilly Lemondrop** Has a broken Refrain imprint and a
   companion, Leluna. She has already shadow-walked through dream, without
   knowing how. She is tied to the Argent Refrain in a way still to be explored.
 - **Shorven**, heir of Shelvar. Has a Primal Pattern tie, nature unknown. Carries
@@ -165,7 +165,7 @@ Still to fill in: what each of them wants and what each believes is going on.
 4. A wizard they know asks other wizards across the area. Places with wrong
    shadows all point back to a source at the top of the river, and the players
    work out its general location on a map.
-5. They see more corrupted animals, including the first big bad: a corrupted
+5. They infer more corrupted animals, including the first big bad: a corrupted
    bear they expect to have to fight.
 6. While gathering information they see Wertycus appear on a road, disoriented,
    with no memory of what just happened. Wertycus also has a wrong shadow, but a
@@ -241,7 +241,7 @@ began when Corwin drew his Pattern. *Suggestion:* the liminal was always Morrí'
 quiet realm, and the Refrain is what it became once Corwin's Pattern gave Morrí
 a body. That is how neutral ground turned into an active power.
 
-**Answer:**
+**Answer:** Yes the Argent Refrain was always Morri's it is the liminal between order and chaos (in one way of looking at it) for this story the Liminal will be expanding and taking on each side from order and chaos.  But this is a 2d view of a 3d world.  It is true but is only a slice of the bigger picture as the 3 powers fight, even time is not fixed where these 3 are concerned.  So we are telling a slice of the story just as the Corwin books told a slice and Merlin's books told a different slice. I agree the Liminal would be the space between shadows and was always Morris, now the Refrain is more visiable and is exerting it's own influence.
 
 **Open 2. What is the corruption?** The corrupted sap, wounded animals and the
 bear all lead back to the source the wrong shadows point to. If the liminal
@@ -250,7 +250,7 @@ win?" *Suggestion:* the corruption is friction. It is what happens where Order
 or Chaos holds on to a place the liminal is claiming. Shorven's pure sap is what
 the change looks like when nobody fights it.
 
-**Answer:**
+**Answer:** the corruption is the friction manifesting, the friction as you said, it's not intended but a by product of the change. This also fits with lore in this story where Morri is learning how to be a great power and some things are unintended or even just mistakes.  Also I think the Shelvar sap when used to 'fix' the issue is really a manifestation of order pushing the Liminal back in that area. That means when they use it they are actually hurting Morri's work. 
 
 **Open 3. Who are the magic users, and why Shelvar?** What did they need from
 the royal family, and where is the family now? *Suggestion:* Shorven has a
@@ -258,7 +258,7 @@ Primal Pattern tie and pure sap. If the family guarded the source of that sap,
 or carried it in the bloodline, someone had a reason to burn deep into the
 ground.
 
-**Answer:**
+**Answer:** Maybe the magic users are Chaos orentied and this was an attempt by Chaos to hurt a source of Order on Xan-Time, to 'fix' the balance it thinks Order is disrupting here.  They might have pushed Wertycus there as a way to get him to stop medling with them on Shadow Earth.
 
 **Open 4. What keeps Corwin from solving everything himself?** Patrick's
 starting points: he may fear Morrí is hiding something from him, or Morrí has
@@ -267,7 +267,7 @@ suspicion makes him hold back and watch through the players' eyes; or the
 liminal answers to choice, not force, so a Pattern-maker who imposes his will
 gets less from it than he expects.
 
-**Answer:**
+**Answer:** still open and needs though. Corwin should be very powerful but is concerned that his actions are causing 'bad' things to happen in worlds.  he might be looking for outsiders perspecives or he might disagree with Morri's current plans a be putting his own version in motion.
 
 **Open 5. Does Corwin recognize Wertycus's world?** Wertycus is from Corwin's
 Shadow Earth and arrives with no memory, which echoes Corwin waking with amnesia
@@ -275,23 +275,23 @@ at the start of *Nine Princes in Amber*. Is that deliberate, and does Corwin
 notice? Shadow Earth sitting close to Amber may also explain why Wertycus's
 shadow leans toward Order.
 
-**Answer:**
+**Answer:** Corwin would know the world Wertycus is from is at least a very close shadow to the Shadow Earth he lived on.  We could explore how Corwin uses 'magic' now that he is a more central point in one of the three powers and has learned of the family magic and his son's powers.
 
 **Open 6. How is the dream state not just Chaos?** "Ordered minds, chaotic
 world" is the starting point. What stops a claimed place from coming apart?
 
-**Answer:**
+**Answer:** maybe dream 'shadows' are not 'between' shadows but bounded by them.  As they move from the old way they take form by pulling 'energy' from the order/chaos.  but whereever they stop they are bounded or surronded by the old shadows order and chaos?
 
 **Open 7. What happens to the Soul Realm's mirror?** With Midkemia replaced by
 Xan-Time, does Xan-Time inherit Midkemia's Order wound, or does the Soul Realm
 stand alone?
 
-**Answer:**
+**Answer:** For now I think these can be set aside as we have no active players from either.
 
 **Open 8. What do the player characters want, and what do they think is going
 on?** One line each for Lily, Shorven and Wertycus.
 
-**Answer:**
+**Answer:** Lilly and Shorven currently want to help their world heal. Wertycus wants to understand what happened to him and help.
 
 ---
 
