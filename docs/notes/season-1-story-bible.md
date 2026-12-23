@@ -343,23 +343,23 @@ extremes bleeding into each other, or something else? And are the deep seams
 part of Morrí's plan, or one of his mistakes? If they are a mistake Morrí will
 not admit, that is a strong reason for Corwin to start his own version.
 
-**Answer:**
+**Answer:** The shortcuts act as the black road and he can see that this would allow attacks to both sides with almost no way to build real defenses.  if they can be attacked anywhere nowhere is safe. Worse if Amber and the Courts are connected (and it would be safe to assume they are the mirrors that would get a Refrain split that means the strongest points now have to dirrectly fight.  To Morri this might be good, a resetting of everything but to Corwin this would be horrific.)
 
 **Open 3. Shelvar.** Is it settled that Chaos-oriented magic users did it? Who
 are they, and where is the royal family now?
 
-**Answer:**
+**Answer:**Yes but we have to work out why. I think Wertcus was moved here because they had access to this world (because they attacked it) and they needed him to not remember what they were doing but cou;dn't kill him (anothe rpoint we need to work thru)
 
 **Open 4. The player characters' ties.** What is Lilly's tie to the Argent
 Refrain, and what are Shorven's and Wertycus's Primal Pattern ties? Rough
 directions are enough; the table can discover the details.
 
-**Answer:**
+**Answer:** Lilly is a daughter of Corwin's bloodline.  She doesn't know it or how but as an orphan we have many ways to give her the tie. Shorven will be a bigger issue, it will mean his bloodline is at least partially a lie (either father or mother have a secret origin or mother had an affair and he came from it). I think Wertycus' tie will also inform why the magic users pushed him out of Shadow Earth.
 
 **Open 5. When do the players learn what the sap really does?** Before the
 season-end choice, at it, or after they have used it?
 
-**Answer:**
+**Answer:** before. We will want to start moving them toward it so they can start making informed choices. I think Corwin's travels with them will start giving them insight.
 
 ---
 
