@@ -1,61 +1,99 @@
 # Season 1 Story Bible (working draft)
 
-**DM and Corwin's player only. Full spoilers.**
+**DM and Corwin's player only. Full spoilers.** Nothing in season 1 is secret
+from Corwin's player.
 
 This is the shared picture of what season 1 is really about, so the two people
-steering it are steering the same way. It is a draft: the questions at the end
-need Patrick's answers before it is finished.
+steering it are steering the same way. Patrick's first round of answers has been
+folded into the sections below; his original wording is in commit `cf708b0`.
+The questions still open are in section 9.
 
 How to read the tags:
 
 - **[Decided]** Patrick has said this is how it works.
 - **[Idea]** Proposed and liked, or still being tried on. Not locked.
 - **[Repo]** Already written in this repository before this draft.
-- **[Q#]** Depends on that numbered question at the end.
+- **[Open #]** Depends on that numbered open question in section 9.
 
 ---
 
 ## 1. The season in one paragraph
 
-A third power is fighting to exist. The Argent Refrian (or Liminal), the space between Order and
-Chaos, is gaining ground and trying to become its own thing. **[Decided]** The
+A third power is fighting to exist. The liminal, the space between Order and
+Chaos, has long been neutral ground. Now it is becoming active, and through the
+Argent Refrain it is trying to become its own thing. **[Decided, Open 1]** The
 player characters think they are investigating why their worlds have gone
-strange. They are really watching those worlds stop being copies/reflections of the old order/chaos shadows and start being 'real'. **[Idea, Q1]** Corwin arrives and appears to pull them off that mystery
-into a different one. It is the same mystery seen from the inside.
+strange. They are really watching those worlds stop being copies of the old
+Order and Chaos shadows and start being real. **[Decided]** Corwin arrives and
+appears to pull them off that mystery into a different one. It is the same
+mystery seen from the inside. **[Idea]**
+
+The season ends with a small reveal of Morrí's bigger plan, the players facing a
+choice that makes them pick a side (or sides), and Order and Chaos making
+themselves known as they start to understand the threat to their power.
+**[Decided]**
 
 ## 2. The three powers
 
 | Power | Being | Stands for | Wants this season |
 |---|---|---|---|
-| Pattern | The Unicorn | Order | To understand and get into the liminal **[Decided]** |
+| Pattern | The Unicorn | Order | To understand and get into the liminal; then to stop losing its shadows **[Decided]** |
 | Logrus | The Serpent | Chaos | The same; also believes it was cheated by Corwin's Pattern **[Decided / Repo]** |
-| Argent Refrain | Morrí, the Crow | Choice, dream, the in-between | Unknown, and deliberately still being explored **[Decided]** |
+| Argent Refrain | Morrí, the Crow | Choice, dream, the in-between | To keep the universe from freezing (section 3) **[Decided]** |
 
 ### Morrí
 
-- At the foundation of the universe the Serpent, the Unicorn and the Crow were
-  one being. It split, for reasons nobody knows. **[Decided, Q2]**
+- **Origins are stories.** At the foundation of the universe there was one
+  being. It split into at least three: the Unicorn, the Serpent and the Crow.
+  The repo's image of the Crow watching from the First Tree is the moment just
+  after that split. Every telling may be true or a lie, and the powers probably
+  do not remember it themselves. **[Decided]**
 - The Crow acted as if it did not care and wanted no part of the game.
   **[Decided]**
-- It was there when Corwin drew his Pattern, and Corwin ate it, as it wanted.
+- He was there when Corwin drew his Pattern, and Corwin ate him, as he wanted.
   That made the Pattern Morrí's too, and made Morrí a player in the great game.
   **[Decided]**
-- It is not dead. The Refrain is its new body. And it still takes on the Crow form as Order takes on the Unicorn and Chaos the Serpent **[Repo]**
-- Its domain is the liminal itself: thresholds, crossroads, the edges of things.
-  **[Idea]**
+- He is not dead. The Refrain is his new body, and he still takes the Crow's
+  form, as Order takes the Unicorn's and Chaos the Serpent's. **[Repo / Decided]**
+- His domain is the liminal itself: thresholds, crossroads, the edges of things.
+  It has always been his realm. **[Decided]**
 
-## 3. The Argent Refrain, dream, and the liminal
+### Morrí's secret: the hypocrite of choice **[Decided]**
+
+Morrí claimed he wanted no part of the game, and joined it the moment he had the
+chance. He is the patron of choice, and he manipulates Corwin, because Corwin
+was the best agent for bringing choice into the universe. This fits the books'
+pattern of inversions: Order's first family is chaotic, and Chaos's is orderly.
+
+## 3. What Morrí wants **[Decided]**
+
+Morrí wants to add depth to the universe. He believes the duality of Order and
+Chaos is slowly calcifying it. He sees the Patternfall war and the events of
+Merlin's story as the last flexible parts being locked down: Order and Chaos
+have nearly agreed on every line and boundary, and once they do, the universe
+freezes. He wants dreams, hope and possibility to thrive.
+
+### What it costs **[Decided, Open 6]**
+
+When the liminal claims a place, the people there stop being so rigidly defined.
+Their world moves into a dream state: a shared world that flows and changes as
+its people want. It is not simply Chaos. The minds stay ordered; the world they
+dream is chaotic.
+
+## 4. The Argent Refrain, dream, and the liminal
 
 - **The Refrain runs on dream.** You move from place to place through people's
   dreams. **[Decided]** In the cosmology, Dream is a third axis at right angles
   to Order and Chaos. **[Repo]**
 - **Its shadows began as pale copies.** When Corwin drew his Pattern, the first
-  shadows it cast were faded versions of the old Order and Chaos shadows.
-  **[Idea]**
-- **They are becoming more dream, less Order and Chaos.** **[Idea]**
-- **The liminal is not a shadow.** It is what lies between them. Only Morrí
-  truly knows it. Corwin may have glimpsed it without understanding what he saw.
-  **[Idea, Q3]**
+  shadows it cast were faded versions of the old Order and Chaos shadows, and
+  Order and Chaos had strong ties in them. **[Decided]**
+- **They are becoming more dream, less Order and Chaos**, and Order and Chaos
+  are losing their hold on them. **[Decided]**
+- **The liminal is not a shadow.** It is the space between worlds that Merlin
+  ends up in during his books, with a dreamlike feel. It has always been Morrí's
+  realm, which is why Order and Chaos could fight there: it was neutral ground.
+  Now it is becoming an active one. **[Decided, Open 1]**
 
 ### What the liminal feels like **[Idea]**
 
@@ -64,37 +102,86 @@ at it. A road runs uphill both ways. Things wait for somebody to choose what
 they are, and the choice sets it. Visitors shape the place as well as explore
 it, which is why Order and Chaos want in.
 
-## 4. What is really happening to the players' worlds
+## 5. What is really happening to the players' worlds
 
-**The clues so far [Decided]**
+### The cause **[Decided]**
 
-- Two players followed cast shadows, off people and buildings, that pointed the
-  wrong way. They led back to one point, which was planned as Chaos entering.
-- Last session a newly joined player had a different shadow, planned as Order
-  entering at another spot.
+The strangeness is the liminal claiming those places, not Order or Chaos making
+incursions. The shadows are crooked because those places are no longer copies.
+A copy casts its shadow the way the original does; something that has become
+real does not have to.
 
-**The new reading [Idea, Q1]**
+No clue has to change. "One points to Chaos, the other to Order" is a sensible
+wrong answer. If the players do find Order or Chaos there, it came because of
+the change and did not cause it.
 
-The shadows are crooked because those places are no longer copies. A copy casts
-its shadow the way the original does. Something that has become real does not
-have to. The liminal is claiming those spots.
+### How Order and Chaos react **[Decided]**
 
-No clue has to change. "One points to Chaos, the other to Order" becomes a
-sensible wrong answer. If the players do find Order or Chaos there, it came
-because of the change and did not cause it.
+1. They lose ground in shadows where they had strong ties.
+2. Each blames the other, believing the other is stealing from it. They come
+   into conflict with each other first.
+3. Once they understand it is neither of them, they turn on Morrí.
 
-**Existing lore this can absorb [Repo]**
+### Existing lore this absorbs
 
-- *Xan-Time:* a stable Refrain world that something seems to be invading. Since
-  the Fall of Shelvar there are forests where shadows move against the light and
-  roads that lead somewhere different each dawn. That already reads like the
-  liminal arriving.
-- *The Soul Realm and Midkemia:* two mirrored wounds, Chaos leaking into one and
-  Order into the other, each hidden by the opposite power. These can stand as
-  Order and Chaos meddling, separate from the liminal's growth.
-- *Tir-na Nog'th:* Amber's own soft spot, with a door already ajar to Dream.
+- *Xan-Time* **[Repo / Decided]:** a stable Refrain world that something seems
+  to be invading. It replaces Midkemia. Shelvar, once a separate world, is now an
+  island in Xan-Time, the way Xanth is. Since the Fall of Shelvar there are
+  forests where shadows move against the light and roads that lead somewhere
+  different each dawn. That already reads like the liminal arriving.
+- *The Soul Realm* **[Repo, Open 7]:** its notes pair it with Midkemia as two
+  mirrored wounds, Chaos leaking into one and Order into the other, each hidden
+  by the opposite power. These can stand as Order and Chaos meddling, separate
+  from the liminal's growth.
+- *Tir-na Nog'th* **[Repo]:** Amber's own soft spot, with a door already ajar to
+  Dream.
+- *District 5* **[Repo]:** has Corwin rescuing a player at the last second, with
+  Morrí choosing whom he finds. Not played, and only used if another player
+  joins. Set aside for now. **[Decided]**
 
-## 5. Corwin
+## 6. The player characters and the story so far
+
+### Who they are **[Decided]**
+
+- **Lily Lemondrop** (also spelled Lilly). Has a broken Refrain imprint and a
+  companion, Leluna. She has already shadow-walked through dream, without
+  knowing how. She is tied to the Argent Refrain in a way still to be explored.
+- **Shorven**, heir of Shelvar. Has a Primal Pattern tie, nature unknown. Carries
+  pure sap that seems to lessen or undo the corruption, on a being or in a local
+  area.
+- **Wertycus**, the player who joined last session. From Shadow Earth, the same
+  one Corwin lived on for so long. Also has a Primal Pattern tie.
+
+Still to fill in: what each of them wants and what each believes is going on.
+**[Open 8]**
+
+### What has happened in play **[Decided]**
+
+1. Lily takes her first trip through dream and finds strange things happening.
+2. Shorven comes home to find his family's castle destroyed by a massive force
+   that burned through the stone and deep into the ground.
+3. Lily and Shorven meet. They find corrupted sap, and are attacked by a canine
+   with the same corrupted sap in open wounds.
+4. A wizard they know asks other wizards across the area. Places with wrong
+   shadows all point back to a source at the top of the river, and the players
+   work out its general location on a map.
+5. They see more corrupted animals, including the first big bad: a corrupted
+   bear they expect to have to fight.
+6. While gathering information they see Wertycus appear on a road, disoriented,
+   with no memory of what just happened. Wertycus also has a wrong shadow, but a
+   different one, pointing a different way.
+
+### Shelvar **[Decided, Open 3]**
+
+The liminal did not destroy Shelvar unless there is a strong reason the family
+had to be killed so brutally. The likelier culprits are magic users who do not
+work directly for any of the major powers, possibly the same ones who brought
+Wertycus here. Chaos is the fallback. Patrick leans toward the magic users.
+
+## 7. Corwin
+
+**Where the game starts.** After Merlin's books. Nobody knows where Corwin has
+been since he drew the Pattern, apart from when he helped Merlin. **[Decided]**
 
 **What he knows.** He is smart, and he knows Order and Chaos are meddling. He
 does not know when, where or how right now, and has to find out in play.
@@ -103,20 +190,30 @@ does not know when, where or how right now, and has to find out in play.
 **What he believes he wants.** To understand the Pattern he made, and the
 liminal around it. **[Decided]**
 
+**Corwin and Morrí.** After the Patternfall war, when Corwin left the Courts, he
+started learning about his new creation. He has met Morrí and shared many
+conversations and adventures with him. Corwin is to Morrí what Dworkin is to the
+Unicorn, so the two had to get on the same page. That does not mean Morrí has
+told him more than he needs to. **[Decided]**
+
 **What is really going on.** He is helping Morrí without realizing it, sure that
 every plan is his own. That is what primal powers do to the people in this
-story. **[Decided]**
+story. If Corwin calls him on it, Morrí will say he assumed Corwin already knew,
+and act hurt that Corwin was slower than he thought. **[Decided]**
 
 **How it shows [Idea].** The places he takes the party are not quite normal
-shadows. Each trip extends Morrí's territory a little. Corwin thinks he is exploring;
-he is planting flags.
+shadows. Each trip extends Morrí's territory a little. Corwin thinks he is
+exploring; he is planting flags.
+
+**How strong he is next to the party.** Important, and not settled.
+**[Open 4]**
 
 **The player.** A longtime DM who knows the bigger story and will help it work
 rather than bend it. **[Decided]** He can play the irony on purpose. One way to
 run it: Patrick passes him Morrí's pull privately, as a direction or an urge, and
 he decides how Corwin acts on it. **[Idea]**
 
-## 6. How Corwin's arrival works **[Idea]**
+## 8. How Corwin's arrival works **[Idea]**
 
 1. The players are mid-investigation in an Argent Refrain shadow. **[Decided]**
 2. Corwin takes them out of it, into the liminal rather than another shadow.
@@ -126,129 +223,83 @@ he decides how Corwin acts on it. **[Idea]**
 5. They realize it was one story all along, and that they are now standing in
    the place everyone else is trying to reach.
 
-## 7. The question under the season **[Idea]**
+### The question under the season **[Idea]**
 
 The liminal is where choice matters most. It also grows by taking over the
 players' worlds. Do they want it to win?
 
 ---
 
-## 8. Questions for Patrick
+## 9. Open questions
 
-Rough answers are fine. Write under each **Answer**.
+Rough answers are fine. Write under each **Answer**. Suggestions are only
+suggestions.
 
-### Conflicts to settle first
+**Open 1. Are the Argent Refrain and the liminal the same thing?** The liminal is
+old: Morrí's realm, and neutral ground for Order and Chaos. The Refrain only
+began when Corwin drew his Pattern. *Suggestion:* the liminal was always Morrí's
+quiet realm, and the Refrain is what it became once Corwin's Pattern gave Morrí
+a body. That is how neutral ground turned into an active power.
 
-These are places where our conversation and the repo disagree.
+**Answer:**
 
-**Q1. What is causing the strangeness?** The earlier plan was Order and Chaos
-making incursions. The new one is the liminal claiming those places, with Order
-and Chaos reacting. Is the new one locked in?
+**Open 2. What is the corruption?** The corrupted sap, wounded animals and the
+bear all lead back to the source the wrong shadows point to. If the liminal
+causes it, the liminal reads as the villain, which undercuts "do they want it to
+win?" *Suggestion:* the corruption is friction. It is what happens where Order
+or Chaos holds on to a place the liminal is claiming. Shorven's pure sap is what
+the change looks like when nobody fights it.
 
-**Answer:** Yes this means that early Order/Chaos have strong ties in the Liminal shadows and then they start losing those shoadows. That will bring them into conflict, first with each other, then with Morri when they come to understand it is not order or chaos trying to steal from the other.
+**Answer:**
 
-**Q2. Where did Morrí come from?** You described one being that split into three.
-The repo's Refrain lore has the Crow already watching from the First Tree, older
-than the Unicorn and Serpent's split, and refusing a role. Which is true? Or is
-one of them just the version people tell?
+**Open 3. Who are the magic users, and why Shelvar?** What did they need from
+the royal family, and where is the family now? *Suggestion:* Shorven has a
+Primal Pattern tie and pure sap. If the family guarded the source of that sap,
+or carried it in the bloodline, someone had a reason to burn deep into the
+ground.
 
-**Answer:** All of them are just versions.  What I was descibing with the tree would be the 'moment' after the One being split into (at least) three.  We know Order, We know Chaos, and this story brings the Argent Refrain/Morri.  All the stories may be true, or lies.  Probably they don't remember themselves.
+**Answer:**
 
-**Q3. Has anyone been in the liminal before?** We said only Morrí has really seen
-it. The Bridge of the Gods notes have Lily and Shorven already travelling the
-Liminal when a cry pulls them out. Has that been played? If so, did they pass
-through without knowing what it was, or is it a different thing with the same
-name?
+**Open 4. What keeps Corwin from solving everything himself?** Patrick's
+starting points: he may fear Morrí is hiding something from him, or Morrí has
+not told him that he plans to take power from Order and Chaos. *Suggestions:*
+suspicion makes him hold back and watch through the players' eyes; or the
+liminal answers to choice, not force, so a Pattern-maker who imposes his will
+gets less from it than he expects.
 
-**Answer:** In the Merlin series of books he ends up in the space between worlds. They have a dream like feel I think. It's possible we can have that be the realm of Morri that has always been and why Chaos/Order fought there as it was a neutral ground.  Now it would be becoming an active one.
+**Answer:**
 
-**Q4. Is Morrí using Corwin, or trusting him?** The repo calls Morrí the patron of
-choice, who offers choices and hates tyrants. Secretly steering Corwin cuts
-against that. Is it a hypocrite, is it desperate, or does it believe Corwin would
-choose this anyway? This may be the best secret in the season.
+**Open 5. Does Corwin recognize Wertycus's world?** Wertycus is from Corwin's
+Shadow Earth and arrives with no memory, which echoes Corwin waking with amnesia
+at the start of *Nine Princes in Amber*. Is that deliberate, and does Corwin
+notice? Shadow Earth sitting close to Amber may also explain why Wertycus's
+shadow leans toward Order.
 
-**Answer:** Morri used Corwin because he was the best agent to bring choice.  Is he a hypocrite?  On some levels yes, he said he wanted to stay out of the game but when given the chance he joined it.  he is an agent of choice but manipulates corwin.  This actually fits with the Amber books.  Order's first family is chaotic and Chaos' is orderly.
+**Answer:**
 
-### Story so far
+**Open 6. How is the dream state not just Chaos?** "Ordered minds, chaotic
+world" is the starting point. What stops a claimed place from coming apart?
 
-**Q5. Who are the player characters?** I found Lily (also spelled Lilly)
-Lemondrop, with her broken Refrain imprint and her companion Leluna, and Shorven,
-heir of Shelvar. Who is the player who joined last session, and what is their
-world? For each: what do they want, and what do they believe is going on?
+**Answer:**
 
-**Answer:** Lily Lemondrop (she has already shadow walked but doesn't know how) and Shorven.  The new player is Wertycus and they are from Shadow Earth (the same one Corwin was on for so long)  Lemondrop is tied to the Argent Refrain in a way we will explore. Shorven is an unknown but has a Primal pattern tie as does Wertycus.
+**Open 7. What happens to the Soul Realm's mirror?** With Midkemia replaced by
+Xan-Time, does Xan-Time inherit Midkemia's Order wound, or does the Soul Realm
+stand alone?
 
-**Q6. What has happened in play?** The big events in order, including the changes
-that forced this shift.
+**Answer:**
 
-**Answer:** Lily takes her first trip thru dream. Finds out there is some strange things happening.  Shorven comes back to his home and finds his family castle destroyed by a massive force that burned thru the stone and deep in the ground. Lily and Shorven meet, find corrupted sap and are attacked by a canine with the same corrupted sap in open wounds. they investigate and find out locations with wrong shadows all point back to a source at the top of the river, they get this information from talking to the wizard they know and he talkes to other ones spread thru out the area.  using the clues he gives they figured out the general location on a map. They also see that there are more corrupted animals including the first 'big bad guy' a corrupted bear they assume they will have to fight. as they are gathering more information they see Wertycus appear on a road. he is disoreinted and has no short term memory of what happened.  he also has a 'wrong' shadow but it is different and points a different direction. on the corrupted sap, Shorven has pure sap that seems to deminish/correct the effects in a local area or on a being. 
+**Open 8. What do the player characters want, and what do they think is going
+on?** One line each for Lily, Shorven and Wertycus.
 
-**Q7. What struck Shelvar, and where is the royal family?** Is this the liminal's
-doing? If so, the players have a very good reason to hate it.
-
-**Answer:** We don't want it to be the Liminal unless we can figure out why the player's family needed to be so brutally killed. I think it will need to either be Magic users (who might be the reason Wertycus was magically transported here) or Chaos that needed stop his family for some reason, I lean toward magic users who are not directly working for any of the major powers.
-
-**Q8. Midkemia or Xan-Time?** Xanth's description closely matches Midkemia's. Did
-Xan-Time replace it, or do both exist?
-
-**Answer:** Xan-Time replaces it. And the Seperate world of Shelvar is now a island in Xan-Time just like Xanth.
-
-### Corwin
-
-**Q9. Where does this game split from the books?** After Corwin's five, after
-Merlin's, or somewhere else? Where has Corwin been since he drew the Pattern?
-
-**Answer:** After Merlin's books.  And no one knows where Corwin has been except for when he helped Merlin in the books.
-
-**Q10. Has Corwin already appeared?** The District 5 notes have him rescue a player
-at the last second, with Morrí choosing whom he finds. Has that happened at the
-table, and does his new player inherit it?
-
-**Answer:** It has not. It would be if another player started playing. So that is an plot we won't be worrying about right now.
-
-**Q11. What does Corwin remember about eating the crow?** Does he know it was
-Morrí? Does he ever feel it?
-
-**Answer:** After Corwin left the Courts with the Patternfall war ended he started learning about his new creation.  I assume he has met Morri and has had many conversations and adventures with Morri. He is Dworkin to the Unicorn so he and Morri needed to get on the same page. But as with the unicorn that does not mean Morri told him more then he needed to or that he isn't still very much using Corwin as we have discussed, even without telling him.  If Corwin called him on it he would probably say he just assumed Corwin knew and pretend to be sad/hurt that Corwin was dumber then he thought.
-
-**Q12. How strong is he next to the party?** What keeps him from solving everything
-himself?
-
-**Answer:** This will be improtant and we need to explore this.  Maybe he is afraid Morri is hiding something from him, maybe Morri hasn't told him that Morri plans to take power from order and chaos.  we need to explore this.
-
-### Running the season
-
-**Q13. Is anything secret from Corwin's player too?** If so, it should not go in
-this file. 
-
-**Answer:** No nothing need to be secret.
-
-**Q14. What does Morrí actually want?** A real answer, or a decision to leave it
-open this season.
-
-**Answer:** Morri wants to add depth to the universe. He feels the duality is slowly calcifing the universe. He sees the patternfall war and the merlin sage as the last flexible parts being locked down. Something like that Chaos and Order have almost agreed on the lines and boundries and this will cause the universe to freeze. he wants dreams, hope, possiblies to thrive.
-
-**Q15. What does winning cost?** When the liminal claims a place, what happens to
-the people who live there?
-
-**Answer:** They will stop being as rigidly defined, the world moves into a dream state.  A shared world that flows and changes as the people want.  We will have to explore how this isn't just chaos. It will be something like the minds are ordered but the world they dream are chaos.
-
-**Q16. How does season 1 end?** Three starting points if you do not have one:
-
-- *The reveal:* the players and Corwin learn whose plan they have been serving.
-- *The choice:* one player's home can stay a copy or become fully dream, and they
-  decide.
-- *The breach:* Order or Chaos finally gets in, through a door Corwin opened.
-
-**Answer:** Season 1 probably ends with a small reveal of Morri's bigger plan, The players looking at a choice that will cause them to pick a side(s) and Order/Chaos making their presence more known as they start to understand the threat to their power.
+**Answer:**
 
 ---
 
-## 9. Where the existing lore lives
+## 10. Where the existing lore lives
 
 - Argent Refrain and Morrí: `src/universes/amber/content/primal-pattern-sections.js`
 - Deidre, The Depths, The Neon Spire:
   `Background Information/General Info/Shadow Reflections.md`
-- Player worlds and Order/Chaos meddling: `Shadow Lore/` (Xan-Time, Midkemia, The
-  Soul Realm, District 5)
+- Player worlds and Order/Chaos meddling: `Shadow Lore/` (Xan-Time, The Soul
+  Realm, District 5; the Midkemia notes are superseded by Xan-Time)
 - Bridge of the Gods secrets: `Shadow Lore/DM Notes/The Bridge of the Gods.md`
