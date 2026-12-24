@@ -47,6 +47,12 @@ the pre-cutover wizard had — deliberately not carried forward, as a
 simpler mechanism judged sufficient). Additive and backward-compatible: a
 step without `info` shows no panel content, not an error.
 
+**2026-12-23 (Patrick, approved)**: `race` and `languages` join the flat
+fields that `dnd5e_build` replaces (see "Rejecting unknown or forged input").
+`race` is the legacy alias of `species`; `languages` is now filled from the
+build's origin languages. Found during TASK-053; follows CONTRACT-004's rule
+that conflicting derived fields are rejected rather than merged.
+
 ## Purpose
 
 Character creation is currently one fixed, hand-written 6-step wizard
@@ -279,8 +285,9 @@ CONTRACT-004) or `amber_build` (below).
   - When a structured field is present, flat fields that duplicate what it
     derives are rejected (400) rather than letting merge order decide. For
     `dnd5e_build` these are the six ability-score fields, `max_hp`,
-    `current_hp`, `level`, `class_type`, `subclass`, `species`, `background`
-    and `size`; the server fills those itself. A duplicated field is rejected
+    `current_hp`, `level`, `class_type`, `subclass`, `species` (and its legacy
+    alias `race`), `background`, `size` and `languages`; the server fills
+    those itself (`race` and `languages` added 2026-12-23, see Amendments). A duplicated field is rejected
     even when its value matches the server's (decision 1).
   - Unknown content IDs or a stale content revision fail without substituting
     another entry, per CONTRACT-004.
