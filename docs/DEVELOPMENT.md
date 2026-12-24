@@ -89,6 +89,19 @@ npm version minor --no-git-tag-version   # updates package.json and package-lock
 
 Include the bump in the session's commits.
 
+> **Note: this rule needs rewriting next session.** The text above uses
+> "minor" in the npm sense (the middle number). Patrick's scheme for `x.y.z`
+> is different:
+>
+> - **z (minor):** ordinary changes with nothing breaking.
+> - **y:** changes that will or might break rolling back to an older version,
+>   such as database changes or major system changes.
+> - **x:** a massive upgrade or change, such as a full retheme or a big change
+>   to the foundational rules.
+>
+> The bump to 1.7.0 was made under the old wording; under this scheme it would
+> have been 1.6.3. It was kept rather than rolled back.
+
 ## Coding conventions
 
 - **Backend**: CommonJS (`require`/`module.exports`), one route file per
