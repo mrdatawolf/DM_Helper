@@ -4,8 +4,8 @@ Owner role: Contract Designer
 Assigned agent:
 Proposed by: Claude with Patrick
 Proposed date: 2026-12-23
-Approved by:
-Approved date:
+Approved by: Patrick
+Approved date: 2026-12-23
 Related contracts: Creates CONTRACT-006. Reads CONTRACT-003 (capability profile) and CONTRACT-004 (D&D build choices).
 Related ADRs: ADR-008
 Dependencies: None to write the contract. TASK-060 depends on this task.

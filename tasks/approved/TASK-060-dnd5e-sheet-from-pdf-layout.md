@@ -4,8 +4,8 @@ Owner role: Implementer
 Assigned agent: openai-coder (Codex)
 Proposed by: Claude with Patrick
 Proposed date: 2026-12-23
-Approved by:
-Approved date:
+Approved by: Patrick
+Approved date: 2026-12-23
 Related contracts: CONTRACT-006 (from TASK-059), CONTRACT-003, CONTRACT-004
 Related ADRs: ADR-008
 Dependencies: TASK-059 (contract approved). Best after TASK-052 to TASK-056, so
