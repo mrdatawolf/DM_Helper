@@ -46,11 +46,11 @@ CONTRACT-002's "Data routing" rule says the caller filters the merged `wizardSta
 
 ## Acceptance criteria
 
-- [ ] CONTRACT-005 exists, follows the template, and differs from CONTRACT-002 only where this task's scope says it may.
-- [ ] CONTRACT-002 is marked retired with a reason and a link to CONTRACT-005, and its body is otherwise unchanged.
-- [ ] Both worked examples pass through the new submission rules without contradiction.
-- [ ] References in CONTRACT-004 and TASK-053 to TASK-056 are updated.
-- [ ] No code is changed.
+- [x] CONTRACT-005 exists, follows the template, and differs from CONTRACT-002 only where this task's scope says it may.
+- [x] CONTRACT-002 is marked retired with a reason and a link to CONTRACT-005, and its body is otherwise unchanged.
+- [x] Both worked examples pass through the new submission rules without contradiction.
+- [x] References in CONTRACT-004 and TASK-053 to TASK-056 are updated.
+- [x] No code is changed.
 
 ## Validation requirements
 
@@ -94,3 +94,20 @@ Three open questions for Patrick are at the end of the contract.
 Not yet done, waiting for Patrick's approval of CONTRACT-005: mark CONTRACT-002
 retired, and update references in CONTRACT-004 and TASK-053 to TASK-056. Those
 are done only once the retirement is approved, per docs/contracts/README.md.
+
+### Completion (2026-12-23)
+
+Patrick answered the three open questions (recorded in CONTRACT-005's "Human
+decisions" section) and approved CONTRACT-005 on 2026-12-23. After that:
+
+- CONTRACT-002's `Status:` is now "Retired — superseded by CONTRACT-005", with
+  a retirement note and date. The rest of the file is unchanged.
+- CONTRACT-004's "Related contracts" line now names CONTRACT-005. Its decision
+  text about retiring CONTRACT-002 is left as written, as a record.
+- TASK-053, TASK-054 and TASK-055 now list CONTRACT-005 in place of
+  CONTRACT-002. TASK-056 never referenced CONTRACT-002, so it needed no change.
+- No code changed.
+
+Note on review: Claude both drafted and reviewed this contract, so there was no
+separate reviewer. Patrick's approval of CONTRACT-005 is the design review that
+counts. Ready for Patrick's acceptance.

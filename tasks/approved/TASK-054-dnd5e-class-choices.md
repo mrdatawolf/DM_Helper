@@ -6,7 +6,7 @@ Proposed by: Claude with Patrick
 Proposed date: 2026-12-19
 Approved by: Patrick
 Approved date: 2026-12-19
-Related contracts: CONTRACT-004, CONTRACT-002
+Related contracts: CONTRACT-004, CONTRACT-005 (supersedes CONTRACT-002)
 Related ADRs: ADR-008
 Dependencies: TASK-053 (establishes the creation data path)
 

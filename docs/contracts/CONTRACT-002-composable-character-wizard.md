@@ -1,7 +1,15 @@
 # CONTRACT-002: Composable character-creation wizard
 
-Status: Accepted
-Approved by: Patrick
+Status: Retired — superseded by CONTRACT-005
+Retired date: 2026-12-23 (approved by Patrick)
+Retirement note: its "Data routing" rule only let flat, allowlisted scalar
+fields reach the server, filtered by the client. CONTRACT-004 (decisions Q1
+and Q2) needs a nested, server-validated `dnd5e_build` submission and Amber's
+modifier inputs validated on the server, which this contract cannot admit.
+CONTRACT-005 carries everything else forward. Tasks completed under this
+contract (TASK-030/031/032 and later wizard work) are unaffected: CONTRACT-005
+keeps their behaviour. The original text below is kept as a historical record.
+Approved by: Patrick (original acceptance)
 Approved date: 2026-09-19
 Supersedes: CONTRACT-001 (retired 2026-09-19 — its Interfaces section placed
 browser-executed step functions in server-side CommonJS manifests with no

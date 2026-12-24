@@ -5,7 +5,7 @@ Approved by: Patrick
 Approved date: 2026-12-19
 Related tasks: TASK-051; TASK-052 through TASK-056
 Related decisions: ADR-008 (Accepted), ADR-005, ADR-006
-Related contracts: CONTRACT-002, CONTRACT-003
+Related contracts: CONTRACT-005 (supersedes CONTRACT-002, retired 2026-12-23), CONTRACT-003
 
 ## Purpose
 
