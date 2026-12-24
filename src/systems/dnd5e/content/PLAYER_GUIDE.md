@@ -23,12 +23,12 @@ Our table plays the 2024 rules of D&D (sometimes called 5.5e), and the character
 4. **Species.** Human, Elf, Dwarf and the rest. It sets your size and speed and gives a few special traits. You also choose two languages here; everyone knows Common as well.
 5. **Ability scores.** You place the standard array (15, 14, 13, 12, 10, 8) on your six abilities, then your background's increases are added.
 6. **Class choices.** The skills your class lets you pick, plus any level-1 options such as a Fighting Style.
-7. **Spells.** Only if your class or a feat gives you spells.
+7. **Spells.** Only if your class, a class option, a feat or your species gives you spells to choose. Each source's spells are listed separately; a Wizard fills the spellbook first, then prepares spells from it.
 8. **Review.** A summary of everything before you save.
 
 In campaigns set in a particular world (such as Amber), extra steps for that setting appear between these. The builder always makes a level-1 character; to start higher, you level up one level at a time from there.
 
-The builder is being rolled out in stages, so some of these steps may not be live yet. The rules below apply either way.
+All of these steps are live. Leveling up in the builder is still being built. The rules below apply either way.
 
 ## Ability scores and modifiers
 

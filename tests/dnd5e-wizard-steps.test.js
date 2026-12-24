@@ -22,6 +22,20 @@ const dnd5eModule = import('../public/js/systems/dnd5e/wizard-steps.js');
 const SAGE_MI = 'srd:background:sage/srd:grant:sage-feat-srd-feat-magic-initiate';
 const HUMAN = 'srd:species:human';
 const WIZARD_SKILLS = 'srd:class:wizard/srd:choice:wizard-skill-proficiencies';
+const BOOK = 'srd:class:wizard/srd:choice:wizard-1-spellbook';
+const PREPARED = 'srd:class:wizard/srd:choice:wizard-1-prepared-spells';
+const CANTRIPS = 'srd:class:wizard/srd:choice:wizard-1-cantrips';
+const MI_CANTRIPS = `${SAGE_MI}/srd:choice:magic-initiate-wizard-cantrips`;
+const MI_SPELL = `${SAGE_MI}/srd:choice:magic-initiate-wizard-level-1-spell`;
+const SPELL_PICKS = {
+    [BOOK]: ['magic-missile', 'shield', 'mage-armor', 'detect-magic', 'sleep', 'feather-fall'],
+    [PREPARED]: ['magic-missile', 'shield', 'mage-armor', 'sleep'],
+    [CANTRIPS]: ['fire-bolt', 'mage-hand', 'light'],
+    [MI_CANTRIPS]: ['prestidigitation', 'minor-illusion'],
+    [MI_SPELL]: ['find-familiar']
+};
+const SPELL_SELECTIONS = Object.fromEntries(Object.entries(SPELL_PICKS)
+    .map(([key, slugs]) => [key, slugs.map(slug => `srd:spell:${slug}`)]));
 
 function input(window, control, value) {
     control.value = String(value);
@@ -73,7 +87,7 @@ function humanSageWizardRun(window, document, host, expectedFinalInt = 17) {
         /Wizard \(set by Sage \(Magic Initiate\)\)/);
     assert.match(host.next().error, /Complete Casting ability/);
     choose(window, document, `${SAGE_MI}/srd:choice:magic-initiate-casting-ability`, 'srd:ability:int');
-    assert.match(document.querySelector('.build-deferred').textContent, /Magic Initiate \(Wizard\): Cantrips/);
+    assert.strictEqual(document.querySelector(`[data-choice="${MI_CANTRIPS}"]`), null, 'feat spells wait for the spells step');
     assert.deepStrictEqual(host.next(), { advanced: true, error: null });
 
     assert.strictEqual(host.currentStep.id, 'system:dnd5e:species');
@@ -102,6 +116,19 @@ function humanSageWizardRun(window, document, host, expectedFinalInt = 17) {
     choose(window, document, WIZARD_SKILLS, 'srd:skill:investigation');
     choose(window, document, WIZARD_SKILLS, 'srd:skill:medicine');
     assert.deepStrictEqual(host.next(), { advanced: true, error: null });
+
+    assert.strictEqual(host.currentStep.id, 'system:dnd5e:spells');
+    assert.match(document.querySelector('.spell-casting-summary').textContent, /Wizard spellcasting ability: INT\. Spell slots: 2 level-1\./);
+    assert.match(host.next().error, /Complete Spellbook Spells/);
+    const unbooked = [...document.querySelectorAll('input')].find(node => node.name === PREPARED && node.value === 'srd:spell:shield');
+    assert.strictEqual(unbooked.disabled, true, 'a spell must be in the spellbook before it can be prepared');
+    for (const [instanceId, ids] of Object.entries(SPELL_SELECTIONS)) {
+        for (const id of ids) choose(window, document, instanceId, id);
+    }
+    const thunderwave = [...document.querySelectorAll('input')].find(node => node.name === PREPARED && node.value === 'srd:spell:thunderwave');
+    assert.strictEqual(thunderwave.disabled, true);
+    assert.match(document.querySelector(`[data-choice="${CANTRIPS}"]`).textContent, /Fire Bolt.*Cantrip · Evocation/s);
+    assert.deepStrictEqual(host.next(), { advanced: true, error: null });
     assert.strictEqual(host.currentStep.id, 'host:review');
 }
 
@@ -109,7 +136,8 @@ test('dnd5e contributes the CONTRACT-004 steps in order', async () => {
     const dnd5e = await dnd5eModule;
     assert.deepStrictEqual(dnd5e.steps.map(step => [step.id, step.order]), [
         ['system:dnd5e:identity', 10], ['system:dnd5e:class-selection', 21], ['system:dnd5e:background', 22],
-        ['system:dnd5e:species', 23], ['system:dnd5e:ability-scores', 30], ['system:dnd5e:class-options', 50]
+        ['system:dnd5e:species', 23], ['system:dnd5e:ability-scores', 30], ['system:dnd5e:class-options', 50],
+        ['system:dnd5e:spells', 55]
     ]);
     for (const step of dnd5e.steps) {
         for (const method of ['render', 'validate', 'collect']) assert.strictEqual(typeof step[method], 'function');
@@ -137,7 +165,8 @@ test('a dnd5e-only run collects the Human Sage Wizard build the server accepts',
             [`${HUMAN}/srd:choice:human-versatile=srd:feat:skilled/srd:choice:skilled-proficiencies`]:
                 ['srd:skill:insight', 'srd:skill:stealth', 'srd:tool:thieves-tools'],
             'origin/srd:choice:origin-languages': ['srd:language:elvish', 'srd:language:dwarvish'],
-            [WIZARD_SKILLS]: ['srd:skill:investigation', 'srd:skill:medicine']
+            [WIZARD_SKILLS]: ['srd:skill:investigation', 'srd:skill:medicine'],
+            ...SPELL_SELECTIONS
         }
     });
     // Preview values for the review, matching what the server will compute.
@@ -149,7 +178,7 @@ test('a dnd5e-only run collects the Human Sage Wizard build the server accepts',
     assert.strictEqual(server.result.scores.INT, state.intelligence);
     assert.ok(AMBER_CHARACTER_COLUMNS.every(field => !(field in state)));
     assert.ok(!('species' in state.dnd5e_build), 'no free-text species');
-    assert.match(dom.window.document.querySelector('main').textContent, /Not yet chosen in the wizard: spells \(Magic Initiate \(Wizard\): Cantrips/);
+    assert.doesNotMatch(dom.window.document.querySelector('main').textContent, /Not yet chosen in the wizard/);
 });
 
 test('ability scores show base, background and shared universe modifiers separately', async () => {
@@ -165,6 +194,7 @@ test('ability scores show base, background and shared universe modifiers separat
     assert.strictEqual(host.wizardState.strength, 5);
     assert.strictEqual(host.wizardState.dexterity, 11);
     assert.strictEqual(host.wizardState.intelligence, 22, 'universe modifiers are not clipped at 20');
+    host.back();
     host.back();
     host.back();
     assert.strictEqual(document.querySelector('[data-stat="STR"] .ssc-amber-mod').textContent, '-3');
@@ -203,13 +233,13 @@ test('changing species drops the old species\' choices; changing background rese
     const { document } = dom.window;
     const host = createWizardHost({ systemSteps: dnd5e.steps, container: document.querySelector('main') });
     humanSageWizardRun(dom.window, document, host);
-    host.back(); host.back(); host.back();
+    host.back(); host.back(); host.back(); host.back();
     assert.strictEqual(host.currentStep.id, 'system:dnd5e:species');
     click(dom.window, document.querySelector('[data-species="srd:species:dwarf"]'));
     assert.deepStrictEqual(host.next(), { advanced: true, error: null });
     const kept = Object.keys(host.wizardState.dnd5e_build.selections).sort();
     assert.deepStrictEqual(kept, ['origin/srd:choice:origin-languages', `${SAGE_MI}/srd:choice:magic-initiate-casting-ability`,
-        WIZARD_SKILLS].sort());
+        WIZARD_SKILLS, ...Object.keys(SPELL_SELECTIONS)].sort());
     assert.strictEqual(host.wizardState.species, 'Dwarf');
 
     host.back(); host.back();
@@ -237,6 +267,7 @@ test('a server error on a choice routes the player to the step that owns it', as
     assert.deepStrictEqual(messages, ['Choose exactly 1 distinct option for Skillful.']);
     assert.strictEqual(host.showSubmissionError({ error: 'x', field: 'dnd5e_build', choiceId: 'backgroundIncreases' }).id, 'system:dnd5e:background');
     assert.strictEqual(host.showSubmissionError({ error: 'x', field: 'dnd5e_build', choiceId: 'baseScores' }).id, 'system:dnd5e:ability-scores');
+    assert.strictEqual(host.showSubmissionError({ error: 'x', field: 'dnd5e_build', choiceId: MI_SPELL }).id, 'system:dnd5e:spells');
     assert.strictEqual(host.showSubmissionError({ error: 'x', field: 'dnd5e_build', choiceId: 'contentRevision' }).id, 'host:review');
     assert.strictEqual(host.showSubmissionError({ error: 'Server error' }).id, 'host:review');
     assert.ok(host.wizardState.dnd5e_build.selections[`${HUMAN}/srd:choice:human-skillful`], 'collected values are kept');

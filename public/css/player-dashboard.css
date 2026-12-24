@@ -913,6 +913,7 @@ header {
 .build-option input { accent-color: var(--accent); }
 .build-option.unavailable { color: #999; cursor: not-allowed; }
 .option-reason { font-size: 0.72rem; font-style: italic; color: #999; }
+.option-detail { font-size: 0.72rem; color: #777; }
 .build-fixed { margin: 4px 0; font-style: italic; }
 .house-rule { color: #b7700a; }
 .build-deferred { font-size: 0.8rem; color: #666; font-style: italic; }

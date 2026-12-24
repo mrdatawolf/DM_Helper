@@ -87,6 +87,20 @@ function chooseOrigin(window, document, host) {
     assert.deepStrictEqual(host.next(), { advanced: true, error: null });
 }
 
+/** The spells step for the Human Sage Wizard: spellbook, prepared, cantrips, then Magic Initiate. */
+function chooseSpells(window, document, host) {
+    assert.strictEqual(host.currentStep.id, 'system:dnd5e:spells');
+    const picks = [
+        ['srd:class:wizard/srd:choice:wizard-1-spellbook', ['magic-missile', 'shield', 'mage-armor', 'detect-magic', 'sleep', 'feather-fall']],
+        ['srd:class:wizard/srd:choice:wizard-1-prepared-spells', ['magic-missile', 'shield', 'mage-armor', 'sleep']],
+        ['srd:class:wizard/srd:choice:wizard-1-cantrips', ['fire-bolt', 'mage-hand', 'light']],
+        [`${SAGE_MI}/srd:choice:magic-initiate-wizard-cantrips`, ['prestidigitation', 'minor-illusion']],
+        [`${SAGE_MI}/srd:choice:magic-initiate-wizard-level-1-spell`, ['find-familiar']]
+    ];
+    for (const [instanceId, slugs] of picks) for (const slug of slugs) choose(window, document, instanceId, `srd:spell:${slug}`);
+    assert.deepStrictEqual(host.next(), { advanced: true, error: null });
+}
+
 function assignScores(window, document) {
     [[8, 'STR'], [14, 'DEX'], [13, 'CON'], [15, 'INT'], [12, 'WIS'], [10, 'CHA']].forEach(([score, stat]) => {
         click(window, document.querySelector(`[data-score="${score}"]`));
@@ -143,6 +157,7 @@ test('dnd5e plus amber sends the same flat fields plus the structured builds thr
     choose(dom.window, document, 'srd:class:wizard/srd:choice:wizard-skill-proficiencies', 'srd:skill:investigation');
     choose(dom.window, document, 'srd:class:wizard/srd:choice:wizard-skill-proficiencies', 'srd:skill:medicine');
     assert.deepStrictEqual(host.next(), { advanced: true, error: null });
+    chooseSpells(dom.window, document, host);
     // Sage's INT/WIS increases make this character Trump-eligible (INT+WIS 35).
     assert.strictEqual(host.currentStep.id, 'universe:amber:trump-artist');
     host.next();
@@ -199,6 +214,7 @@ test('dnd5e without a universe dynamically loads only its system and submits no 
     choose(dom.window, document, 'srd:class:wizard/srd:choice:wizard-skill-proficiencies', 'srd:skill:investigation');
     choose(dom.window, document, 'srd:class:wizard/srd:choice:wizard-skill-proficiencies', 'srd:skill:medicine');
     host.next();
+    chooseSpells(dom.window, document, host);
     assert.strictEqual(host.currentStep.id, 'host:review');
     const payload = filterWizardPayload(host.wizardState, campaign, systemContent, universeContent);
     assert.deepStrictEqual(Object.keys(payload).sort(), ['backstory', 'dnd5e_build', 'name']);

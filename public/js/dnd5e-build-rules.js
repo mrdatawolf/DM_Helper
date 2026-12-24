@@ -23,10 +23,10 @@
     const FULL_NAMES = Object.freeze({ STR: 'strength', DEX: 'dexterity', CON: 'constitution',
         INT: 'intelligence', WIS: 'wisdom', CHA: 'charisma' });
     const PROFICIENCY_KINDS = new Set(['skill', 'tool']);
-    const DEFERRED_CHOICE_KINDS = new Set(['spell']);
-    const DEFERRED_LATER = Object.freeze([
-        { area: 'spells', task: 'TASK-055', note: 'Cantrips and spells, including class, feat and species spells, are chosen in a later update.' }
-    ]);
+    // Nothing is deferred any more: TASK-055 added the spell step. The empty
+    // lists stay so stored builds keep the same shape.
+    const DEFERRED_CHOICE_KINDS = new Set();
+    const DEFERRED_LATER = Object.freeze([]);
 
     const indexes = new WeakMap();
     function indexFor(pack) {
@@ -105,6 +105,12 @@
         let size = null;
         let speed = null;
         let speciesCastingAbilityId = null;
+        // Every spell the character ends up with, from choices and fixed grants.
+        // `group` keeps sources apart: the class (and its options), each feat,
+        // and species traits. A spell may repeat across groups (CONTRACT-004:
+        // grants keep their source identity) but not within one.
+        const knownSpells = [];
+        const spellQueue = [];
 
         function record(grant, source) {
             grants.push({ id: grant.id, kind: grant.kind, targetId: grant.targetId ?? null, value: grant.value ?? null, source });
@@ -149,12 +155,86 @@
                 if (typeof grant.value === 'string' && !weaponProficiencies.includes(grant.value)) weaponProficiencies.push(grant.value);
             } else if (grant.kind === 'expertise') {
                 if (grant.targetId) expertise.set(grant.targetId, source.label);
+            } else if (grant.kind === 'spell') {
+                const spell = byId.get(grant.targetId);
+                const value = isPlainObject(grant.value) ? grant.value : {};
+                if (!spell) { fail('content_error', parentKey, `Content references a missing spell: ${grant.targetId}.`); return null; }
+                if ((value.availableAtLevel ?? 1) <= 1) {
+                    const group = step === 'class-options' ? 'class' : 'species';
+                    if (!knownSpells.some(entry => entry.group === group && entry.spellId === spell.id)) {
+                        knownSpells.push(spellEntry(spell, {
+                            group, sourceLabel: source.label, grantKey: `${parentKey}/${grant.id}`,
+                            castingAbility: value.castingAbility || null, alwaysPrepared: Boolean(value.alwaysPrepared && spell.level > 0),
+                            notes: spellUseNotes(value)
+                        }));
+                    }
+                }
             } else if (grant.kind === 'speed') {
                 if (Number.isFinite(grant.value)) speed = grant.value;
             } else if (grant.kind === 'size') {
                 if (typeof grant.value === 'string') size = grant.value;
             }
             return null;
+        }
+
+        function spellEntry(spell, details) {
+            return {
+                spellId: spell.id, name: spell.name, level: spell.level, group: details.group,
+                sourceLabel: details.sourceLabel, grantKey: details.grantKey,
+                castingAbility: details.castingAbility || null,
+                book: Boolean(details.book), prepared: details.book ? false : true,
+                alwaysPrepared: Boolean(details.alwaysPrepared), notes: details.notes || []
+            };
+        }
+
+        function spellUseNotes(value) {
+            const notes = [];
+            if (value.atWill) notes.push('At will');
+            if (value.freeUses) {
+                const uses = value.freeUses === 'proficiencyBonus' ? 'a number of times equal to your Proficiency Bonus' : `${value.freeUses} time${value.freeUses === 1 ? '' : 's'}`;
+                notes.push(`Cast ${uses} without a spell slot per ${value.recharge === 'shortRest' ? 'Short or Long Rest' : 'Long Rest'}`);
+            }
+            if (value.condition) notes.push(value.condition);
+            return notes;
+        }
+
+        // Which spell group a choice belongs to, and the ability it casts with.
+        function spellGroupFor(source, context, choice) {
+            if (context.feat) return { key: context.feat.key, ability: () => abilityName(context.feat.castingAbilityId) };
+            if (source.step === 'class-options') {
+                const fixed = choice.selectedSpellGrant?.castingAbility;
+                return { key: 'class', ability: () => fixed || cls?.spellcasting?.ability || null };
+            }
+            return { key: 'species', ability: () => 'selectedSpeciesAbility' };
+        }
+
+        function abilityName(id) {
+            if (!id) return null;
+            if (STAT_KEYS.includes(id)) return id;
+            return byId.get(id)?.name || null;
+        }
+
+        function spellAvailability(choice, option, context) {
+            if (!Number.isInteger(option.level)) return { option, available: false, reason: 'Not a spell' };
+            const group = context.spellGroup?.key;
+            const inGroup = knownSpells.filter(entry => entry.group === group && entry.spellId === option.id);
+            if (choice.fromSpellbook) {
+                return inGroup.some(entry => entry.book) ? { option, available: true, reason: null }
+                    : { option, available: false, reason: 'Not in your spellbook' };
+            }
+            if (choice.fromKnownSpells) {
+                return inGroup.length ? { option, available: true, reason: null }
+                    : { option, available: false, reason: 'You do not know this cantrip' };
+            }
+            if (inGroup.length) return { option, available: false, reason: `Already granted by ${inGroup[0].sourceLabel}` };
+            return { option, available: true, reason: null };
+        }
+
+        function spellDetail(spell) {
+            const parts = [spell.level === 0 ? 'Cantrip' : `Level ${spell.level}`, spell.school];
+            if (spell.ritual) parts.push('Ritual');
+            if (spell.concentration) parts.push('Concentration');
+            return parts.filter(Boolean).join(' · ');
         }
 
         function areaOf(step) {
@@ -210,6 +290,7 @@
         function optionAvailability(choice, optionId, context) {
             const option = byId.get(optionId);
             if (!option) return { option: null, available: false, reason: 'Missing from content' };
+            if (choice.kind === 'spell') return spellAvailability(choice, option, context);
             const kind = PROFICIENCY_KINDS.has(choice.kind) || choice.kind === 'language' ? choice.kind
                 : choice.kind === 'proficiency' ? option.kind : null;
             if (kind && owned[kind]?.has(optionId)) {
@@ -251,6 +332,12 @@
             // (for example Magic Initiate's spell list), not the whole build's.
             const scope = context.localSelected || selectedOptionIds;
             if ((choice.prerequisites || []).some(p => !evaluatePredicate(p, scope))) return;
+            // Every spell choice, whatever its source, waits for the spell step
+            // (CONTRACT-004: step 55), after all other grants are known.
+            if (choice.kind === 'spell' && !context.spellGroup) {
+                spellQueue.push({ choice, parentKey, source, context });
+                return;
+            }
             instances.push(instance);
             if (DEFERRED_CHOICE_KINDS.has(choice.kind)) {
                 instance.deferred = true;
@@ -259,7 +346,9 @@
 
             instance.options = choice.optionIds.map(optionId => {
                 const { option, available, reason } = optionAvailability(choice, optionId, context);
-                return { id: optionId, name: option?.name || optionId, description: option?.description || '', available, reason };
+                const entry = { id: optionId, name: option?.name || optionId, description: option?.description || '', available, reason };
+                if (choice.kind === 'spell' && option && Number.isInteger(option.level)) entry.detail = spellDetail(option);
+                return entry;
             });
             if (instance.options.some(o => o.reason === 'Missing from content')) {
                 fail('content_error', instanceId, `Content for ${label} references options that do not exist; ask the DM to review the content pack.`);
@@ -272,7 +361,10 @@
                 selected = presets;
             } else {
                 const available = instance.options.filter(o => o.available);
-                if (available.length < choice.count) {
+                // Picks from the spellbook or known cantrips depend on an
+                // earlier choice, so too few options means "choose that first".
+                const dependent = choice.fromSpellbook || choice.fromKnownSpells;
+                if (available.length < choice.count && !dependent) {
                     fail('content_unsatisfiable', instanceId, `Content cannot satisfy ${label}; ask the DM to review the content pack.`);
                     return;
                 }
@@ -309,6 +401,34 @@
         function applySelection(choice, optionId, instanceId, step, source, context) {
             const option = byId.get(optionId);
             const via = { ...source, choiceInstanceId: instanceId };
+            if (choice.kind === 'spell') {
+                const group = context.spellGroup;
+                if (choice.fromSpellbook) {
+                    knownSpells.find(entry => entry.group === group.key && entry.spellId === optionId && entry.book).prepared = true;
+                    record({ id: `${instanceId}=${optionId}`, kind: 'spell', targetId: optionId, value: { prepared: true, fromSpellbook: true } }, via);
+                    return;
+                }
+                if (choice.fromKnownSpells) {
+                    record({ id: `${instanceId}=${optionId}`, kind: 'feature', targetId: optionId, value: option.name }, via);
+                    features.push({ text: `${choice.label}: ${option.name}`, source: source.label, area: 'class' });
+                    return;
+                }
+                const book = choice.selectionMode === 'book';
+                const notes = [];
+                if (book) notes.push('In spellbook');
+                if (context.feat && option.level > 0) {
+                    const casting = (byId.get(context.feat.featId)?.grants || []).find(g => g.kind === 'spellcasting');
+                    if (casting?.value) notes.push(...spellUseNotes(casting.value));
+                }
+                if (choice.selectedSpellGrant) notes.push(...spellUseNotes(choice.selectedSpellGrant));
+                knownSpells.push(spellEntry(option, {
+                    group: group.key, sourceLabel: source.label, grantKey: `${instanceId}=${optionId}`,
+                    castingAbility: group.ability(), book, alwaysPrepared: Boolean(choice.selectedSpellGrant?.alwaysPrepared && option.level > 0),
+                    notes
+                }));
+                record({ id: `${instanceId}=${optionId}`, kind: 'spell', targetId: optionId, value: { group: group.key, book } }, via);
+                return;
+            }
             if (option.kind === 'skill' || option.kind === 'tool' || option.kind === 'language') {
                 record({ id: `${instanceId}=${optionId}`, kind: option.kind, targetId: optionId }, via);
                 owned[option.kind].set(optionId, source.label);
@@ -406,6 +526,14 @@
         }
         for (const pending of pendingGrants.splice(0)) addFeat(pending.feat, pending.key, pending.step, pending.source, pending.presets, pending.viaLabel);
 
+        // Spells last: the class's own choices first (spellbook, then prepared,
+        // then cantrips), then class options, feats and species in the order met.
+        const ownClassSpells = spellQueue.filter(item => item.parentKey === cls?.id);
+        for (const item of [...ownClassSpells, ...spellQueue.filter(item => item.parentKey !== cls?.id)]) {
+            const spellGroup = spellGroupFor(item.source, item.context, item.choice);
+            processChoice(item.choice, item.parentKey, 'spells', item.source, { ...item.context, spellGroup });
+        }
+
         for (const key of Object.keys(selections)) {
             if (!consumed.has(key)) fail('unknown_choice', key, `${key} is not a choice this build offers.`);
         }
@@ -454,8 +582,28 @@
         const deferred = instances.filter(i => i.deferred).map(i => ({ instanceId: i.instanceId, label: i.label, sourceLabel: i.sourceLabel, task: 'TASK-055' }));
         const result = errors.length ? null : buildResult();
 
+        function classSpellcasting() {
+            if (!cls?.spellcasting || !levelOne) return null;
+            const slots = {};
+            if (isPlainObject(levelOne.spellSlots)) {
+                for (const [level, total] of Object.entries(levelOne.spellSlots)) if (total > 0) slots[level] = total;
+            }
+            const pact = isPlainObject(levelOne.pactMagic) ? levelOne.pactMagic : null;
+            if (pact) slots[String(pact.slotLevel)] = pact.slots;
+            if (!Object.keys(slots).length) return null;
+            return {
+                classId: cls.id, ability: cls.spellcasting.ability, slots,
+                pactMagic: pact ? { slots: pact.slots, slotLevel: pact.slotLevel, recovery: cls.spellcasting.slotRecovery || 'shortRest' } : null
+            };
+        }
+
         function buildResult() {
             const conMod = modifier(scores.CON);
+            const speciesAbility = abilityName(speciesCastingAbilityId);
+            const spells = knownSpells.map(entry => ({
+                ...entry,
+                castingAbility: entry.castingAbility === 'selectedSpeciesAbility' ? speciesAbility : entry.castingAbility
+            }));
             const maxHp = Math.max(1, cls.hitDie + conMod);
             return {
                 contentRevision: revisionOf(pack),
@@ -467,6 +615,7 @@
                 skills: [...owned.skill.keys()], tools: [...owned.tool.keys()], languages: [...owned.language.keys()],
                 saves: [...owned.save], armor: [...owned.armor], weapons: [...weaponProficiencies],
                 expertise: [...expertise.keys()], masteries,
+                spells, spellcasting: classSpellcasting(),
                 feats: feats.map(feat => ({ ...feat })),
                 features, grants, speciesCastingAbilityId,
                 selections: Object.fromEntries(instances.filter(i => !i.fixed && !i.deferred && i.selected.length)
@@ -512,7 +661,37 @@
         if ((result.masteries || []).length) {
             classLines.push(`Weapon Mastery: ${result.masteries.map(m => `${m.weapon} (${m.property})`).join(', ')}`);
         }
+        const casting = result.spellcasting;
+        if (casting) {
+            sheet.spellcasting_ability = casting.ability;
+            for (const [level, total] of Object.entries(casting.slots)) sheet[`spell_slots_${level}_total`] = total;
+            if (casting.pactMagic) {
+                classLines.push(`Pact Magic: ${casting.pactMagic.slots} level-${casting.pactMagic.slotLevel} slot${casting.pactMagic.slots === 1 ? '' : 's'}, regained on a Short or Long Rest`);
+            }
+        }
         sheet.class_features = classLines.join('\n') || null;
+        const spellRows = (result.spells || []).map(entry => {
+            const spell = byId.get(entry.spellId) || {};
+            const notes = [entry.sourceLabel];
+            // Class spells use the sheet's spellcasting ability; any other
+            // source names its own (CONTRACT-004: never overwrite the class's).
+            if (entry.castingAbility && (entry.group !== 'class' || entry.castingAbility !== casting?.ability)) {
+                notes.push(`casts with ${entry.castingAbility}`);
+            }
+            if (entry.alwaysPrepared) notes.push('Always prepared');
+            notes.push(...entry.notes);
+            return {
+                spell_name: entry.name, spell_level: entry.level,
+                casting_time: spell.castingTime ?? null, range: spell.range ?? null,
+                concentration: spell.concentration ? 1 : 0, ritual: spell.ritual ? 1 : 0,
+                components: Array.isArray(spell.components) ? spell.components.join(', ') : (spell.components ?? null),
+                material_components: spell.materialComponents || null,
+                is_prepared: entry.level === 0 || entry.prepared || entry.alwaysPrepared ? 1 : 0,
+                notes: notes.join('; '),
+                content_id: entry.spellId, grant_key: entry.grantKey, source: entry.sourceLabel,
+                casting_ability: entry.castingAbility
+            };
+        });
         const featRows = result.feats.map(feat => ({
             feat_name: feat.name,
             feat_description: feat.description,
@@ -537,6 +716,11 @@
             masteries: result.masteries || [],
             weaponProficiencies: result.weapons || [],
             expertise: result.expertise || [],
+            spellcasting: result.spellcasting || null,
+            spells: (result.spells || []).map(entry => ({
+                spellId: entry.spellId, group: entry.group, source: entry.sourceLabel, grantKey: entry.grantKey,
+                castingAbility: entry.castingAbility, book: entry.book, prepared: entry.prepared, alwaysPrepared: entry.alwaysPrepared
+            })),
             grants: result.grants,
             speciesCastingAbilityId: result.speciesCastingAbilityId,
             deferredChoices: result.deferred,
@@ -553,7 +737,7 @@
             languages: names(result.languages).join(', ') || null
         };
         const abilityScores = Object.fromEntries(STAT_KEYS.map(stat => [FULL_NAMES[stat], result.scores[stat]]));
-        return { characterFields, abilityScores, sheet, featRows, build };
+        return { characterFields, abilityScores, sheet, featRows, spellRows, build };
     }
 
     /**

@@ -22,7 +22,13 @@ function humanSageWizard(overrides = {}) {
             [`${HUMAN}/srd:choice:human-versatile=srd:feat:skilled/srd:choice:skilled-proficiencies`]:
                 ['srd:skill:insight', 'srd:skill:stealth', 'srd:tool:thieves-tools'],
             'origin/srd:choice:origin-languages': ['srd:language:elvish', 'srd:language:dwarvish'],
-            'srd:class:wizard/srd:choice:wizard-skill-proficiencies': ['srd:skill:investigation', 'srd:skill:medicine']
+            'srd:class:wizard/srd:choice:wizard-skill-proficiencies': ['srd:skill:investigation', 'srd:skill:medicine'],
+            'srd:class:wizard/srd:choice:wizard-1-spellbook': ['srd:spell:magic-missile', 'srd:spell:shield', 'srd:spell:mage-armor',
+                'srd:spell:detect-magic', 'srd:spell:sleep', 'srd:spell:feather-fall'],
+            'srd:class:wizard/srd:choice:wizard-1-prepared-spells': ['srd:spell:magic-missile', 'srd:spell:shield', 'srd:spell:mage-armor', 'srd:spell:sleep'],
+            'srd:class:wizard/srd:choice:wizard-1-cantrips': ['srd:spell:fire-bolt', 'srd:spell:mage-hand', 'srd:spell:light'],
+            [`${SAGE_MI}/srd:choice:magic-initiate-wizard-cantrips`]: ['srd:spell:prestidigitation', 'srd:spell:minor-illusion'],
+            [`${SAGE_MI}/srd:choice:magic-initiate-wizard-level-1-spell`]: ['srd:spell:find-familiar']
         },
         ...overrides
     };
@@ -55,11 +61,17 @@ test('the Human Sage Wizard worked example resolves as CONTRACT-004/005 state', 
     assert.strictEqual(magicInitiate.spellListId, 'srd:spell-list:wizard', 'Sage fixes the Wizard list');
     assert.strictEqual(magicInitiate.castingAbilityId, 'srd:ability:int');
     assert.ok(result.feats.some(feat => feat.featId === 'srd:feat:skilled' && feat.viaLabel === 'Human (Versatile)'));
-    assert.deepStrictEqual(result.deferred.map(d => d.label), [
-        'Magic Initiate (Wizard): Cantrips', 'Magic Initiate (Wizard): Level 1 Spell',
-        'Spellbook Spells', 'Prepared Spells', 'Cantrips'
-    ], 'only the chosen list\'s spell choices, and the class\'s, wait for TASK-055');
-    assert.deepStrictEqual(result.pendingLater.map(p => p.task), ['TASK-055']);
+    assert.deepStrictEqual(result.deferred, [], 'nothing waits for a later task any more');
+    assert.deepStrictEqual(result.pendingLater, []);
+    assert.deepStrictEqual(result.spellcasting, { classId: 'srd:class:wizard', ability: 'INT', slots: { 1: 2 }, pactMagic: null });
+    const byGroup = group => result.spells.filter(spell => spell.group === group).map(spell => spell.name);
+    assert.deepStrictEqual(byGroup('class').sort(), ['Detect Magic', 'Feather Fall', 'Fire Bolt', 'Light', 'Mage Armor',
+        'Mage Hand', 'Magic Missile', 'Shield', 'Sleep']);
+    assert.deepStrictEqual(result.spells.filter(spell => spell.book && !spell.prepared).map(spell => spell.name).sort(),
+        ['Detect Magic', 'Feather Fall'], 'two book spells stay unprepared');
+    const feat = result.spells.filter(spell => spell.group !== 'class');
+    assert.deepStrictEqual(feat.map(spell => spell.name).sort(), ['Find Familiar', 'Minor Illusion', 'Prestidigitation']);
+    assert.ok(feat.every(spell => spell.castingAbility === 'INT' && spell.sourceLabel === 'Sage (Magic Initiate)'));
 });
 
 test('universe modifiers are added after the D&D cap and are never clipped (Q2)', () => {
@@ -106,8 +118,8 @@ test('choice counts, eligibility and unknown keys produce the contract\'s messag
     assert.deepStrictEqual([missing.code, missing.message], ['missing_choice', 'Complete Skillful before continuing.']);
     const unknown = firstError(withSelections({ 'srd:species:elf/srd:choice:elf-keen-senses': ['srd:skill:insight'] }));
     assert.deepStrictEqual([unknown.code, unknown.choiceId], ['unknown_choice', 'srd:species:elf/srd:choice:elf-keen-senses']);
-    const spell = firstError(withSelections({ [`${SAGE_MI}/srd:choice:magic-initiate-wizard-cantrips`]: ['srd:spell:light', 'srd:spell:mending'] }));
-    assert.strictEqual(spell.code, 'unknown_choice', 'spell choices are not accepted until TASK-055');
+    const spell = firstError(withSelections({ [`${SAGE_MI}/srd:choice:magic-initiate-wizard-cantrips`]: ['srd:spell:light', 'srd:spell:bless'] }));
+    assert.deepStrictEqual([spell.code, spell.message], ['ineligible_option', 'Bless is not available for Magic Initiate (Wizard): Cantrips.']);
     const fixed = firstError(withSelections({ [`${SAGE_MI}/srd:choice:magic-initiate-spell-list`]: ['srd:spell-list:wizard'] }));
     assert.strictEqual(fixed.code, 'unknown_choice', 'a choice the background fixes is not sent');
 });
@@ -142,10 +154,12 @@ test('feats follow the SRD Repeatable rule; Magic Initiate repeats only with ano
     };
     const sameList = firstError(withSelections({ ...changes, [`${secondInitiate}/srd:choice:magic-initiate-spell-list`]: ['srd:spell-list:wizard'] }));
     assert.deepStrictEqual([sameList.code, sameList.message], ['duplicate', 'Already granted by Sage; choose another option.']);
-    const cleric = rules.evaluateBuild(pack, withSelections({ ...changes, [`${secondInitiate}/srd:choice:magic-initiate-spell-list`]: ['srd:spell-list:cleric'] }));
+    const cleric = rules.evaluateBuild(pack, withSelections({ ...changes, [`${secondInitiate}/srd:choice:magic-initiate-spell-list`]: ['srd:spell-list:cleric'],
+        [`${secondInitiate}/srd:choice:magic-initiate-cleric-cantrips`]: ['srd:spell:guidance', 'srd:spell:light'],
+        [`${secondInitiate}/srd:choice:magic-initiate-cleric-level-1-spell`]: ['srd:spell:bless'] }));
     assert.deepStrictEqual(cleric.errors, []);
     assert.deepStrictEqual(cleric.result.feats.map(f => f.spellListId), ['srd:spell-list:wizard', 'srd:spell-list:cleric']);
-    assert.ok(cleric.result.deferred.some(d => d.label === 'Magic Initiate (Cleric): Cantrips'));
+    assert.ok(cleric.instances.some(i => i.label === 'Magic Initiate (Cleric): Cantrips' && i.step === 'spells'));
 });
 
 test('a fixed grant that duplicates a proficiency asks for a labelled house-rule replacement (Q4)', () => {
@@ -170,7 +184,8 @@ test('species lineage options bring their own grants; speed follows the lineage'
         'srd:species:elf/srd:choice:elf-elven-lineage': ['srd:feature:wood-elf'],
         'srd:species:elf/srd:choice:elf-casting-ability': ['srd:ability:wis'],
         'origin/srd:choice:origin-languages': ['srd:language:elvish', 'srd:language:giant'],
-        'srd:class:wizard/srd:choice:wizard-skill-proficiencies': ['srd:skill:investigation', 'srd:skill:medicine']
+        'srd:class:wizard/srd:choice:wizard-skill-proficiencies': ['srd:skill:investigation', 'srd:skill:medicine'],
+        ...Object.fromEntries(Object.entries(humanSageWizard().selections).filter(([key]) => /spell|cantrip/.test(key)))
     };
     const { errors, result } = rules.evaluateBuild(pack, woodElf);
     assert.deepStrictEqual(errors, []);
@@ -178,7 +193,9 @@ test('species lineage options bring their own grants; speed follows the lineage'
     assert.strictEqual(result.size, 'Medium');
     assert.ok(result.features.some(f => f.text === 'Elven Lineage: Wood Elf'));
     assert.ok(result.features.some(f => f.text === 'Darkvision 60 feet'));
-    assert.ok(result.grants.some(g => g.kind === 'spell' && g.targetId === 'srd:spell:druidcraft'), 'species spells are recorded for TASK-055');
+    const druidcraft = result.spells.find(spell => spell.spellId === 'srd:spell:druidcraft');
+    assert.deepStrictEqual([druidcraft.group, druidcraft.castingAbility], ['species', 'WIS'], 'a species cantrip casts with the chosen ability');
+    assert.ok(!result.spells.some(spell => spell.name === 'Longstrider'), 'level-3 species spells wait for level 3');
     assert.strictEqual(result.speciesCastingAbilityId, 'srd:ability:wis');
 });
 
@@ -187,8 +204,11 @@ test('changing species prunes selections the new species does not offer', () => 
     const pruned = rules.pruneSelections(pack, build);
     assert.deepStrictEqual(Object.keys(pruned).sort(), [
         'origin/srd:choice:origin-languages', `${SAGE_MI}/srd:choice:magic-initiate-casting-ability`,
-        'srd:class:wizard/srd:choice:wizard-skill-proficiencies'
-    ].sort());
+        'srd:class:wizard/srd:choice:wizard-skill-proficiencies',
+        'srd:class:wizard/srd:choice:wizard-1-spellbook', 'srd:class:wizard/srd:choice:wizard-1-prepared-spells',
+        'srd:class:wizard/srd:choice:wizard-1-cantrips',
+        `${SAGE_MI}/srd:choice:magic-initiate-wizard-cantrips`, `${SAGE_MI}/srd:choice:magic-initiate-wizard-level-1-spell`
+    ].sort(), 'spell picks that do not depend on species are kept');
 });
 
 test('persistence maps results to sheet fields, feat rows and a build record', () => {
@@ -210,4 +230,20 @@ test('persistence maps results to sheet fields, feat rows and a build record', (
     assert.strictEqual(saved.build.history[0].hp.result, 7);
     assert.strictEqual(saved.build.history[0].actorUserId, 4);
     assert.ok(saved.build.grants.every(grant => grant.source && grant.source.label), 'every grant keeps provenance');
+    assert.strictEqual(saved.sheet.spellcasting_ability, 'INT');
+    assert.strictEqual(saved.sheet.spell_slots_1_total, 2);
+    assert.strictEqual(saved.sheet.spell_slots_2_total, undefined);
+    const row = name => saved.spellRows.find(entry => entry.spell_name === name);
+    assert.strictEqual(saved.spellRows.length, 12, '3 cantrips + 6 book spells + 3 Magic Initiate spells');
+    assert.deepStrictEqual([row('Magic Missile').spell_level, row('Magic Missile').is_prepared, row('Magic Missile').notes],
+        [1, 1, 'Wizard; In spellbook']);
+    assert.deepStrictEqual([row('Feather Fall').is_prepared, row('Feather Fall').notes], [0, 'Wizard; In spellbook']);
+    assert.deepStrictEqual([row('Fire Bolt').is_prepared, row('Fire Bolt').casting_time, row('Fire Bolt').components],
+        [1, 'Action', 'V, S']);
+    assert.strictEqual(row('Find Familiar').ritual, 1);
+    assert.strictEqual(row('Find Familiar').notes,
+        'Sage (Magic Initiate); casts with INT; Cast 1 time without a spell slot per Long Rest');
+    assert.strictEqual(row('Prestidigitation').content_id, 'srd:spell:prestidigitation');
+    assert.ok(saved.build.spells.every(spell => spell.spellId && spell.group && spell.source));
+    assert.deepStrictEqual(saved.build.spellcasting.slots, { 1: 2 });
 });

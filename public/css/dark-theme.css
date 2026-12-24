@@ -895,7 +895,8 @@ select option {
 }
 
 .build-option.unavailable,
-.option-reason {
+.option-reason,
+.option-detail {
     color: #6c7a89 !important;
 }
 

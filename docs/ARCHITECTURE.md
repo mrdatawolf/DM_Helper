@@ -103,7 +103,7 @@ production-grade SaaS tenant hardening are outside this architecture's scope.
    and re-renders the affected DOM sections via HTML-string templating
    functions.
 
-### Character creation from a build (CONTRACT-004, CONTRACT-005; TASK-053)
+### Character creation from a build (CONTRACT-004, CONTRACT-005; TASK-053–055)
 
 The character wizard sends `POST /api/characters` with flat fields (name,
 backstory, the flat Amber fields) plus structured fields: `dnd5e_build` (the
@@ -119,8 +119,9 @@ increases and choice selections, as content IDs) and, in an Amber campaign,
 - The server resolves the universe field first (Amber modifiers, in
   `src/universes/amber/build.js`), then the system field
   (`src/systems/dnd5e/build.js`), and writes every result in one transaction:
-  character columns, the canonical ability profile, the D&D sheet, feat rows
-  and a `build` record with grant provenance and history. Nothing the browser
+  character columns, the canonical ability profile, the D&D sheet (including
+  the class's spellcasting ability and slot totals), feat rows, spell rows and
+  a `build` record with grant provenance, spell sources and history. Nothing the browser
   computes is trusted; a failure writes nothing and returns
   `{ error, code, field, choiceId }`, which the wizard host routes to the step
   that owns the choice.
@@ -128,6 +129,11 @@ increases and choice selections, as content IDs) and, in an Amber campaign,
   server's result cannot drift: `public/js/dnd5e-build-rules.js` (the level-1
   build evaluator) and `public/js/amber-ability-modifiers.js`. The wizard
   fetches the campaign's content pack from `GET /api/system/content/build-pack`.
+- Spell choices from every source (class, class options, feats, species) are
+  made on one Spells step (order 55), which is skipped when there are none.
+  Each source is its own group: a spell can't repeat within a group but may
+  appear under two sources, and only the class sets the sheet's spellcasting
+  ability. Other sources name their ability in the spell row's notes.
 - Requests with no structured field still take the original flat-field path.
   `PUT /api/characters/:id` rejects structured fields.
 

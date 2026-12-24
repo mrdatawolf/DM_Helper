@@ -18,7 +18,7 @@ const PACK = await packResponse.json();
 const STANDARD_ARRAY = Rules.STANDARD_ARRAY;
 const FIELD = 'dnd5e_build';
 const drafts = new WeakMap();
-const byId = new Map(['classes', 'species', 'backgrounds', 'feats', 'options']
+const byId = new Map(['classes', 'species', 'backgrounds', 'feats', 'options', 'spells']
     .flatMap(key => (PACK[key] || []).map(entry => [entry.id, entry])));
 
 function draftFor(state) {
@@ -85,7 +85,8 @@ const STEP_KEYS = Object.freeze({
     background: ['backgroundId', 'backgroundIncreases'],
     species: ['speciesId'],
     abilities: ['baseScores'],
-    'class-options': []
+    'class-options': [],
+    spells: []
 });
 
 function ownedErrors(state, step) {
@@ -198,6 +199,8 @@ function renderChoices(root, state, step, rerender) {
             });
             const label = element(root, 'label', { className: `build-option${option.available ? '' : ' unavailable'}` });
             label.append(control, element(root, 'span', {}, option.name));
+            if (option.detail) label.appendChild(element(root, 'small', { className: 'option-detail' }, option.detail));
+            if (option.description && option.detail) label.title = option.description;
             if (option.reason) label.appendChild(element(root, 'small', { className: 'option-reason' }, option.reason));
             fieldset.appendChild(label);
         }
@@ -496,16 +499,52 @@ const classOptionsStep = Object.freeze({
     ownsSubmissionError: ownsChoice('class-options')
 });
 
-function deferredFootnote(state) {
-    const evaluation = evaluate(state);
-    const spells = evaluation.instances.filter(instance => instance.deferred).map(instance => instance.label);
-    if (!spells.length) return null;
-    return `Not yet chosen in the wizard: spells (${spells.join('; ')}). Add them on the character sheet for now.`;
+function hasSpellChoices(state) {
+    return evaluate(state).instances.some(instance => instance.step === 'spells');
 }
+
+/** "Wizard: INT, 2 level-1 slots" — the class's casting, if it has any at level 1. */
+function castingSummary(cls) {
+    const row = cls?.progression?.find(entry => entry.level === 1);
+    if (!cls?.spellcasting || !row) return null;
+    if (row.pactMagic) {
+        return `${cls.name} spellcasting ability: ${cls.spellcasting.ability}. Pact Magic: ${row.pactMagic.slots} level-${row.pactMagic.slotLevel} slot${row.pactMagic.slots === 1 ? '' : 's'}, regained on a Short or Long Rest.`;
+    }
+    const slots = Object.entries(row.spellSlots || {}).filter(([, total]) => total > 0)
+        .map(([level, total]) => `${total} level-${level}`);
+    if (!slots.length) return null;
+    return `${cls.name} spellcasting ability: ${cls.spellcasting.ability}. Spell slots: ${slots.join(', ')}.`;
+}
+
+// Spells (55): every cantrip and spell choice from any source — class,
+// class options such as Pact of the Tome, feats such as Magic Initiate, and
+// species — each in its own group (CONTRACT-004). Skipped when there are none.
+const spellsStep = Object.freeze({
+    id: 'system:dnd5e:spells', title: 'Spells', order: 55,
+    shouldSkip(state) { return !hasSpellChoices(state); },
+    render(container, state) {
+        const draft = draftFor(state);
+        const root = stepRoot(container);
+        const rerender = () => { root.replaceChildren(); draw(); };
+        function draw() {
+            const summary = castingSummary(byId.get(draft.classId));
+            if (summary) root.appendChild(element(root, 'p', { className: 'panel-note spell-casting-summary' }, summary));
+            if (draft.classId === 'srd:class:wizard') {
+                root.appendChild(element(root, 'p', { className: 'panel-note' },
+                    'Fill your spellbook first, then prepare spells from it. Unprepared spellbook spells stay in your book.'));
+            }
+            renderChoices(root, state, 'spells', rerender);
+        }
+        draw();
+    },
+    validate(state) { return firstMessage(ownedErrors(state, 'spells')); },
+    collect(state) { return collectBuild(state); },
+    ownsSubmissionError: ownsChoice('spells')
+});
 
 const steps = Object.freeze([
     identityStep, classSelectionStep, backgroundStep, speciesStep, abilityScoresStep,
-    Object.freeze({ ...classOptionsStep, footnote: deferredFootnote })
+    classOptionsStep, spellsStep
 ]);
 
 export { steps, classGateStatus, PACK };

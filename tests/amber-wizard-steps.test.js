@@ -42,7 +42,7 @@ test('Amber exposes all host-compatible steps with real class attachment', async
         'system:dnd5e:identity', 'universe:amber:shadow-origin', 'universe:amber:attributes',
         'system:dnd5e:class-selection', 'system:dnd5e:background', 'system:dnd5e:species',
         'system:dnd5e:ability-scores', 'universe:amber:flaws-traits',
-        'system:dnd5e:class-options', 'universe:amber:trump-artist'
+        'system:dnd5e:class-options', 'system:dnd5e:spells', 'universe:amber:trump-artist'
     ]);
     assert.deepStrictEqual(
         advisoriesByStep.get('system:dnd5e:class-options').before.map(step => step.id),

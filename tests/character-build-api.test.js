@@ -60,7 +60,13 @@ function build(overrides = {}) {
             [`${HUMAN}/srd:choice:human-versatile=srd:feat:skilled/srd:choice:skilled-proficiencies`]:
                 ['srd:skill:insight', 'srd:skill:stealth', 'srd:tool:thieves-tools'],
             'origin/srd:choice:origin-languages': ['srd:language:elvish', 'srd:language:dwarvish'],
-            'srd:class:wizard/srd:choice:wizard-skill-proficiencies': ['srd:skill:investigation', 'srd:skill:medicine']
+            'srd:class:wizard/srd:choice:wizard-skill-proficiencies': ['srd:skill:investigation', 'srd:skill:medicine'],
+            'srd:class:wizard/srd:choice:wizard-1-spellbook': ['srd:spell:magic-missile', 'srd:spell:shield', 'srd:spell:mage-armor',
+                'srd:spell:detect-magic', 'srd:spell:sleep', 'srd:spell:feather-fall'],
+            'srd:class:wizard/srd:choice:wizard-1-prepared-spells': ['srd:spell:magic-missile', 'srd:spell:shield', 'srd:spell:mage-armor', 'srd:spell:sleep'],
+            'srd:class:wizard/srd:choice:wizard-1-cantrips': ['srd:spell:fire-bolt', 'srd:spell:mage-hand', 'srd:spell:light'],
+            [`${SAGE_MI}/srd:choice:magic-initiate-wizard-cantrips`]: ['srd:spell:prestidigitation', 'srd:spell:minor-illusion'],
+            [`${SAGE_MI}/srd:choice:magic-initiate-wizard-level-1-spell`]: ['srd:spell:find-familiar']
         },
         ...overrides
     };
@@ -118,7 +124,9 @@ test('content endpoints name the structured fields and serve the build pack', as
     revision = pack.body.contentRevision;
     assert.ok(revision);
     assert.ok(pack.body.backgrounds.some(entry => entry.id === 'srd:background:sage'));
-    assert.deepStrictEqual(pack.body.spells, [], 'spells wait for TASK-055');
+    const missile = pack.body.spells.find(spell => spell.id === 'srd:spell:magic-missile');
+    assert.deepStrictEqual([missile.level, missile.school], [1, 'Evocation'], 'spells are served for the spell step');
+    assert.ok(missile.description.length <= 220, 'spells carry a short summary, not their full text');
     assert.ok(pack.body.classes.every(cls => cls.progression.length === 1 && cls.progression[0].level === 1),
         'only the level-1 progression row is sent');
 });
@@ -149,6 +157,14 @@ test('the Human Sage Wizard is created from its build with no universe (CONTRACT
         [[1, 'Magic Initiate', 'Sage'], [2, 'Skilled', 'Human (Versatile)']]);
     assert.strictEqual(document.build.classId, 'srd:class:wizard');
     assert.strictEqual(document.build.contentRevision, revision);
+    assert.strictEqual(character.spellcasting_ability, 'INT');
+    assert.strictEqual(character.spell_slots_1_total, 2);
+    assert.strictEqual(character.spell_slots_1_expended, 0);
+    assert.strictEqual(document.spells.length, 12);
+    assert.ok(document.spells.every((row, index) => row.id === index + 1 && row.character_id === character.id));
+    assert.deepStrictEqual(document.spells.filter(row => !row.is_prepared).map(row => row.spell_name).sort(), ['Detect Magic', 'Feather Fall']);
+    const spells = await api('GET', `/api/characters/${character.id}`, { token: homebrew.token });
+    assert.ok((spells.body.spells || []).some(row => row.spell_name === 'Find Familiar'), 'the sheet reads the created spells');
     assert.deepStrictEqual(document.build.universeModifiers, { STR: 0, DEX: 0, CON: 0, INT: 0, WIS: 0, CHA: 0 });
     assert.strictEqual(document.build.history[0].actorUserId, dmUserId);
     assert.strictEqual(character.user_id, dmUserId);
@@ -190,6 +206,31 @@ test('forged or invalid choices are rejected with the choice that needs repair',
     await rejected(homebrew.token, { name: 'Elowen', dnd5e_build: build({ contentRevision: 'old' }) },
         { code: 'stale_content', choiceId: 'contentRevision' });
     await rejected(homebrew.token, { dnd5e_build: build() }, { code: 'missing_field', field: 'name' });
+});
+
+test('spells come only from the build: off-list picks are rejected and sent spell rows are ignored', async () => {
+    const cantrips = 'srd:class:wizard/srd:choice:wizard-1-cantrips';
+    const prepared = 'srd:class:wizard/srd:choice:wizard-1-prepared-spells';
+    const offList = build();
+    offList.selections[cantrips] = ['srd:spell:fire-bolt', 'srd:spell:mage-hand', 'srd:spell:sacred-flame'];
+    await rejected(homebrew.token, { name: 'Elowen', dnd5e_build: offList },
+        { code: 'ineligible_option', choiceId: cantrips, error: 'Sacred Flame is not available for Cantrips.' });
+    const tooFew = build();
+    tooFew.selections[cantrips] = ['srd:spell:fire-bolt', 'srd:spell:mage-hand'];
+    await rejected(homebrew.token, { name: 'Elowen', dnd5e_build: tooFew }, { code: 'choice_count', choiceId: cantrips });
+    const notInBook = build();
+    notInBook.selections[prepared] = ['srd:spell:magic-missile', 'srd:spell:shield', 'srd:spell:mage-armor', 'srd:spell:thunderwave'];
+    await rejected(homebrew.token, { name: 'Elowen', dnd5e_build: notInBook },
+        { code: 'ineligible_option', choiceId: prepared, error: 'Thunderwave is not available for Prepared Spells.' });
+
+    const res = await api('POST', '/api/characters', {
+        token: homebrew.token,
+        body: { name: 'Elowen', dnd5e_build: build(), spells: [{ spell_name: 'Wish', spell_level: 9 }], spellcasting_ability: 'CHA' }
+    });
+    assert.strictEqual(res.status, 201, JSON.stringify(res.body));
+    const document = extension(res.body.id, 'system:dnd5e');
+    assert.ok(!document.spells.some(row => row.spell_name === 'Wish'), 'client-sent spell rows are not authoritative');
+    assert.strictEqual(res.body.spellcasting_ability, 'INT');
 });
 
 test('PUT does not accept structured fields', async () => {

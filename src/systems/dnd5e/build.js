@@ -66,7 +66,14 @@ function resolve(context, value) {
     return rules.persistenceFor(pack, evaluation.result, { actorUserId: context.userId ?? null, at: context.at ?? null });
 }
 
-/** What the browser wizard needs: class summaries with their level-1 row, no beasts or spells yet. */
+/** A spell's first sentence, so the wizard can show it without every full description. */
+function summaryOf(text) {
+    const value = String(text || '').trim();
+    const sentence = /^.+?[.!?](?=\s|$)/s.exec(value)?.[0] || value;
+    return sentence.length > 220 ? `${sentence.slice(0, 217).trimEnd()}…` : sentence;
+}
+
+/** What the browser wizard needs: class summaries with their level-1 row, no beasts, and spells without their full text. */
 function wizardPack(universe) {
     const pack = packFor(universe);
     return {
@@ -75,13 +82,17 @@ function wizardPack(universe) {
         classes: pack.classes.map(cls => ({
             id: cls.id, name: cls.name, hitDie: cls.hitDie, primary: cls.primary, secondary: cls.secondary,
             saves: cls.saves, minStats: cls.minStats, desc: cls.desc, source: cls.source,
-            grants: cls.grants, choices: cls.choices,
+            grants: cls.grants, choices: cls.choices, spellcasting: cls.spellcasting,
             progression: (cls.progression || []).filter(row => row.level === 1)
         })),
         species: pack.species, backgrounds: pack.backgrounds, feats: pack.feats,
         options: pack.options.filter(option => option.kind !== 'beast')
             .map(option => option.kind === 'spell-list' ? { ...option, spellIds: undefined } : option),
-        spells: []
+        spells: pack.spells.map(spell => ({
+            id: spell.id, name: spell.name, level: spell.level, school: spell.school,
+            castingTime: spell.castingTime, range: spell.range, components: spell.components,
+            concentration: spell.concentration, ritual: spell.ritual, description: summaryOf(spell.description)
+        }))
     };
 }
 

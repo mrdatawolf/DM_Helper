@@ -145,8 +145,8 @@ test('Divine and Primal Order options apply their own grants', () => {
     const magician = rules.evaluateBuild(pack, completed(baseBuild('srd:class:druid', {
         [instanceId('druid', 'druid-1-primal-order')]: ['srd:option:druid-magician']
     })).build);
-    assert.ok(magician.result.deferred.some(d => d.instanceId.endsWith('srd:choice:druid-magician-cantrip')),
-        'the Magician cantrip waits for the spells step');
+    assert.ok(magician.instances.some(i => i.instanceId.endsWith('srd:choice:druid-magician-cantrip') && i.step === 'spells'),
+        'the Magician cantrip is chosen on the spells step');
 });
 
 test('Fighting Style feats need the Fighter feature and land in the feat list', () => {
@@ -168,7 +168,7 @@ test('Warlock invocations respect level prerequisites and bring nested choices',
         [invocations]: [instance.options.find(o => o.name === 'Pact of the Tome').id]
     })).build);
     assert.deepStrictEqual(tome.errors, []);
-    assert.ok(tome.result.deferred.some(d => d.sourceLabel === 'Warlock' && /Cantrip|Ritual|Spell/i.test(d.label)),
-        'Pact of the Tome spells wait for the spells step');
+    assert.ok(tome.instances.some(i => i.sourceLabel === 'Warlock' && i.label === 'Book of Shadows cantrips' && i.step === 'spells'),
+        'Pact of the Tome spells are chosen on the spells step');
     assert.match(rules.persistenceFor(pack, tome.result).sheet.class_features, /Eldritch Invocations: Pact of the Tome/);
 });

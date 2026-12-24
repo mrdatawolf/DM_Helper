@@ -127,7 +127,7 @@ function createFromStructuredFields(req, res, db, system, universe, found) {
         return sendSubmissionError(res, error);
     }
     const [systemResult] = Object.values(resolved.systemResults);
-    const { characterFields, abilityScores, sheet, featRows, build } = systemResult;
+    const { characterFields, abilityScores, sheet, featRows, spellRows = [], build } = systemResult;
 
     const characterId = db.transaction(() => {
         const result = db.prepare(`
@@ -149,6 +149,7 @@ function createFromStructuredFields(req, res, db, system, universe, found) {
             .run(id, req.campaign.id);
         const document = system.sheet.createDocument(sheet);
         document.feats = featRows.map((row, index) => ({ id: index + 1, character_id: Number(id), ...row }));
+        document.spells = spellRows.map((row, index) => ({ id: index + 1, character_id: Number(id), ...row }));
         document.build = build;
         system.sheet.writeDocument(db, id, document);
         if (universe) {
