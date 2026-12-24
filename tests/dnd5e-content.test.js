@@ -71,9 +71,9 @@ test('Fighter and Barbarian retain legacy basics and have complete SRD progressi
   for (const r of c.progression) {
    const mastery = r.choices.find(x=>x.kind==='mastery');
    assert.equal(mastery.count,r.columns.weaponMastery);
-   assert.equal(mastery.pendingOptions,'weapons');
+   assert.equal(mastery.pendingOptions,undefined);
    assert.equal(mastery.selectionMode,'total');
-   assert.equal('optionIds' in mastery,false);
+   assert.ok(mastery.optionIds.length >= mastery.count);
    for (const choice of r.choices.filter(x=>x.kind==='feat')) {
     assert.deepEqual(choice.optionIds,p.feats.filter(f=>f.category===choice.category).map(f=>f.id));
    }
@@ -126,12 +126,10 @@ for (const [name,mutate,pattern] of [
  ['duplicate class level',p=>p.classes[0].progression[1].level=1,/Invalid progression level/],
  ['incorrect proficiency bonus',p=>p.classes[0].progression[4].proficiencyBonus=2,/Invalid class progression/],
  ['wrong subclass owner',p=>p.subclasses[0].classId=p.classes[1].id,/Invalid subclass ownership/],
- ['invalid pending marker',p=>p.classes[0].progression[0].choices[0].pendingOptions='spells',/pending mastery|Missing choice/],
- ['invalid pending count',p=>p.classes[0].progression[0].choices[0].count=0,/pending choice options/],
- ['pending non-mastery choice',p=>p.classes[0].progression[0].choices[0].kind='feat',/pending choice options/],
- ['pending options with list',p=>p.classes[0].progression[0].choices[0].optionIds=[],/pending choice options/],
- ['missing pending marker',p=>delete p.classes[0].progression[0].choices[0].pendingOptions,/Missing choice options/],
- ['completed weapon slice with pending choices',p=>p.incompleteSlices=p.incompleteSlices.filter(s=>s!=='weapons'),/pending choice options/]
+ ['pending marker',p=>p.classes[0].progression[0].choices[0].pendingOptions='weapons',/Unresolved pending choice/],
+ ['zero mastery count',p=>p.classes[0].progression[0].choices[0].count=0,/Invalid mastery choice/],
+ ['empty mastery pool',p=>p.classes[0].progression[0].choices[0].optionIds=[],/Unsatisfiable choice count/],
+ ['missing option pool',p=>delete p.classes[0].progression[0].choices[0].optionIds,/Missing choice options/]
 ]) test(`class schema rejects ${name}`,()=>{
  const p=assemblePack();mutate(p);assert.throws(()=>validatePack(p),pattern);
 });
@@ -187,7 +185,7 @@ test('Monk and Rogue choices and subclasses retain SRD restrictions', () => {
  }
  const language=rogue.progression[0].choices.find(c=>c.kind==='language'); assert.equal(language.count,1);assert.equal(language.optionIds.length,18);
  assert.ok(rogue.progression[0].grants.some(g=>g.kind==='language'&&p.options.find(o=>o.id===g.targetId).name==='Thieves’ Cant'));
- for(const row of rogue.progression) {const m=row.choices.find(c=>c.kind==='mastery');assert.equal(m.count,2);assert.equal(m.pendingOptions,'weapons');assert.equal(m.requiresProficiency,true);}
+ for(const row of rogue.progression) {const m=row.choices.find(c=>c.kind==='mastery');assert.equal(m.count,2);assert.equal(m.pendingOptions,undefined);assert.equal(m.requiresProficiency,true);}
  assert.deepEqual(p.subclasses.find(s=>s.name==='Warrior of the Open Hand').progression.map(r=>r.level),[3,6,11,17]);
  const thief=p.subclasses.find(s=>s.name==='Thief');assert.deepEqual(thief.progression.map(r=>r.level),[3,9,13,17]);
  assert.match(thief.progression[2].features[0].description,/Intelligence as your spellcasting ability/);
@@ -207,7 +205,7 @@ test('Paladin and Ranger preserve legacy traits and complete SRD levels 1–20',
   for (const r of c.progression) {
    assert.equal(r.proficiencyBonus, 2 + Math.floor((r.level-1)/4));
    assert.equal(r.choices.find(c=>c.kind==='mastery').count, 2);
-   assert.equal(r.choices.find(c=>c.kind==='mastery').pendingOptions, 'weapons');
+   assert.ok(r.choices.find(c=>c.kind==='mastery').optionIds.length);
    assert.equal(r.choices.find(c=>c.kind==='spell').count, r.preparedSpells);
   }
   for (const level of [4,8,12,16,19]) assert.equal(c.progression[level-1].choices.find(c=>c.kind==='feat').category, level===19?'Epic Boon':'General');
@@ -416,7 +414,7 @@ test('Pact Magic rows must carry a valid slot count and slot level', () => {
 // Spell Descriptions, SRD 5.2.1 pp. 107–175: 339 headings/casting-time blocks.
 test('complete SRD spell inventory and reciprocal class lists', () => {
  const p=assemblePack();
- assert.deepEqual(p.incompleteSlices,['weapons','beasts']);
+ assert.deepEqual(p.incompleteSlices,[]);
  assert.equal(p.spells.length,339);
  assert.deepEqual(Array.from({length:10},(_,level)=>p.spells.filter(s=>s.level===level).length),[27,57,57,42,34,38,31,20,17,16]);
  assert.equal(new Set(p.spells.map(s=>s.id)).size,339);
@@ -538,3 +536,107 @@ test('Evocation Savant and Spell Mastery restrict their resolved spell pools',()
  savant.optionIds.push('srd:spell:alarm');
  assert.throws(()=>validatePack(p),/Invalid spell choice/);
 });
+
+test('slice 4 inventories and every mastery choice resolve without equipment grants', () => {
+ const p=assemblePack(), weapons=p.options.filter(o=>o.kind==='weapon');
+ assert.equal(p.revision,'5.2.1-slice4'); assert.deepEqual(p.incompleteSlices,[]);
+ assert.equal(weapons.length,38);
+ assert.deepEqual(['Simple','Martial'].flatMap(category=>['Melee','Ranged'].map(weaponType=>
+  weapons.filter(w=>w.category===category && w.weaponType===weaponType).length)),[10,4,18,6]);
+ const masteries=p.options.filter(o=>o.kind==='mastery-property');
+ assert.deepEqual(masteries.map(o=>o.name),['Cleave','Graze','Nick','Push','Sap','Slow','Topple','Vex']);
+ for(const m of masteries) {assert.equal(m.source.page,90);assert.ok(m.description.length>100);}
+ for(const w of weapons) {
+  assert.equal(w.id,'srd:weapon:'+w.name.toLowerCase().replaceAll(' ','-'));
+  assert.equal(w.source.page,91);assert.ok(masteries.some(m=>m.id===w.masteryPropertyId));
+  assert.deepEqual(w.grants.map(g=>[g.kind,g.targetId,g.value]),[['mastery',w.id,true]]);
+  assert.deepEqual(w.choices,[]);
+ }
+ let count=0;
+ for(const c of p.classes) for(const row of c.progression) for(const choice of row.choices.filter(x=>x.kind==='mastery')) {
+  count++;assert.equal(choice.selectionMode,'total');
+  assert.deepEqual(choice.optionIds,weapons.filter(w=>c.name!=='Barbarian'||w.weaponType==='Melee').map(w=>w.id));
+  if(c.name==='Barbarian') assert.equal(choice.meleeOnly,true);
+  if(['Rogue','Paladin','Ranger'].includes(c.name)) assert.equal(choice.requiresProficiency,true);
+ }
+ assert.equal(count,100);
+ function walk(v) {
+  if(!v || typeof v!=='object') return;
+  assert.equal('pendingOptions' in v,false);
+  if(v.choices) for(const c of v.choices) assert.ok(Array.isArray(c.optionIds));
+  Object.values(v).forEach(x=>Array.isArray(x)?x.forEach(walk):walk(x));
+ }
+ walk(p);
+});
+
+test('all Wild Shape levels use the SRD Beast Shapes table (p. 42)', () => {
+ const p=assemblePack(), beasts=p.options.filter(o=>o.kind==='beast');
+ assert.equal(beasts.length,65);
+ assert.equal(beasts.filter(b=>b.speeds.fly>0).length,11);
+ for(const b of beasts) {
+  assert.equal(b.id,'srd:beast:'+b.name.toLowerCase().replaceAll(' ','-'));
+  assert.ok(b.challengeRating<=1);assert.equal(b.creatureType,'Beast');
+  assert.ok((b.source.page>=344 && b.source.page<=364) || (b.name==='Giant Fly' && b.source.page===222));
+  assert.ok(!b.name.startsWith('Swarm'));
+ }
+ const druid=p.classes.find(c=>c.name==='Druid'); let count=0;
+ for(const row of druid.progression) {
+  const choice=row.choices.find(c=>c.label==='Wild Shape Known Forms');
+  if(row.level===1) {assert.equal(choice,undefined);continue;}
+  count++; const tier=row.level<4?0:row.level<8?1:2;
+  assert.equal(choice.count,[4,6,8][tier]);
+  assert.equal(choice.maximumChallengeRating,[0.25,0.5,1][tier]);
+  assert.equal(choice.allowFlySpeed,tier===2);assert.equal(choice.selectionMode,'total');
+  assert.equal(choice.replacement,'oneOnLongRest');
+  assert.equal(choice.optionIds.length,[39,46,65][tier]);
+  assert.deepEqual(choice.optionIds,beasts.filter(b=>b.challengeRating<=[0.25,0.5,1][tier] &&
+   (tier===2 || b.speeds.fly===0)).map(b=>b.id));
+ }
+ assert.equal(count,19);
+});
+
+test('weapon spot-checks against SRD 5.2.1 Weapons table p. 91', () => {
+ const p=assemblePack();const weapon=name=>p.options.find(o=>o.kind==='weapon' && o.name===name);
+ const dagger=weapon('Dagger');
+ assert.deepEqual([dagger.category,dagger.weaponType,dagger.damage,dagger.damageType,dagger.masteryPropertyId],
+  ['Simple','Melee','1d4','Piercing','srd:mastery-property:nick']);
+ assert.deepEqual(dagger.properties,[{name:'Finesse'},{name:'Light'},{name:'Thrown',range:{normal:20,long:60,unit:'ft'}}]);
+ assert.deepEqual(dagger.cost,{amount:2,currency:'GP'});assert.equal(dagger.weight.amount,1);
+ const trident=weapon('Trident');
+ assert.deepEqual([trident.category,trident.weaponType,trident.damage,trident.damageType,trident.masteryPropertyId],
+  ['Martial','Melee','1d8','Piercing','srd:mastery-property:topple']);
+ assert.deepEqual(trident.properties,[{name:'Thrown',range:{normal:20,long:60,unit:'ft'}},{name:'Versatile',damage:'1d10'}]);
+ assert.deepEqual(trident.cost,{amount:5,currency:'GP'});assert.equal(trident.weight.amount,4);
+ const musket=weapon('Musket');
+ assert.deepEqual([musket.category,musket.weaponType,musket.damage,musket.damageType,musket.masteryPropertyId],
+  ['Martial','Ranged','1d12','Piercing','srd:mastery-property:slow']);
+ assert.deepEqual(musket.properties,[{name:'Ammunition',range:{normal:40,long:120,unit:'ft'},ammunition:'Bullet'},{name:'Loading'},{name:'Two-Handed'}]);
+ assert.deepEqual(musket.cost,{amount:500,currency:'GP'});assert.equal(musket.weight.amount,10);
+ assert.deepEqual(weapon('Lance').properties.at(-1),{name:'Two-Handed',unlessMounted:true});
+ assert.equal(weapon('Dart').weight.amount,0.25);assert.equal(weapon('Sling').weight.amount,0);
+ for(const name of ['Light Crossbow','Heavy Crossbow','Longbow']) assert.equal(weapon(name).properties.at(-1).name,'Two-Handed');
+});
+
+for(const [name,size,cr,speeds,page] of [
+ ['Giant Fly','Large',0,{walk:30,fly:60,swim:0},222],
+ ['Ape','Medium',0.5,{walk:30,fly:0,swim:0,climb:30},344],
+ ['Bat','Tiny',0,{walk:5,fly:30,swim:0},345],
+ ['Black Bear','Medium',0.5,{walk:30,fly:0,swim:30,climb:30},345],
+ ['Giant Octopus','Large',1,{walk:10,fly:0,swim:60},352],
+ ['Wolf','Medium',0.25,{walk:40,fly:0,swim:0},364]
+]) test(`beast spot-check: ${name} (SRD p. ${page})`,()=>{
+ const beast=assemblePack().options.find(o=>o.kind==='beast' && o.name===name);
+ assert.deepEqual([beast.size,beast.challengeRating,beast.speeds,beast.source.page],[size,cr,speeds,page]);
+});
+
+for(const [name,mutate,pattern] of [
+ ['pending exemption even with incomplete slice',p=>{p.incompleteSlices=['weapons'];const c=p.classes[0].progression[0].choices[0];c.pendingOptions='weapons';delete c.optionIds;},/Missing choice|Unresolved pending/],
+ ['ranged Barbarian mastery',p=>p.classes.find(c=>c.name==='Barbarian').progression[0].choices[0].optionIds.push('srd:weapon:musket'),/Invalid mastery/],
+ ['non-weapon mastery',p=>p.classes[0].progression[0].choices[0].optionIds[0]='srd:beast:rat',/Invalid mastery/],
+ ['flying low-level form',p=>p.classes.find(c=>c.name==='Druid').progression[1].choices.find(c=>c.creatureType==='Beast').optionIds.push('srd:beast:bat'),/Invalid beast choice/],
+ ['excess CR form',p=>p.classes.find(c=>c.name==='Druid').progression[1].choices.find(c=>c.creatureType==='Beast').optionIds.push('srd:beast:ape'),/Invalid beast choice/],
+ ['weapon equipment grant',p=>p.options.find(o=>o.kind==='weapon').grants[0].kind='weapon',/Invalid weapon entry/],
+ ['weapon range',p=>p.options.find(o=>o.name==='Dagger'&&o.kind==='weapon').properties[2].range.long=1,/Invalid weapon entry/],
+ ['beast speed',p=>p.options.find(o=>o.kind==='beast').speeds.walk=-1,/Invalid beast entry/],
+ ['mastery property type',p=>p.options.find(o=>o.kind==='weapon').masteryPropertyId='srd:beast:rat',/Invalid weapon entry/]
+]) test(`slice 4 rejects ${name}`,()=>{const p=assemblePack();mutate(p);assert.throws(()=>validatePack(p),pattern);});

@@ -4,12 +4,6 @@ const base = { ...metadata, classes: require('./srd/classes'), subclasses: requi
     backgrounds: require('./srd/backgrounds'), feats: require('./srd/feats'),
     spells: require('./srd/spells'), options: require('./srd/options') };
 const grantKinds = new Set('skill save armor weapon tool language expertise mastery feature feat spell size speed abilityIncrease spellcasting'.split(' '));
-// Choices whose option lists live in content not yet in the pack. Each marker is only
-// accepted while its slice is listed in metadata.incompleteSlices.
-const pendingOptionKinds = Object.freeze({
-    weapons: { kind: 'mastery', slice: 'weapons' },
-    beastForms: { kind: 'feature', slice: 'beasts' }
-});
 const predicateKinds = new Set('level class abilityMinimum proficiency feat option all any'.split(' '));
 // Spell slots per row: standard slots, or Pact Magic (a slot count at one slot level).
 function slotsValid(spellcasting, row) {
@@ -48,14 +42,18 @@ function validatePack(pack) {
     function walk(value) {
         if (!value || typeof value !== 'object') return;
         if ('deferredUntil' in value || 'deferredSpellChoices' in value) throw new Error('Unresolved deferred spell content');
-        if ('pendingOptions' in value) {
-            const pending = pendingOptionKinds[value.pendingOptions];
-            if (!pending || value.kind !== pending.kind ||
-                'optionIds' in value || !Number.isInteger(value.count) || value.count < 1 ||
-                !pack.incompleteSlices?.includes(pending.slice)) throw new Error('Invalid pending choice options');
-        }
+        if ('pendingOptions' in value) throw new Error('Unresolved pending choice options');
         if (value.choices) value.choices.forEach(choice => {
-            if (!Array.isArray(choice.optionIds) && !(choice.pendingOptions in pendingOptionKinds)) throw new Error('Missing choice options');
+            if (!Array.isArray(choice.optionIds)) throw new Error('Missing choice options');
+            if (choice.kind === 'mastery' && (choice.count < 1 || choice.optionIds.some(id =>
+                !pack.options.some(o => o.id === id && o.kind === 'weapon' &&
+                    (!choice.meleeOnly || o.weaponType === 'Melee'))))) throw new Error('Invalid mastery choice');
+            if (choice.creatureType === 'Beast' && (
+                !Number.isFinite(choice.maximumChallengeRating) || choice.maximumChallengeRating < 0 ||
+                typeof choice.allowFlySpeed !== 'boolean' || choice.optionIds.some(id =>
+                    !pack.options.some(o => o.id === id && o.kind === 'beast' &&
+                        o.challengeRating <= choice.maximumChallengeRating &&
+                        (choice.allowFlySpeed || o.speeds.fly === 0))))) throw new Error('Invalid beast choice');
             if (choice.kind === 'spell') {
                 const lists = choice.spellListIds || [choice.spellListId];
                 if (!Array.isArray(lists) || !lists.length ||
@@ -157,6 +155,30 @@ function validatePack(pack) {
             new Set(list.spellIds).size !== list.spellIds.length ||
             list.spellIds.some(id => !pack.spells.some(s => s.id === id && s.spellListIds.includes(list.id) &&
                 s.classIds.includes(list.classId)))) throw new Error('Invalid spell list');
+    });
+    pack.options.filter(o => ['weapon', 'beast', 'mastery-property'].includes(o.kind)).forEach(option => {
+        if (!option.name || !option.description || !option.source?.reference ||
+            !Number.isInteger(option.source.page) || !Array.isArray(option.grants) ||
+            !Array.isArray(option.choices)) throw new Error('Invalid option entry');
+        if (option.kind === 'weapon' && (
+            !['Simple', 'Martial'].includes(option.category) || !['Melee', 'Ranged'].includes(option.weaponType) ||
+            !/^\d+(d\d+)?$/.test(option.damage) || !['Bludgeoning', 'Piercing', 'Slashing'].includes(option.damageType) ||
+            !Array.isArray(option.properties) || option.properties.some(p =>
+                !['Ammunition', 'Finesse', 'Heavy', 'Light', 'Loading', 'Reach', 'Thrown', 'Two-Handed', 'Versatile'].includes(p.name) ||
+                (['Ammunition', 'Thrown'].includes(p.name) && (!p.range || p.range.unit !== 'ft' ||
+                    !Number.isFinite(p.range.normal) || p.range.normal <= 0 ||
+                    !Number.isFinite(p.range.long) || p.range.long < p.range.normal)) ||
+                (p.name === 'Versatile' && !/^\d+d\d+$/.test(p.damage))) ||
+            !pack.options.some(o => o.id === option.masteryPropertyId && o.kind === 'mastery-property') ||
+            !Number.isFinite(option.cost?.amount) || option.cost.amount < 0 || !['CP', 'SP', 'GP'].includes(option.cost.currency) ||
+            !Number.isFinite(option.weight?.amount) || option.weight.amount < 0 || option.weight.unit !== 'lb' ||
+            option.grants.some(g => g.kind !== 'mastery' || g.targetId !== option.id))) throw new Error('Invalid weapon entry');
+        if (option.kind === 'beast' && (option.creatureType !== 'Beast' ||
+            !['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'].includes(option.size) ||
+            !Number.isFinite(option.challengeRating) || option.challengeRating < 0 ||
+            !option.speeds || !['walk', 'fly', 'swim'].every(k => k in option.speeds) ||
+            Object.entries(option.speeds).some(([k, v]) => !['walk', 'fly', 'swim', 'climb', 'burrow'].includes(k) ||
+                !Number.isFinite(v) || v < 0))) throw new Error('Invalid beast entry');
     });
     return pack;
 }

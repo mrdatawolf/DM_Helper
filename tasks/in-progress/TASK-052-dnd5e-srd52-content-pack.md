@@ -372,3 +372,134 @@ Reviewer: Claude. Date: 2026-12-23. Not the task-wide review.
   remaining incomplete slices (weapons: 100 Weapon Mastery choices; beasts: 19
   Wild Shape known-form choices), and the independent Codex review of Claude's
   slice-2 completion is still owed.
+
+### Slice 4 (weapons, beasts)
+
+Implementer: openai-coder (Codex). Date: 2026-12-23.
+
+Changes made:
+- Added `srd/weapons.js`: all 38 weapons from SRD 5.2.1 p. 91 (10 Simple
+  Melee, 4 Simple Ranged, 18 Martial Melee, 6 Martial Ranged), including Musket
+  and Pistol. Records contain stable `srd:weapon:<slug>` IDs, category,
+  weaponType, damage/damageType, structured properties, masteryPropertyId,
+  cost, weight, and source page. Added all eight complete mastery descriptions
+  from p. 90 in `srd/mastery-properties.js`. Both join the options collection.
+- Resolved all 100 Weapon Mastery choices. Barbarian has the 28 melee weapons;
+  the other four classes have all 38 candidates. Existing `meleeOnly`,
+  `requiresProficiency`, `selectionMode: total`, category and replacement
+  metadata are preserved. Weapon option grants are exclusively `mastery`,
+  targeting the weapon option itself, never equipment or weapon proficiency.
+- Added `srd/beasts.js`: 65 eligible individual Beast forms, with stable
+  `srd:beast:<slug>` IDs, size, numeric CR, speeds and source page. Animals
+  pp. 344–364 supplies 64; Giant Fly's separate stat block on p. 222 supplies
+  the 65th (Large, CR 0, Speed 30, Fly 60). This latter record was found by
+  scanning the rest of the SRD for Beast stat blocks.
+- Resolved all 19 Druid known-form choices. SRD p. 42 gives levels 2–3:
+  four known forms, CR <= 1/4, no Fly Speed (39 options); levels 4–7:
+  six, CR <= 1/2, no Fly Speed (46 options); levels 8–20: eight,
+  CR <= 1, Fly Speed allowed (65 options). Existing maximumChallengeRating,
+  allowFlySpeed, total selection and oneOnLongRest replacement data remain.
+- Removed the pending-options validator exemptions; every choice requires an
+  explicit optionIds array, and any pendingOptions marker fails validation
+  even if incompleteSlices is changed. Added weapon/beast schema and typed
+  mastery/CR/flight pool validation. Revision is `5.2.1-slice4` and
+  incompleteSlices is now empty.
+
+Validation performed / acceptance evidence:
+- Passed `node --test tests/dnd5e-content.test.js tests/dnd5e-wizard-steps.test.js`.
+  Tests cover inventory counts, all 100 mastery and 19 Wild Shape choices,
+  every level's eligibility and selection totals, mastery-only grants, source
+  pages, stable IDs, all eight mastery properties, and no pending choices.
+  Negative tests cover unresolved pools, ranged Barbarian choices, non-weapon
+  mastery targets, early flight/excess-CR forms, equipment-like weapon grants,
+  invalid ranges/speeds and incorrectly typed mastery references.
+- Compared all 64 Animals records' sizes and movement values with independent
+  layout-column extraction. Weapon rows came from the supplied layout table,
+  including wrapped Two-Handed properties. Mastery descriptions and animal
+  blocks were read with PDF columns extracted separately to repair the flow
+  text's two-column interleaving. No extraction output was written to Samples.
+- `git diff --check` passed. Full `npm test` is left to the reviewer, as directed.
+
+Spot-checks against the supplied SRD, encoded as regression fixtures:
+
+| Entry | Page | Checked details |
+| --- | --- | --- |
+| Dagger | 91 | Simple Melee, 1d4 Piercing, Finesse/Light, Thrown 20/60, Nick, 1 lb., 2 GP |
+| Trident | 91 | Martial Melee, 1d8 Piercing, Thrown 20/60, Versatile 1d10, Topple, 4 lb., 5 GP |
+| Musket | 91 | Martial Ranged, 1d12 Piercing, Bullet 40/120, Loading/Two-Handed, Slow, 10 lb., 500 GP |
+| Giant Fly | 222 | Large, CR 0, walk 30/fly 60 |
+| Ape | 344 | Medium, CR 1/2, walk 30/climb 30 |
+| Bat | 345 | Tiny, CR 0, walk 5/fly 30; excluded before level 8 |
+| Black Bear | 345 | Medium, CR 1/2, walk/climb/swim 30 |
+| Giant Octopus | 352 | Large, CR 1, walk 10/swim 60 |
+| Wolf | 364 | Medium, CR 1/4, walk 40 |
+
+Additional weapon fixtures check Lance's mounted Two-Handed exception, Dart's
+1/4-lb. weight, Sling's weight dash, and wrapped crossbow/longbow properties.
+
+Assumptions and deviations:
+- Beast records intentionally omit full stat blocks, attacks, HP, AC and traits;
+  they describe selectable known forms, not combat simulation. Speeds are feet;
+  absent Fly/Swim speeds are explicit zero, and printed Climb/Burrow speeds are
+  retained. Beast grants/choices are empty; selected IDs identify known forms.
+- Only individual Beasts of CR <= 1 qualify under the SRD Druid rules. Swarms
+  are groups of creatures rather than individual Beast forms and are excluded;
+  higher-CR animals are excluded. Giant Insect's spell-created stat block has
+  no CR and is excluded. No non-SRD forms or magic-item benefits are added.
+- Weapon range values are feet, versatile damage is on its property record,
+  costs retain the printed currency, and weights are pounds (Sling's printed
+  dash is represented as zero). Lance retains `unlessMounted: true`.
+- Proficiency remains character-dependent: `requiresProficiency` must be
+  enforced by the future build consumer, including Rogue's pool. Keeping all
+  weapon candidates permits proficiencies acquired from other sources; this
+  slice does not execute character eligibility or award inventory.
+
+Documentation updated: this handoff and pack revision/source references.
+Unresolved risks: independent review of earlier slice-2 work and the full-suite
+review remain outstanding; transcription still merits independent review.
+The task stays in `tasks/in-progress/` by explicit instruction. No acceptance
+claimed, no route/wizard/UI changes, no Samples modifications, and no git-writing
+commands performed.
+
+### Independent review of the slice 2 completion (Codex)
+
+Reviewer: Codex (read-only), at Claude's request. Date: 2026-12-23.
+Reviewer check of slice 4 by Claude: full `npm test` passes (282 tests);
+spot-checked Longbow/Shortsword/Dagger (damage, properties, mastery Slow/Vex/Nick)
+and Wolf/Brown Bear; Giant Eagle correctly excluded (Celestial in SRD 5.2.1).
+
+Codex findings on slice 2, verbatim:
+
+**Blocking**
+
+1. [bard.js:1276](</run/media/mrdatawolf/NvME 2TB/Projects/GitHub/Home_Play/DM_Helper/src/systems/dnd5e/content/srd/classes/bard.js:1276>) — **Magical Secrets is absent from spell-choice eligibility.** Prepared-spell choices at levels 10–20 remain Bard-only, excluding permitted Cleric, Druid and Wizard spells. For example, Fireball cannot be selected. **SRD p. 33.** The restriction originated in slice 2; slice 3 populated option pools without correcting it.
+
+2. [options.js:4666](</run/media/mrdatawolf/NvME 2TB/Projects/GitHub/Home_Play/DM_Helper/src/systems/dnd5e/content/srd/options.js:4666>) — **Invocation benefits lack required build choices and grants.** Lessons of the First Ones has no Origin-feat choice; Pact of the Tome has no three-cantrip/two-ritual choices; Pact of the Chain has no Find Familiar grant. Their `choices` and `grants` are empty. These are build data required by CONTRACT-004, not merely combat effects. **SRD pp. 73–74.** Slice-2 omissions, still present.
+
+3. [wizard.js:5975](</run/media/mrdatawolf/NvME 2TB/Projects/GitHub/Home_Play/DM_Helper/src/systems/dnd5e/content/srd/classes/wizard.js:5975>) — **Spell Mastery and Signature Spells lose their special casting benefits in structured data.** Their choices identify spells but omit always-prepared status, exclusion from the preparation limit, and free-casting allowances: at will for Mastery; once per spell per Short or Long Rest for Signature Spells. Those benefits exist only in descriptions, contrary to CONTRACT-004’s grant-specific casting data requirement. **SRD pp. 78–79.** Slice-2 omissions.
+
+**Should fix**
+
+4. [wizard.js:75](</run/media/mrdatawolf/NvME 2TB/Projects/GitHub/Home_Play/DM_Helper/src/systems/dnd5e/content/srd/classes/wizard.js:75>) — `cantripReplacement` says `oneOnClassLevelGain`; Wizards can replace one cantrip **after every Long Rest**. The description correctly states the rule, contradicting the metadata. **SRD p. 77.** Slice 2.
+
+5. [options.js:4872](</run/media/mrdatawolf/NvME 2TB/Projects/GitHub/Home_Play/DM_Helper/src/systems/dnd5e/content/srd/options.js:4872>) — **Invocation cantrip prerequisites are not represented faithfully.** Repelling Blast’s prerequisite omits “via an attack roll.” It, Agonizing Blast and Eldritch Spear use a `proficiency` predicate containing prose and a spell-list ID rather than an identifiable proficiency or supported cantrip predicate. Validation accepts these without checking their meaning. **SRD pp. 72–74; CONTRACT-004 typed-prerequisite requirement.** Slice 2.
+
+6. [warlock.js:111](</run/media/mrdatawolf/NvME 2TB/Projects/GitHub/Home_Play/DM_Helper/src/systems/dnd5e/content/srd/classes/warlock.js:111>) and [options.js:4366](</run/media/mrdatawolf/NvME 2TB/Projects/GitHub/Home_Play/DM_Helper/src/systems/dnd5e/content/srd/options.js:4366>) — **Repeatable invocation selections are incomplete.** The four repeatable flags are correct, but invocation choices uniformly exclude duplicates, and repeatable options provide no nested selection or distinctness metadata for the different cantrip/Origin feat required on each acquisition. Thus the data cannot faithfully express repeated acquisitions. **SRD pp. 71–74.** Slice 2.
+
+7. [sorcerer.js:84](</run/media/mrdatawolf/NvME 2TB/Projects/GitHub/Home_Play/DM_Helper/src/systems/dnd5e/content/srd/classes/sorcerer.js:84>), [warlock.js:91](</run/media/mrdatawolf/NvME 2TB/Projects/GitHub/Home_Play/DM_Helper/src/systems/dnd5e/content/srd/classes/warlock.js:91>) and [wizard.js:90](</run/media/mrdatawolf/NvME 2TB/Projects/GitHub/Home_Play/DM_Helper/src/systems/dnd5e/content/srd/classes/wizard.js:90>) — **Descriptions contain extraction debris and missing rules.** Sorcerer Spellcasting and Warlock Eldritch Invocations contain flattened class-table rows; Pact Magic contains table headings. Sorcerer Spellcasting and Pact Magic stop at “Changing Your Prepared Spells.” Wizard Spellcasting omits its concluding always-prepared exception, preparation changes, ability and focus paragraphs. **SRD pp. 64–65, 70–72, 77–78.** All predate slice 3.
+
+8. [sorcerer.js:193](</run/media/mrdatawolf/NvME 2TB/Projects/GitHub/Home_Play/DM_Helper/src/systems/dnd5e/content/srd/classes/sorcerer.js:193>) — **Font of Magic references an absent Creating Spell Slots table.** Neither description nor structured data supplies slot-level costs **2/3/5/6/7** or minimum Sorcerer levels **2/3/5/7/9**. **SRD p. 66.** Slice 2.
+
+9. [evoker.js:91](</run/media/mrdatawolf/NvME 2TB/Projects/GitHub/Home_Play/DM_Helper/src/systems/dnd5e/content/srd/subclasses/evoker.js:91>) — **Later Evocation Savant choices are not resolved into progression.** Only the initial two-spell choice exists. `bookRules.freeSpellOnNewSlotLevel` describes the subsequent benefit, but supplies no explicit choices at Wizard levels **5, 7, 9, 11, 13, 15 and 17**, as CONTRACT-004 requires for progression grants/choices. **SRD p. 82.** Slice 2.
+
+**Minor**
+
+10. [dnd5e-content.test.js:417](</run/media/mrdatawolf/NvME 2TB/Projects/GitHub/Home_Play/DM_Helper/tests/dnd5e-content.test.js:417>) — **Later-work test mismatch:** the assertion still expects `incompleteSlices` to equal `['weapons','beasts']`, while concurrent uncommitted work now supplies `[]`. My final direct content-test run reported **66 passed, 1 failed**. This is not a slice-2 regression. **SRD page: not applicable.**
+
+All **80 class-table rows** matched the SRD’s numeric columns. Subclass feature levels and Draconic/Fiend spell grants matched. The ten Metamagic options, invocation level/pact prerequisites, four repeatable flags and five affinity damage types checked out apart from the modeling issues above.
+
+The five hand-written passages matched: Cutting Words, Dark One’s Own Luck, Evocation Savant, Draconic Spells and Fiend Spells. Additional checks included Bardic Inspiration, Font of Magic, Spellcasting and Pact Magic.
+
+The original pending-option guards and four error-message updates were consistent; Pact Magic’s positive-integer slot count and level 1–5 validation were correct. Concurrent work subsequently replaced the pending-option implementation. No files were modified by this review.
+
+**Verdict: changes needed.**
