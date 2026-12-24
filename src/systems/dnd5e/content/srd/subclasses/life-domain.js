@@ -40,8 +40,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:life-domain-bless",
@@ -54,8 +53,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:life-domain-cure-wounds",
@@ -68,8 +66,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:life-domain-lesser-restoration",
@@ -82,8 +79,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         }
       ]
     },
@@ -102,8 +98,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:life-domain-revivify",
@@ -116,8 +111,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         }
       ]
     },
@@ -147,8 +141,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:life-domain-death-ward",
@@ -161,8 +154,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         }
       ]
     },
@@ -181,8 +173,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:life-domain-mass-cure-wounds",
@@ -195,8 +186,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         }
       ]
     },

@@ -33,8 +33,7 @@ module.exports = [
           "level1": 1,
           "freeUses": 1,
           "recharge": "longRest",
-          "spellChange": "onLevelGain",
-          "deferredSpellChoices": true
+          "spellChange": "onLevelGain"
         }
       }
     ],
@@ -64,6 +63,216 @@ module.exports = [
           "srd:ability:cha"
         ],
         "prerequisites": [],
+        "duplicatePolicy": "exclude",
+        "replacementPoolIds": []
+      },
+      {
+        "id": "srd:choice:magic-initiate-cleric-cantrips",
+        "label": "Magic Initiate (Cleric): Cantrips",
+        "kind": "spell",
+        "count": 2,
+        "spellListId": "srd:spell-list:cleric",
+        "spellLevelMinimum": 0,
+        "spellLevelMaximum": 0,
+        "optionIds": [
+          "srd:spell:guidance",
+          "srd:spell:light",
+          "srd:spell:mending",
+          "srd:spell:resistance",
+          "srd:spell:sacred-flame",
+          "srd:spell:spare-the-dying",
+          "srd:spell:thaumaturgy"
+        ],
+        "prerequisites": [
+          {
+            "kind": "option",
+            "targetId": "srd:spell-list:cleric"
+          }
+        ],
+        "duplicatePolicy": "exclude",
+        "replacementPoolIds": []
+      },
+      {
+        "id": "srd:choice:magic-initiate-cleric-level-1-spell",
+        "label": "Magic Initiate (Cleric): Level 1 Spell",
+        "kind": "spell",
+        "count": 1,
+        "spellListId": "srd:spell-list:cleric",
+        "spellLevelMinimum": 1,
+        "spellLevelMaximum": 1,
+        "optionIds": [
+          "srd:spell:bane",
+          "srd:spell:bless",
+          "srd:spell:command",
+          "srd:spell:create-or-destroy-water",
+          "srd:spell:cure-wounds",
+          "srd:spell:detect-evil-and-good",
+          "srd:spell:detect-magic",
+          "srd:spell:detect-poison-and-disease",
+          "srd:spell:guiding-bolt",
+          "srd:spell:healing-word",
+          "srd:spell:inflict-wounds",
+          "srd:spell:protection-from-evil-and-good",
+          "srd:spell:purify-food-and-drink",
+          "srd:spell:sanctuary",
+          "srd:spell:shield-of-faith"
+        ],
+        "prerequisites": [
+          {
+            "kind": "option",
+            "targetId": "srd:spell-list:cleric"
+          }
+        ],
+        "duplicatePolicy": "exclude",
+        "replacementPoolIds": []
+      },
+      {
+        "id": "srd:choice:magic-initiate-druid-cantrips",
+        "label": "Magic Initiate (Druid): Cantrips",
+        "kind": "spell",
+        "count": 2,
+        "spellListId": "srd:spell-list:druid",
+        "spellLevelMinimum": 0,
+        "spellLevelMaximum": 0,
+        "optionIds": [
+          "srd:spell:druidcraft",
+          "srd:spell:elementalism",
+          "srd:spell:guidance",
+          "srd:spell:mending",
+          "srd:spell:message",
+          "srd:spell:poison-spray",
+          "srd:spell:produce-flame",
+          "srd:spell:resistance",
+          "srd:spell:shillelagh",
+          "srd:spell:spare-the-dying",
+          "srd:spell:starry-wisp"
+        ],
+        "prerequisites": [
+          {
+            "kind": "option",
+            "targetId": "srd:spell-list:druid"
+          }
+        ],
+        "duplicatePolicy": "exclude",
+        "replacementPoolIds": []
+      },
+      {
+        "id": "srd:choice:magic-initiate-druid-level-1-spell",
+        "label": "Magic Initiate (Druid): Level 1 Spell",
+        "kind": "spell",
+        "count": 1,
+        "spellListId": "srd:spell-list:druid",
+        "spellLevelMinimum": 1,
+        "spellLevelMaximum": 1,
+        "optionIds": [
+          "srd:spell:animal-friendship",
+          "srd:spell:charm-person",
+          "srd:spell:create-or-destroy-water",
+          "srd:spell:cure-wounds",
+          "srd:spell:detect-magic",
+          "srd:spell:detect-poison-and-disease",
+          "srd:spell:entangle",
+          "srd:spell:faerie-fire",
+          "srd:spell:fog-cloud",
+          "srd:spell:goodberry",
+          "srd:spell:healing-word",
+          "srd:spell:ice-knife",
+          "srd:spell:jump",
+          "srd:spell:longstrider",
+          "srd:spell:protection-from-evil-and-good",
+          "srd:spell:purify-food-and-drink",
+          "srd:spell:speak-with-animals",
+          "srd:spell:thunderwave"
+        ],
+        "prerequisites": [
+          {
+            "kind": "option",
+            "targetId": "srd:spell-list:druid"
+          }
+        ],
+        "duplicatePolicy": "exclude",
+        "replacementPoolIds": []
+      },
+      {
+        "id": "srd:choice:magic-initiate-wizard-cantrips",
+        "label": "Magic Initiate (Wizard): Cantrips",
+        "kind": "spell",
+        "count": 2,
+        "spellListId": "srd:spell-list:wizard",
+        "spellLevelMinimum": 0,
+        "spellLevelMaximum": 0,
+        "optionIds": [
+          "srd:spell:acid-splash",
+          "srd:spell:chill-touch",
+          "srd:spell:dancing-lights",
+          "srd:spell:elementalism",
+          "srd:spell:fire-bolt",
+          "srd:spell:light",
+          "srd:spell:mage-hand",
+          "srd:spell:mending",
+          "srd:spell:message",
+          "srd:spell:minor-illusion",
+          "srd:spell:poison-spray",
+          "srd:spell:prestidigitation",
+          "srd:spell:ray-of-frost",
+          "srd:spell:shocking-grasp",
+          "srd:spell:true-strike"
+        ],
+        "prerequisites": [
+          {
+            "kind": "option",
+            "targetId": "srd:spell-list:wizard"
+          }
+        ],
+        "duplicatePolicy": "exclude",
+        "replacementPoolIds": []
+      },
+      {
+        "id": "srd:choice:magic-initiate-wizard-level-1-spell",
+        "label": "Magic Initiate (Wizard): Level 1 Spell",
+        "kind": "spell",
+        "count": 1,
+        "spellListId": "srd:spell-list:wizard",
+        "spellLevelMinimum": 1,
+        "spellLevelMaximum": 1,
+        "optionIds": [
+          "srd:spell:alarm",
+          "srd:spell:burning-hands",
+          "srd:spell:charm-person",
+          "srd:spell:chromatic-orb",
+          "srd:spell:color-spray",
+          "srd:spell:comprehend-languages",
+          "srd:spell:detect-magic",
+          "srd:spell:disguise-self",
+          "srd:spell:expeditious-retreat",
+          "srd:spell:false-life",
+          "srd:spell:feather-fall",
+          "srd:spell:find-familiar",
+          "srd:spell:floating-disk",
+          "srd:spell:fog-cloud",
+          "srd:spell:grease",
+          "srd:spell:hideous-laughter",
+          "srd:spell:ice-knife",
+          "srd:spell:identify",
+          "srd:spell:illusory-script",
+          "srd:spell:jump",
+          "srd:spell:longstrider",
+          "srd:spell:mage-armor",
+          "srd:spell:magic-missile",
+          "srd:spell:protection-from-evil-and-good",
+          "srd:spell:ray-of-sickness",
+          "srd:spell:shield",
+          "srd:spell:silent-image",
+          "srd:spell:sleep",
+          "srd:spell:thunderwave",
+          "srd:spell:unseen-servant"
+        ],
+        "prerequisites": [
+          {
+            "kind": "option",
+            "targetId": "srd:spell-list:wizard"
+          }
+        ],
         "duplicatePolicy": "exclude",
         "replacementPoolIds": []
       }

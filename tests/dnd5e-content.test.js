@@ -4,7 +4,7 @@ const { assemblePack, validatePack } = require('../src/systems/dnd5e/content');
 test('SRD slice integrity and compatibility', () => {
  const p = assemblePack();
  assert.equal(p.species.length, 9); assert.equal(p.backgrounds.length, 4); assert.equal(p.feats.length, 17);
- assert.equal(p.classes.length, 12); assert.equal(p.subclasses.length, 12); assert.deepEqual(p.spells, []);
+ assert.equal(p.classes.length, 12); assert.equal(p.subclasses.length, 12); assert.equal(p.spells.length, 339);
  const human = p.species.find(x => x.name === 'Human');
  assert.deepEqual(human.sizeOptions, ['Medium','Small']);
  assert.ok(human.choices.some(x => x.label === 'Skillful'));
@@ -51,9 +51,9 @@ test('species mechanics, languages and house rule are structured', () => {
  const speciesOptionIds = new Set(p.species.flatMap(e => e.choices.flatMap(c => c.optionIds || [])));
  const spells=[...p.species,...p.options.filter(o => speciesOptionIds.has(o.id))].flatMap(e=>e.grants).filter(g=>g.kind==='spell');
  assert.equal(spells.length,23);
- for(const g of spells) { assert.equal(g.deferredUntil,'slice3'); assert.ok(g.value.name); }
- p.incompleteSlices=p.incompleteSlices.filter(s=>s!=='spells');
- assert.throws(()=>validatePack(p),/Unresolved reference|Invalid deferred spell choice/);
+ for(const g of spells) { assert.equal(g.deferredUntil,undefined); assert.ok(g.value.name); }
+ spells[0].targetId='srd:spell:missing';
+ assert.throws(()=>validatePack(p),/Unresolved reference/);
 });
 
 test('Fighter and Barbarian retain legacy basics and have complete SRD progression', () => {
@@ -269,7 +269,7 @@ test('caster choices and granted spells preserve sources, counts and uses', () =
  assert.deepEqual(grants.map(g=>[g.value.availableAtLevel,g.value.name]),[
   [3,'Protection from Evil and Good'],[3,'Shield of Faith'],[5,'Aid'],[5,'Zone of Truth'],[9,'Beacon of Hope'],[9,'Dispel Magic'],[13,'Freedom of Movement'],[13,'Guardian of Faith'],[17,'Commune'],[17,'Flame Strike']
  ]);
- for(const g of grants) {assert.equal(g.deferredUntil,'slice3');assert.equal(g.value.alwaysPrepared,true);assert.equal(g.value.countsAgainstPreparedSpells,false);}
+ for(const g of grants) {assert.equal(g.deferredUntil,undefined);assert.equal(g.value.alwaysPrepared,true);assert.equal(g.value.countsAgainstPreparedSpells,false);}
  const hunter=p.subclasses.find(c=>c.name==='Hunter');
  assert.deepEqual(hunter.progression.map(r=>r.level),[3,7,11,15]);
  for(const row of hunter.progression.slice(0,2)) {assert.equal(row.choices[0].count,1);assert.equal(row.choices[0].optionIds.length,2);assert.equal(row.choices[0].replacement,'shortOrLongRest');}
@@ -282,13 +282,14 @@ for(const value of [-1,1.5,'2',null]) {
   assert.throws(()=>validatePack(p),/Invalid spell/);
  });
 }
-test('deferred spell choices require valid counts, eligible lists and an incomplete spell slice',()=>{
- for(const mutate of [c=>c.count=-1,c=>c.spellListId='srd:skill:athletics',c=>c.spellLevelMaximum=10,c=>c.optionIds=[]]) {
+test('resolved spell choices require valid counts, levels, lists and options',()=>{
+ for(const mutate of [c=>c.count=-1,c=>c.spellListId='srd:skill:athletics',c=>c.spellLevelMaximum=10,c=>c.optionIds=[],c=>c.optionIds=['srd:spell:wish']]) {
   const p=assemblePack();mutate(p.classes.find(c=>c.name==='Paladin').progression[0].choices.find(c=>c.kind==='spell'));
-  assert.throws(()=>validatePack(p),/Invalid deferred spell choice/);
+  assert.throws(()=>validatePack(p),/Invalid spell choice|Unsatisfiable choice count/);
  }
- const p=assemblePack();p.incompleteSlices=p.incompleteSlices.filter(s=>s!=='spells');
- assert.throws(()=>validatePack(p),/Invalid deferred spell choice/);
+ const p=assemblePack();
+ p.classes.find(c=>c.name==='Paladin').progression[0].choices.find(c=>c.kind==='spell').deferredUntil='slice3';
+ assert.throws(()=>validatePack(p),/Unresolved deferred/);
 });
 
 // SRD layout pp. 36 and 41: resource uses, cantrips, prepared spells, slots 1–9.
@@ -346,7 +347,7 @@ test('Cleric and Druid order and damage choices, subclass grants and references'
  const grants=life.progression.flatMap(x=>x.grants||[]);
  assert.equal(grants.length,10);
  assert.deepEqual(grants.map(g=>[g.value.name,g.value.availableAtLevel]),[['Aid',3],['Bless',3],['Cure Wounds',3],['Lesser Restoration',3],['Mass Healing Word',5],['Revivify',5],['Aura of Life',7],['Death Ward',7],['Greater Restoration',9],['Mass Cure Wounds',9]]);
- for(const g of grants) {assert.equal(g.deferredUntil,'slice3');assert.equal(g.value.countsAgainstPreparedSpells,false);}
+ for(const g of grants) {assert.equal(g.deferredUntil,undefined);assert.equal(g.value.countsAgainstPreparedSpells,false);}
  const land=p.subclasses.find(x=>x.name==='Circle of the Land');
  assert.deepEqual(land.progression.map(x=>x.level),[3,6,10,14]);
  assert.equal(land.progression[0].choices[0].count,1);
@@ -410,4 +411,130 @@ test('Pact Magic rows must carry a valid slot count and slot level', () => {
     const p = structuredClone(assemblePack());
     p.classes.find(c => c.id === 'srd:class:warlock').progression[0].pactMagic.slotLevel = 6;
     assert.throws(() => validatePack(p), /Invalid class spellcasting/);
+});
+
+// Spell Descriptions, SRD 5.2.1 pp. 107–175: 339 headings/casting-time blocks.
+test('complete SRD spell inventory and reciprocal class lists', () => {
+ const p=assemblePack();
+ assert.deepEqual(p.incompleteSlices,['weapons','beasts']);
+ assert.equal(p.spells.length,339);
+ assert.deepEqual(Array.from({length:10},(_,level)=>p.spells.filter(s=>s.level===level).length),[27,57,57,42,34,38,31,20,17,16]);
+ assert.equal(new Set(p.spells.map(s=>s.id)).size,339);
+ const lists=p.options.filter(o=>o.kind==='spell-list');
+ assert.equal(lists.length,8);
+ for(const list of lists) {
+  assert.ok(p.classes.some(c=>c.id===list.classId));
+  assert.deepEqual(list.spellIds,p.spells.filter(s=>s.classIds.includes(list.classId)).map(s=>s.id));
+ }
+ for(const s of p.spells) {
+  assert.equal(s.id,'srd:spell:'+s.name.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-'));
+  assert.ok(s.description.length>40,s.name);
+  assert.doesNotMatch(s.description,/System Reference Document|Casting Time:|Components?:|\f|\b\d+(?:foot|mile)\b/,s.name);
+  assert.equal(s.concentration,s.duration.startsWith('Concentration'),s.name);
+  assert.equal(s.ritual,s.castingTime.includes('Ritual'),s.name);
+  assert.deepEqual(s.spellListIds,s.classIds.map(id=>id.replace(':class:',':spell-list:')));
+ }
+});
+
+test('all formerly deferred grants and choices resolve without exceptions', () => {
+ const p=assemblePack(); let namedGrants=0,spellChoices=0;
+ const byId=new Map(p.spells.map(s=>[s.id,s]));
+ function walk(value) {
+  if(!value||typeof value!=='object')return;
+  assert.ok(!('deferredUntil' in value)); assert.ok(!('deferredSpellChoices' in value));
+  if(value.kind==='spell'&&'targetId' in value) {
+   namedGrants++; assert.equal(byId.get(value.targetId)?.name,value.value.name,value.id);
+  }
+  if(value.kind==='spell'&&'count' in value) {
+   spellChoices++; const lists=value.spellListIds||[value.spellListId];
+   const eligible=p.spells.filter(s=>s.level>=value.spellLevelMinimum&&s.level<=value.spellLevelMaximum&&(!value.school||s.school===value.school)&&(!value.castingTime||s.castingTime.split(' or Ritual')[0]===value.castingTime)&&s.spellListIds.some(id=>lists.includes(id)));
+   assert.deepEqual(value.optionIds,eligible.map(s=>s.id),value.id);
+   assert.ok(value.count<=eligible.length,value.id);
+  }
+  Object.values(value).forEach(child=>Array.isArray(child)?child.forEach(walk):walk(child));
+ }
+ for(const key of ['classes','subclasses','species','backgrounds','feats','options'])p[key].forEach(walk);
+ assert.equal(namedGrants,93); assert.equal(spellChoices,217);
+ // Named IDs reserved before slice 3, including apostrophe-free names.
+ const reserved = `acid-splash aid alter-self arcane-eye aura-of-life beacon-of-hope bless blight blur
+ burning-hands charm-monster chill-touch chromatic-orb command commune cone-of-cold cure-wounds
+ dancing-lights darkness death-ward detect-magic dispel-magic divine-smite dragons-breath druidcraft
+ faerie-fire false-life fear find-familiar find-steed fire-bolt fire-shield fireball flame-strike fly
+ fog-cloud freedom-of-movement geas greater-restoration guardian-of-faith hellish-rebuke hold-person
+ hunters-mark ice-storm insect-plague legend-lore lesser-restoration lightning-bolt longstrider
+ mass-cure-wounds mass-healing-word mending minor-illusion misty-step pass-without-trace poison-spray
+ polymorph prestidigitation protection-from-evil-and-good ray-of-enfeeblement ray-of-frost
+ ray-of-sickness revivify scorching-ray shield-of-faith shocking-grasp sleep sleet-storm speak-with-animals
+ stinking-cloud suggestion summon-dragon thaumaturgy tree-stride wall-of-fire wall-of-stone web wish
+ zone-of-truth`.trim().split(/\s+/);
+ assert.equal(reserved.length,79);
+ for(const slug of reserved)assert.ok(byId.has('srd:spell:'+slug),slug);
+
+ const initiate=p.feats.find(f=>f.name==='Magic Initiate');
+ for(const list of ['cleric','druid','wizard']) {
+  const choices=initiate.choices.filter(c=>c.spellListId==='srd:spell-list:'+list);
+  assert.deepEqual(choices.map(c=>[c.count,c.spellLevelMinimum,c.spellLevelMaximum]),[[2,0,0],[1,1,1]]);
+  for(const c of choices)assert.deepEqual(c.prerequisites,[{kind:'option',targetId:c.spellListId}]);
+ }
+});
+
+// Header fields and mechanical text independently checked against the supplied SRD.
+const spellSamples = [
+ ['Acid Splash',0,'Evocation','Action','60 feet',['V','S'],'','Instantaneous',false,false,['sorcerer','wizard'],/5-foot-radius Sphere.*Dexterity saving throw or take 1d6 Acid damage/],
+ ['Alarm',1,'Abjuration','1 minute or Ritual','30 feet',['V','S','M'],'a bell and silver wire','8 hours',false,true,['ranger','wizard'],/Mental Alarm.*within 1 mile.*awakens you/],
+ ['Aid',2,'Abjuration','Action','30 feet',['V','S','M'],'a strip of white cloth','8 hours',false,false,['bard','cleric','druid','paladin','ranger'],/up to three creatures.*maximum and current Hit Points increase by 5/],
+ ['Fireball',3,'Evocation','Action','150 feet',['V','S','M'],'a ball of bat guano and sulfur','Instantaneous',false,false,['sorcerer','wizard'],/20-foot-radius Sphere.*8d6 Fire damage/],
+ ['Dimension Door',4,'Conjuration','Action','500 feet',['V'],'','Instantaneous',false,false,['bard','sorcerer','warlock','wizard'],/each take 4d6 Force damage, and the teleportation fails/],
+ ['Greater Restoration',5,'Abjuration','Action','Touch',['V','S','M'],'diamond dust worth 100+ GP, which the spell consumes','Instantaneous',false,false,['bard','cleric','druid','paladin','ranger'],/1 Exhaustion level.*Charmed or Petrified/],
+ ['Heal',6,'Abjuration','Action','60 feet',['V','S'],'','Instantaneous',false,false,['cleric','druid'],/restoring 70 Hit Points.*Blinded, Deafened, and Poisoned/],
+ ['Resurrection',7,'Necromancy','1 hour','Touch',['V','S','M'],'a diamond worth 1,000+ GP, which the spell consumes','Instantaneous',false,false,['bard','cleric'],/no more than a century.*−4 penalty to D20 Tests/],
+ ['Sunburst',8,'Evocation','Action','150 feet',['V','S','M'],'a piece of sunstone','Instantaneous',false,false,['cleric','druid','sorcerer','wizard'],/60-foot-radius Sphere.*12d6 Radiant damage/],
+ ['Wish',9,'Conjuration','Action','Self',['V'],'','Instantaneous',false,false,['sorcerer','wizard'],/spell of level 8 or lower.*33 percent chance/]
+];
+for(const [name,...expected] of spellSamples)test(`SRD spell spot-check: ${name}`,()=>{
+ const s=assemblePack().spells.find(s=>s.name===name);
+ const pattern=expected.pop(),classes=expected.pop();
+ assert.deepEqual([s.level,s.school,s.castingTime,s.range,s.components,s.materialComponents,s.duration,s.concentration,s.ritual],expected);
+ assert.deepEqual(s.classIds,classes.map(c=>'srd:class:'+c));assert.match(s.description,pattern);
+});
+
+test('spell upgrades, concentration, reaction triggers and tabular descriptions survive extraction',()=>{
+ const p=assemblePack(),spell=name=>p.spells.find(s=>s.name===name);
+ assert.equal(spell('Acid Splash').cantripUpgrade,'The damage increases by 1d6 when you reach levels 5 (2d6), 11 (3d6), and 17 (4d6).');
+ assert.equal(spell('Aid').higherLevel,'Each target’s Hit Points increase by 5 for each spell slot level above 2.');
+ assert.equal(spell('Fireball').higherLevel,'The damage increases by 1d6 for each spell slot level above 3.');
+ assert.equal(spell('Heal').higherLevel,'The healing increases by 10 for each spell slot level above 6.');
+ assert.equal(spell('Guidance').concentration,true);
+ assert.equal(spell('Guidance').duration,'Concentration, up to 1 minute');
+ assert.match(spell('Guidance').description,/choose a skill.*adds 1d4/);
+ assert.match(spell('Shield').castingTime,/Reaction.*hit by an attack.*Magic Missile/);
+ assert.match(spell('Teleport').description,/Very familiar\s+01–05\s+06–13\s+14–24\s+25–00/);
+ assert.match(spell('Reincarnate').description,/2\s+Dragonborn\s+7\s+Halfling/);
+ assert.match(spell('Find Steed').description,/Str 18\s+\+4\s+\+4\s+Dex 12\s+\+1\s+\+1\s+Con 14\s+\+2\s+\+2/);
+ assert.match(spell('Summon Dragon').description,/Breath Weapon/);
+ assert.doesNotMatch(spell('Summon Dragon').higherLevel,/Draconic Spirit/);
+});
+
+for(const [name,mutate] of [
+ ['spell level',s=>s.level=10],['school',s=>s.school='Unknown'],
+ ['material text',s=>s.materialComponents=''],['component',s=>s.components=['X']],
+ ['concentration flag',s=>s.concentration='yes'],['ritual flag',s=>s.ritual=0],
+ ['real class',s=>s.classIds=['srd:skill:arcana']],['real spell list',s=>s.spellListIds=['srd:class:wizard']],
+ ['source',s=>delete s.source.reference],['description',s=>s.description='']
+])test(`reject invalid ${name}`,()=>{
+ const p=assemblePack();mutate(p.spells[0]);assert.throws(()=>validatePack(p),/Invalid spell/);
+});
+
+test('Evocation Savant and Spell Mastery restrict their resolved spell pools',()=>{
+ const p=assemblePack();
+ const savant=p.subclasses.find(s=>s.name==='Evoker').progression[0].choices[0];
+ assert.ok(savant.optionIds.includes('srd:spell:magic-missile'));
+ assert.ok(!savant.optionIds.includes('srd:spell:alarm'));
+ const mastery=p.classes.find(c=>c.name==='Wizard').progression[17].choices.filter(c=>c.id.includes('spell-mastery-'));
+ assert.equal(mastery.length,2);
+ assert.ok(mastery[0].optionIds.includes('srd:spell:detect-magic'));
+ assert.ok(!mastery[0].optionIds.includes('srd:spell:shield'));
+ assert.ok(!mastery[1].optionIds.includes('srd:spell:misty-step'));
+ savant.optionIds.push('srd:spell:alarm');
+ assert.throws(()=>validatePack(p),/Invalid spell choice/);
 });

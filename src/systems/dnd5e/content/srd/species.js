@@ -698,8 +698,7 @@ module.exports = [
           "castingAbility": "selectedSpeciesAbility",
           "alwaysPrepared": false,
           "cantrip": true
-        },
-        "deferredUntil": "slice3"
+        }
       }
     ],
     "choices": [

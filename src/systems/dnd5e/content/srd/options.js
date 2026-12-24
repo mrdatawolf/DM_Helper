@@ -965,11 +965,123 @@ module.exports = [
     "source": {
       "kind": "srd",
       "label": "SRD 5.2.1",
-      "reference": "Character options (pp. 20, 83–88, 96–98)"
+      "reference": "Spell Descriptions, pp. 107–175"
     },
     "grants": [],
     "choices": [],
-    "kind": "spell-list"
+    "kind": "spell-list",
+    "classId": "srd:class:cleric",
+    "spellIds": [
+      "srd:spell:aid",
+      "srd:spell:animate-dead",
+      "srd:spell:antimagic-field",
+      "srd:spell:astral-projection",
+      "srd:spell:augury",
+      "srd:spell:aura-of-life",
+      "srd:spell:bane",
+      "srd:spell:banishment",
+      "srd:spell:beacon-of-hope",
+      "srd:spell:bestow-curse",
+      "srd:spell:blade-barrier",
+      "srd:spell:bless",
+      "srd:spell:blindness-deafness",
+      "srd:spell:calm-emotions",
+      "srd:spell:clairvoyance",
+      "srd:spell:command",
+      "srd:spell:commune",
+      "srd:spell:conjure-celestial",
+      "srd:spell:contagion",
+      "srd:spell:continual-flame",
+      "srd:spell:control-water",
+      "srd:spell:control-weather",
+      "srd:spell:create-food-and-water",
+      "srd:spell:create-or-destroy-water",
+      "srd:spell:create-undead",
+      "srd:spell:cure-wounds",
+      "srd:spell:daylight",
+      "srd:spell:death-ward",
+      "srd:spell:detect-evil-and-good",
+      "srd:spell:detect-magic",
+      "srd:spell:detect-poison-and-disease",
+      "srd:spell:dispel-evil-and-good",
+      "srd:spell:dispel-magic",
+      "srd:spell:divination",
+      "srd:spell:divine-word",
+      "srd:spell:earthquake",
+      "srd:spell:enhance-ability",
+      "srd:spell:etherealness",
+      "srd:spell:find-the-path",
+      "srd:spell:find-traps",
+      "srd:spell:fire-storm",
+      "srd:spell:flame-strike",
+      "srd:spell:forbiddance",
+      "srd:spell:freedom-of-movement",
+      "srd:spell:gate",
+      "srd:spell:geas",
+      "srd:spell:gentle-repose",
+      "srd:spell:glyph-of-warding",
+      "srd:spell:greater-restoration",
+      "srd:spell:guardian-of-faith",
+      "srd:spell:guidance",
+      "srd:spell:guiding-bolt",
+      "srd:spell:hallow",
+      "srd:spell:harm",
+      "srd:spell:heal",
+      "srd:spell:healing-word",
+      "srd:spell:heroes-feast",
+      "srd:spell:hold-person",
+      "srd:spell:holy-aura",
+      "srd:spell:inflict-wounds",
+      "srd:spell:insect-plague",
+      "srd:spell:legend-lore",
+      "srd:spell:lesser-restoration",
+      "srd:spell:light",
+      "srd:spell:locate-creature",
+      "srd:spell:locate-object",
+      "srd:spell:magic-circle",
+      "srd:spell:mass-cure-wounds",
+      "srd:spell:mass-heal",
+      "srd:spell:mass-healing-word",
+      "srd:spell:meld-into-stone",
+      "srd:spell:mending",
+      "srd:spell:planar-ally",
+      "srd:spell:planar-binding",
+      "srd:spell:plane-shift",
+      "srd:spell:power-word-heal",
+      "srd:spell:prayer-of-healing",
+      "srd:spell:protection-from-energy",
+      "srd:spell:protection-from-evil-and-good",
+      "srd:spell:protection-from-poison",
+      "srd:spell:purify-food-and-drink",
+      "srd:spell:raise-dead",
+      "srd:spell:regenerate",
+      "srd:spell:remove-curse",
+      "srd:spell:resistance",
+      "srd:spell:resurrection",
+      "srd:spell:revivify",
+      "srd:spell:sacred-flame",
+      "srd:spell:sanctuary",
+      "srd:spell:scrying",
+      "srd:spell:sending",
+      "srd:spell:shield-of-faith",
+      "srd:spell:silence",
+      "srd:spell:spare-the-dying",
+      "srd:spell:speak-with-dead",
+      "srd:spell:spirit-guardians",
+      "srd:spell:spiritual-weapon",
+      "srd:spell:stone-shape",
+      "srd:spell:sunbeam",
+      "srd:spell:sunburst",
+      "srd:spell:symbol",
+      "srd:spell:thaumaturgy",
+      "srd:spell:tongues",
+      "srd:spell:true-resurrection",
+      "srd:spell:true-seeing",
+      "srd:spell:warding-bond",
+      "srd:spell:water-walk",
+      "srd:spell:word-of-recall",
+      "srd:spell:zone-of-truth"
+    ]
   },
   {
     "id": "srd:spell-list:druid",
@@ -978,11 +1090,138 @@ module.exports = [
     "source": {
       "kind": "srd",
       "label": "SRD 5.2.1",
-      "reference": "Character options (pp. 20, 83–88, 96–98)"
+      "reference": "Spell Descriptions, pp. 107–175"
     },
     "grants": [],
     "choices": [],
-    "kind": "spell-list"
+    "kind": "spell-list",
+    "classId": "srd:class:druid",
+    "spellIds": [
+      "srd:spell:aid",
+      "srd:spell:animal-friendship",
+      "srd:spell:animal-messenger",
+      "srd:spell:animal-shapes",
+      "srd:spell:antilife-shell",
+      "srd:spell:antipathy-sympathy",
+      "srd:spell:augury",
+      "srd:spell:awaken",
+      "srd:spell:barkskin",
+      "srd:spell:befuddlement",
+      "srd:spell:blight",
+      "srd:spell:call-lightning",
+      "srd:spell:charm-monster",
+      "srd:spell:charm-person",
+      "srd:spell:commune-with-nature",
+      "srd:spell:cone-of-cold",
+      "srd:spell:confusion",
+      "srd:spell:conjure-animals",
+      "srd:spell:conjure-elemental",
+      "srd:spell:conjure-fey",
+      "srd:spell:conjure-minor-elementals",
+      "srd:spell:conjure-woodland-beings",
+      "srd:spell:contagion",
+      "srd:spell:continual-flame",
+      "srd:spell:control-water",
+      "srd:spell:control-weather",
+      "srd:spell:create-or-destroy-water",
+      "srd:spell:cure-wounds",
+      "srd:spell:darkvision",
+      "srd:spell:daylight",
+      "srd:spell:detect-magic",
+      "srd:spell:detect-poison-and-disease",
+      "srd:spell:dispel-magic",
+      "srd:spell:divination",
+      "srd:spell:dominate-beast",
+      "srd:spell:druidcraft",
+      "srd:spell:earthquake",
+      "srd:spell:elementalism",
+      "srd:spell:enhance-ability",
+      "srd:spell:enlarge-reduce",
+      "srd:spell:entangle",
+      "srd:spell:faerie-fire",
+      "srd:spell:find-the-path",
+      "srd:spell:find-traps",
+      "srd:spell:fire-shield",
+      "srd:spell:fire-storm",
+      "srd:spell:flame-blade",
+      "srd:spell:flaming-sphere",
+      "srd:spell:flesh-to-stone",
+      "srd:spell:fog-cloud",
+      "srd:spell:foresight",
+      "srd:spell:freedom-of-movement",
+      "srd:spell:geas",
+      "srd:spell:giant-insect",
+      "srd:spell:goodberry",
+      "srd:spell:greater-restoration",
+      "srd:spell:guidance",
+      "srd:spell:gust-of-wind",
+      "srd:spell:hallucinatory-terrain",
+      "srd:spell:heal",
+      "srd:spell:healing-word",
+      "srd:spell:heat-metal",
+      "srd:spell:heroes-feast",
+      "srd:spell:hold-person",
+      "srd:spell:ice-knife",
+      "srd:spell:ice-storm",
+      "srd:spell:incendiary-cloud",
+      "srd:spell:insect-plague",
+      "srd:spell:jump",
+      "srd:spell:lesser-restoration",
+      "srd:spell:locate-animals-or-plants",
+      "srd:spell:locate-creature",
+      "srd:spell:locate-object",
+      "srd:spell:longstrider",
+      "srd:spell:mass-cure-wounds",
+      "srd:spell:meld-into-stone",
+      "srd:spell:mending",
+      "srd:spell:message",
+      "srd:spell:mirage-arcane",
+      "srd:spell:moonbeam",
+      "srd:spell:move-earth",
+      "srd:spell:pass-without-trace",
+      "srd:spell:planar-binding",
+      "srd:spell:plane-shift",
+      "srd:spell:plant-growth",
+      "srd:spell:poison-spray",
+      "srd:spell:polymorph",
+      "srd:spell:produce-flame",
+      "srd:spell:protection-from-energy",
+      "srd:spell:protection-from-evil-and-good",
+      "srd:spell:protection-from-poison",
+      "srd:spell:purify-food-and-drink",
+      "srd:spell:regenerate",
+      "srd:spell:reincarnate",
+      "srd:spell:resistance",
+      "srd:spell:reverse-gravity",
+      "srd:spell:revivify",
+      "srd:spell:scrying",
+      "srd:spell:shapechange",
+      "srd:spell:shillelagh",
+      "srd:spell:sleet-storm",
+      "srd:spell:spare-the-dying",
+      "srd:spell:speak-with-animals",
+      "srd:spell:speak-with-plants",
+      "srd:spell:spike-growth",
+      "srd:spell:starry-wisp",
+      "srd:spell:stone-shape",
+      "srd:spell:stoneskin",
+      "srd:spell:storm-of-vengeance",
+      "srd:spell:sunbeam",
+      "srd:spell:sunburst",
+      "srd:spell:symbol",
+      "srd:spell:thunderwave",
+      "srd:spell:transport-via-plants",
+      "srd:spell:tree-stride",
+      "srd:spell:true-resurrection",
+      "srd:spell:tsunami",
+      "srd:spell:wall-of-fire",
+      "srd:spell:wall-of-stone",
+      "srd:spell:wall-of-thorns",
+      "srd:spell:water-breathing",
+      "srd:spell:water-walk",
+      "srd:spell:wind-walk",
+      "srd:spell:wind-wall"
+    ]
   },
   {
     "id": "srd:spell-list:wizard",
@@ -991,11 +1230,232 @@ module.exports = [
     "source": {
       "kind": "srd",
       "label": "SRD 5.2.1",
-      "reference": "Character options (pp. 20, 83–88, 96–98)"
+      "reference": "Spell Descriptions, pp. 107–175"
     },
     "grants": [],
     "choices": [],
-    "kind": "spell-list"
+    "kind": "spell-list",
+    "classId": "srd:class:wizard",
+    "spellIds": [
+      "srd:spell:acid-arrow",
+      "srd:spell:acid-splash",
+      "srd:spell:alarm",
+      "srd:spell:alter-self",
+      "srd:spell:animate-dead",
+      "srd:spell:animate-objects",
+      "srd:spell:antimagic-field",
+      "srd:spell:antipathy-sympathy",
+      "srd:spell:arcane-eye",
+      "srd:spell:arcane-hand",
+      "srd:spell:arcane-lock",
+      "srd:spell:arcane-sword",
+      "srd:spell:arcanists-magic-aura",
+      "srd:spell:astral-projection",
+      "srd:spell:augury",
+      "srd:spell:banishment",
+      "srd:spell:befuddlement",
+      "srd:spell:bestow-curse",
+      "srd:spell:black-tentacles",
+      "srd:spell:blight",
+      "srd:spell:blindness-deafness",
+      "srd:spell:blink",
+      "srd:spell:blur",
+      "srd:spell:burning-hands",
+      "srd:spell:chain-lightning",
+      "srd:spell:charm-monster",
+      "srd:spell:charm-person",
+      "srd:spell:chill-touch",
+      "srd:spell:chromatic-orb",
+      "srd:spell:circle-of-death",
+      "srd:spell:clairvoyance",
+      "srd:spell:clone",
+      "srd:spell:cloudkill",
+      "srd:spell:color-spray",
+      "srd:spell:comprehend-languages",
+      "srd:spell:cone-of-cold",
+      "srd:spell:confusion",
+      "srd:spell:conjure-elemental",
+      "srd:spell:conjure-minor-elementals",
+      "srd:spell:contact-other-plane",
+      "srd:spell:contingency",
+      "srd:spell:continual-flame",
+      "srd:spell:control-water",
+      "srd:spell:control-weather",
+      "srd:spell:counterspell",
+      "srd:spell:create-undead",
+      "srd:spell:creation",
+      "srd:spell:dancing-lights",
+      "srd:spell:darkness",
+      "srd:spell:darkvision",
+      "srd:spell:delayed-blast-fireball",
+      "srd:spell:demiplane",
+      "srd:spell:detect-magic",
+      "srd:spell:detect-thoughts",
+      "srd:spell:dimension-door",
+      "srd:spell:disguise-self",
+      "srd:spell:disintegrate",
+      "srd:spell:dispel-magic",
+      "srd:spell:divination",
+      "srd:spell:dominate-monster",
+      "srd:spell:dominate-person",
+      "srd:spell:dragons-breath",
+      "srd:spell:dream",
+      "srd:spell:elementalism",
+      "srd:spell:enhance-ability",
+      "srd:spell:enlarge-reduce",
+      "srd:spell:etherealness",
+      "srd:spell:expeditious-retreat",
+      "srd:spell:eyebite",
+      "srd:spell:fabricate",
+      "srd:spell:faithful-hound",
+      "srd:spell:false-life",
+      "srd:spell:fear",
+      "srd:spell:feather-fall",
+      "srd:spell:find-familiar",
+      "srd:spell:finger-of-death",
+      "srd:spell:fireball",
+      "srd:spell:fire-bolt",
+      "srd:spell:fire-shield",
+      "srd:spell:flaming-sphere",
+      "srd:spell:flesh-to-stone",
+      "srd:spell:floating-disk",
+      "srd:spell:fly",
+      "srd:spell:fog-cloud",
+      "srd:spell:forcecage",
+      "srd:spell:foresight",
+      "srd:spell:freezing-sphere",
+      "srd:spell:gaseous-form",
+      "srd:spell:gate",
+      "srd:spell:geas",
+      "srd:spell:gentle-repose",
+      "srd:spell:globe-of-invulnerability",
+      "srd:spell:glyph-of-warding",
+      "srd:spell:grease",
+      "srd:spell:greater-invisibility",
+      "srd:spell:guards-and-wards",
+      "srd:spell:gust-of-wind",
+      "srd:spell:hallucinatory-terrain",
+      "srd:spell:haste",
+      "srd:spell:hideous-laughter",
+      "srd:spell:hold-monster",
+      "srd:spell:hold-person",
+      "srd:spell:hypnotic-pattern",
+      "srd:spell:ice-knife",
+      "srd:spell:ice-storm",
+      "srd:spell:identify",
+      "srd:spell:illusory-script",
+      "srd:spell:imprisonment",
+      "srd:spell:incendiary-cloud",
+      "srd:spell:instant-summons",
+      "srd:spell:irresistible-dance",
+      "srd:spell:invisibility",
+      "srd:spell:jump",
+      "srd:spell:knock",
+      "srd:spell:legend-lore",
+      "srd:spell:levitate",
+      "srd:spell:light",
+      "srd:spell:lightning-bolt",
+      "srd:spell:locate-creature",
+      "srd:spell:locate-object",
+      "srd:spell:longstrider",
+      "srd:spell:mage-armor",
+      "srd:spell:mage-hand",
+      "srd:spell:magic-circle",
+      "srd:spell:magic-jar",
+      "srd:spell:magic-missile",
+      "srd:spell:magic-mouth",
+      "srd:spell:magic-weapon",
+      "srd:spell:magnificent-mansion",
+      "srd:spell:major-image",
+      "srd:spell:mass-suggestion",
+      "srd:spell:maze",
+      "srd:spell:mending",
+      "srd:spell:message",
+      "srd:spell:meteor-swarm",
+      "srd:spell:mind-blank",
+      "srd:spell:mind-spike",
+      "srd:spell:minor-illusion",
+      "srd:spell:mirage-arcane",
+      "srd:spell:mirror-image",
+      "srd:spell:mislead",
+      "srd:spell:misty-step",
+      "srd:spell:modify-memory",
+      "srd:spell:move-earth",
+      "srd:spell:nondetection",
+      "srd:spell:passwall",
+      "srd:spell:phantasmal-force",
+      "srd:spell:phantasmal-killer",
+      "srd:spell:phantom-steed",
+      "srd:spell:planar-binding",
+      "srd:spell:plane-shift",
+      "srd:spell:poison-spray",
+      "srd:spell:polymorph",
+      "srd:spell:power-word-kill",
+      "srd:spell:power-word-stun",
+      "srd:spell:prestidigitation",
+      "srd:spell:prismatic-spray",
+      "srd:spell:prismatic-wall",
+      "srd:spell:private-sanctum",
+      "srd:spell:programmed-illusion",
+      "srd:spell:project-image",
+      "srd:spell:protection-from-energy",
+      "srd:spell:protection-from-evil-and-good",
+      "srd:spell:ray-of-enfeeblement",
+      "srd:spell:ray-of-frost",
+      "srd:spell:ray-of-sickness",
+      "srd:spell:remove-curse",
+      "srd:spell:resilient-sphere",
+      "srd:spell:reverse-gravity",
+      "srd:spell:rope-trick",
+      "srd:spell:scorching-ray",
+      "srd:spell:scrying",
+      "srd:spell:secret-chest",
+      "srd:spell:see-invisibility",
+      "srd:spell:seeming",
+      "srd:spell:sending",
+      "srd:spell:sequester",
+      "srd:spell:shapechange",
+      "srd:spell:shatter",
+      "srd:spell:shield",
+      "srd:spell:shocking-grasp",
+      "srd:spell:silent-image",
+      "srd:spell:simulacrum",
+      "srd:spell:sleep",
+      "srd:spell:sleet-storm",
+      "srd:spell:slow",
+      "srd:spell:speak-with-dead",
+      "srd:spell:spider-climb",
+      "srd:spell:stinking-cloud",
+      "srd:spell:stone-shape",
+      "srd:spell:stoneskin",
+      "srd:spell:suggestion",
+      "srd:spell:summon-dragon",
+      "srd:spell:sunbeam",
+      "srd:spell:sunburst",
+      "srd:spell:symbol",
+      "srd:spell:telekinesis",
+      "srd:spell:telepathic-bond",
+      "srd:spell:teleport",
+      "srd:spell:teleportation-circle",
+      "srd:spell:thunderwave",
+      "srd:spell:time-stop",
+      "srd:spell:tiny-hut",
+      "srd:spell:tongues",
+      "srd:spell:true-polymorph",
+      "srd:spell:true-seeing",
+      "srd:spell:true-strike",
+      "srd:spell:unseen-servant",
+      "srd:spell:vampiric-touch",
+      "srd:spell:vitriolic-sphere",
+      "srd:spell:wall-of-fire",
+      "srd:spell:wall-of-force",
+      "srd:spell:wall-of-ice",
+      "srd:spell:wall-of-stone",
+      "srd:spell:water-breathing",
+      "srd:spell:web",
+      "srd:spell:weird",
+      "srd:spell:wish"
+    ]
   },
   {
     "id": "srd:feature:fighting-style",
@@ -1283,8 +1743,7 @@ module.exports = [
           "castingAbility": "selectedSpeciesAbility",
           "alwaysPrepared": false,
           "cantrip": true
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:drow-spell-2",
@@ -1299,8 +1758,7 @@ module.exports = [
           "slotCasting": true,
           "freeUses": 1,
           "recharge": "longRest"
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:drow-spell-3",
@@ -1315,8 +1773,7 @@ module.exports = [
           "slotCasting": true,
           "freeUses": 1,
           "recharge": "longRest"
-        },
-        "deferredUntil": "slice3"
+        }
       }
     ],
     "choices": [],
@@ -1347,8 +1804,7 @@ module.exports = [
             "spellListId": "srd:spell-list:wizard",
             "level": 0
           }
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:high-elf-spell-1",
@@ -1363,8 +1819,7 @@ module.exports = [
           "slotCasting": true,
           "freeUses": 1,
           "recharge": "longRest"
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:high-elf-spell-2",
@@ -1379,8 +1834,7 @@ module.exports = [
           "slotCasting": true,
           "freeUses": 1,
           "recharge": "longRest"
-        },
-        "deferredUntil": "slice3"
+        }
       }
     ],
     "choices": [],
@@ -1412,8 +1866,7 @@ module.exports = [
           "castingAbility": "selectedSpeciesAbility",
           "alwaysPrepared": false,
           "cantrip": true
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:wood-elf-spell-2",
@@ -1428,8 +1881,7 @@ module.exports = [
           "slotCasting": true,
           "freeUses": 1,
           "recharge": "longRest"
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:wood-elf-spell-3",
@@ -1444,8 +1896,7 @@ module.exports = [
           "slotCasting": true,
           "freeUses": 1,
           "recharge": "longRest"
-        },
-        "deferredUntil": "slice3"
+        }
       }
     ],
     "choices": [],
@@ -1471,8 +1922,7 @@ module.exports = [
           "castingAbility": "selectedSpeciesAbility",
           "alwaysPrepared": false,
           "cantrip": true
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:forest-gnome-spell-1",
@@ -1487,8 +1937,7 @@ module.exports = [
           "slotCasting": true,
           "freeUses": "proficiencyBonus",
           "recharge": "longRest"
-        },
-        "deferredUntil": "slice3"
+        }
       }
     ],
     "choices": [],
@@ -1514,8 +1963,7 @@ module.exports = [
           "castingAbility": "selectedSpeciesAbility",
           "alwaysPrepared": false,
           "cantrip": true
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:rock-gnome-spell-1",
@@ -1527,8 +1975,7 @@ module.exports = [
           "castingAbility": "selectedSpeciesAbility",
           "alwaysPrepared": false,
           "cantrip": true
-        },
-        "deferredUntil": "slice3"
+        }
       }
     ],
     "choices": [],
@@ -1641,8 +2088,7 @@ module.exports = [
           "castingAbility": "selectedSpeciesAbility",
           "alwaysPrepared": false,
           "cantrip": true
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:abyssal-spell-2",
@@ -1657,8 +2103,7 @@ module.exports = [
           "slotCasting": true,
           "freeUses": 1,
           "recharge": "longRest"
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:abyssal-spell-3",
@@ -1673,8 +2118,7 @@ module.exports = [
           "slotCasting": true,
           "freeUses": 1,
           "recharge": "longRest"
-        },
-        "deferredUntil": "slice3"
+        }
       }
     ],
     "choices": [],
@@ -1709,8 +2153,7 @@ module.exports = [
           "castingAbility": "selectedSpeciesAbility",
           "alwaysPrepared": false,
           "cantrip": true
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:chthonic-spell-2",
@@ -1725,8 +2168,7 @@ module.exports = [
           "slotCasting": true,
           "freeUses": 1,
           "recharge": "longRest"
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:chthonic-spell-3",
@@ -1741,8 +2183,7 @@ module.exports = [
           "slotCasting": true,
           "freeUses": 1,
           "recharge": "longRest"
-        },
-        "deferredUntil": "slice3"
+        }
       }
     ],
     "choices": [],
@@ -1777,8 +2218,7 @@ module.exports = [
           "castingAbility": "selectedSpeciesAbility",
           "alwaysPrepared": false,
           "cantrip": true
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:infernal-spell-2",
@@ -1793,8 +2233,7 @@ module.exports = [
           "slotCasting": true,
           "freeUses": 1,
           "recharge": "longRest"
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:infernal-spell-3",
@@ -1809,8 +2248,7 @@ module.exports = [
           "slotCasting": true,
           "freeUses": 1,
           "recharge": "longRest"
-        },
-        "deferredUntil": "slice3"
+        }
       }
     ],
     "choices": [],
@@ -2423,11 +2861,52 @@ module.exports = [
     "source": {
       "kind": "srd",
       "label": "SRD 5.2.1",
-      "reference": "pp. 55–60"
+      "reference": "Spell Descriptions, pp. 107–175"
     },
     "kind": "spell-list",
     "grants": [],
-    "choices": []
+    "choices": [],
+    "classId": "srd:class:paladin",
+    "spellIds": [
+      "srd:spell:aid",
+      "srd:spell:aura-of-life",
+      "srd:spell:banishment",
+      "srd:spell:bless",
+      "srd:spell:command",
+      "srd:spell:create-food-and-water",
+      "srd:spell:cure-wounds",
+      "srd:spell:daylight",
+      "srd:spell:death-ward",
+      "srd:spell:detect-evil-and-good",
+      "srd:spell:detect-magic",
+      "srd:spell:detect-poison-and-disease",
+      "srd:spell:dispel-evil-and-good",
+      "srd:spell:dispel-magic",
+      "srd:spell:divine-favor",
+      "srd:spell:divine-smite",
+      "srd:spell:find-steed",
+      "srd:spell:geas",
+      "srd:spell:gentle-repose",
+      "srd:spell:greater-restoration",
+      "srd:spell:heroism",
+      "srd:spell:lesser-restoration",
+      "srd:spell:locate-creature",
+      "srd:spell:locate-object",
+      "srd:spell:magic-circle",
+      "srd:spell:magic-weapon",
+      "srd:spell:prayer-of-healing",
+      "srd:spell:protection-from-evil-and-good",
+      "srd:spell:protection-from-poison",
+      "srd:spell:purify-food-and-drink",
+      "srd:spell:raise-dead",
+      "srd:spell:remove-curse",
+      "srd:spell:revivify",
+      "srd:spell:searing-smite",
+      "srd:spell:shield-of-faith",
+      "srd:spell:shining-smite",
+      "srd:spell:warding-bond",
+      "srd:spell:zone-of-truth"
+    ]
   },
   {
     "id": "srd:spell-list:ranger",
@@ -2436,11 +2915,62 @@ module.exports = [
     "source": {
       "kind": "srd",
       "label": "SRD 5.2.1",
-      "reference": "pp. 55–60"
+      "reference": "Spell Descriptions, pp. 107–175"
     },
     "kind": "spell-list",
     "grants": [],
-    "choices": []
+    "choices": [],
+    "classId": "srd:class:ranger",
+    "spellIds": [
+      "srd:spell:aid",
+      "srd:spell:alarm",
+      "srd:spell:animal-friendship",
+      "srd:spell:animal-messenger",
+      "srd:spell:barkskin",
+      "srd:spell:commune-with-nature",
+      "srd:spell:conjure-animals",
+      "srd:spell:conjure-woodland-beings",
+      "srd:spell:cure-wounds",
+      "srd:spell:darkvision",
+      "srd:spell:daylight",
+      "srd:spell:detect-magic",
+      "srd:spell:detect-poison-and-disease",
+      "srd:spell:dispel-magic",
+      "srd:spell:dominate-beast",
+      "srd:spell:enhance-ability",
+      "srd:spell:ensnaring-strike",
+      "srd:spell:entangle",
+      "srd:spell:find-traps",
+      "srd:spell:fog-cloud",
+      "srd:spell:freedom-of-movement",
+      "srd:spell:goodberry",
+      "srd:spell:greater-restoration",
+      "srd:spell:gust-of-wind",
+      "srd:spell:hunters-mark",
+      "srd:spell:jump",
+      "srd:spell:lesser-restoration",
+      "srd:spell:locate-animals-or-plants",
+      "srd:spell:locate-creature",
+      "srd:spell:locate-object",
+      "srd:spell:longstrider",
+      "srd:spell:magic-weapon",
+      "srd:spell:meld-into-stone",
+      "srd:spell:nondetection",
+      "srd:spell:pass-without-trace",
+      "srd:spell:plant-growth",
+      "srd:spell:protection-from-energy",
+      "srd:spell:protection-from-poison",
+      "srd:spell:revivify",
+      "srd:spell:silence",
+      "srd:spell:speak-with-animals",
+      "srd:spell:speak-with-plants",
+      "srd:spell:spike-growth",
+      "srd:spell:stoneskin",
+      "srd:spell:tree-stride",
+      "srd:spell:water-breathing",
+      "srd:spell:water-walk",
+      "srd:spell:wind-wall"
+    ]
   },
   {
     "id": "srd:option:blessed-warrior",
@@ -2461,8 +2991,16 @@ module.exports = [
         "spellListId": "srd:spell-list:cleric",
         "spellLevelMinimum": 0,
         "spellLevelMaximum": 0,
-        "deferredUntil": "slice3",
-        "duplicatePolicy": "exclude"
+        "duplicatePolicy": "exclude",
+        "optionIds": [
+          "srd:spell:guidance",
+          "srd:spell:light",
+          "srd:spell:mending",
+          "srd:spell:resistance",
+          "srd:spell:sacred-flame",
+          "srd:spell:spare-the-dying",
+          "srd:spell:thaumaturgy"
+        ]
       }
     ],
     "grants": [
@@ -2475,8 +3013,7 @@ module.exports = [
           "spellListId": "srd:spell-list:cleric",
           "castingAbility": "CHA",
           "countsAsClassId": "srd:class:paladin",
-          "spellChange": "oneCantripOnClassLevelGain",
-          "deferredSpellChoices": true
+          "spellChange": "oneCantripOnClassLevelGain"
         }
       }
     ]
@@ -2500,8 +3037,20 @@ module.exports = [
         "spellListId": "srd:spell-list:druid",
         "spellLevelMinimum": 0,
         "spellLevelMaximum": 0,
-        "deferredUntil": "slice3",
-        "duplicatePolicy": "exclude"
+        "duplicatePolicy": "exclude",
+        "optionIds": [
+          "srd:spell:druidcraft",
+          "srd:spell:elementalism",
+          "srd:spell:guidance",
+          "srd:spell:mending",
+          "srd:spell:message",
+          "srd:spell:poison-spray",
+          "srd:spell:produce-flame",
+          "srd:spell:resistance",
+          "srd:spell:shillelagh",
+          "srd:spell:spare-the-dying",
+          "srd:spell:starry-wisp"
+        ]
       }
     ],
     "grants": [
@@ -2514,8 +3063,7 @@ module.exports = [
           "spellListId": "srd:spell-list:druid",
           "castingAbility": "WIS",
           "countsAsClassId": "srd:class:ranger",
-          "spellChange": "oneCantripOnClassLevelGain",
-          "deferredSpellChoices": true
+          "spellChange": "oneCantripOnClassLevelGain"
         }
       }
     ]
@@ -2644,8 +3192,7 @@ module.exports = [
         "value": {
           "cantrips": 1,
           "spellListId": "srd:spell-list:cleric",
-          "castingAbility": "WIS",
-          "deferredSpellChoices": true
+          "castingAbility": "WIS"
         }
       },
       {
@@ -2672,8 +3219,16 @@ module.exports = [
         "spellListId": "srd:spell-list:cleric",
         "spellLevelMinimum": 0,
         "spellLevelMaximum": 0,
-        "deferredUntil": "slice3",
-        "duplicatePolicy": "exclude"
+        "duplicatePolicy": "exclude",
+        "optionIds": [
+          "srd:spell:guidance",
+          "srd:spell:light",
+          "srd:spell:mending",
+          "srd:spell:resistance",
+          "srd:spell:sacred-flame",
+          "srd:spell:spare-the-dying",
+          "srd:spell:thaumaturgy"
+        ]
       }
     ]
   },
@@ -2735,8 +3290,7 @@ module.exports = [
         "value": {
           "cantrips": 1,
           "spellListId": "srd:spell-list:druid",
-          "castingAbility": "WIS",
-          "deferredSpellChoices": true
+          "castingAbility": "WIS"
         }
       },
       {
@@ -2763,8 +3317,20 @@ module.exports = [
         "spellListId": "srd:spell-list:druid",
         "spellLevelMinimum": 0,
         "spellLevelMaximum": 0,
-        "deferredUntil": "slice3",
-        "duplicatePolicy": "exclude"
+        "duplicatePolicy": "exclude",
+        "optionIds": [
+          "srd:spell:druidcraft",
+          "srd:spell:elementalism",
+          "srd:spell:guidance",
+          "srd:spell:mending",
+          "srd:spell:message",
+          "srd:spell:poison-spray",
+          "srd:spell:produce-flame",
+          "srd:spell:resistance",
+          "srd:spell:shillelagh",
+          "srd:spell:spare-the-dying",
+          "srd:spell:starry-wisp"
+        ]
       }
     ]
   },
@@ -2857,8 +3423,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": false
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-arid-burning-hands",
@@ -2872,8 +3437,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": false
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-arid-fire-bolt",
@@ -2887,8 +3451,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": true
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-arid-fireball",
@@ -2902,8 +3465,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": false
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-arid-blight",
@@ -2917,8 +3479,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": false
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-arid-wall-of-stone",
@@ -2932,8 +3493,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": false
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-arid-resistance",
@@ -2971,8 +3531,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": false
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-polar-hold-person",
@@ -2986,8 +3545,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": false
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-polar-ray-of-frost",
@@ -3001,8 +3559,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": true
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-polar-sleet-storm",
@@ -3016,8 +3573,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": false
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-polar-ice-storm",
@@ -3031,8 +3587,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": false
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-polar-cone-of-cold",
@@ -3046,8 +3601,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": false
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-polar-resistance",
@@ -3085,8 +3639,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": false
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-temperate-shocking-grasp",
@@ -3100,8 +3653,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": true
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-temperate-sleep",
@@ -3115,8 +3667,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": false
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-temperate-lightning-bolt",
@@ -3130,8 +3681,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": false
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-temperate-freedom-of-movement",
@@ -3145,8 +3695,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": false
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-temperate-tree-stride",
@@ -3160,8 +3709,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": false
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-temperate-resistance",
@@ -3199,8 +3747,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": true
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-tropical-ray-of-sickness",
@@ -3214,8 +3761,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": false
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-tropical-web",
@@ -3229,8 +3775,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": false
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-tropical-stinking-cloud",
@@ -3244,8 +3789,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": false
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-tropical-polymorph",
@@ -3259,8 +3803,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": false
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-tropical-insect-plague",
@@ -3274,8 +3817,7 @@ module.exports = [
           "countsAgainstPreparedSpells": false,
           "canUseSpellSlots": true,
           "cantrip": false
-        },
-        "deferredUntil": "slice3"
+        }
       },
       {
         "id": "srd:grant:circle-of-the-land-tropical-resistance",
@@ -3297,11 +3839,144 @@ module.exports = [
     "source": {
       "kind": "srd",
       "label": "SRD 5.2.1",
-      "reference": "pp. 31–82"
+      "reference": "Spell Descriptions, pp. 107–175"
     },
     "grants": [],
     "choices": [],
-    "kind": "spell-list"
+    "kind": "spell-list",
+    "classId": "srd:class:bard",
+    "spellIds": [
+      "srd:spell:aid",
+      "srd:spell:animal-friendship",
+      "srd:spell:animal-messenger",
+      "srd:spell:animate-objects",
+      "srd:spell:antipathy-sympathy",
+      "srd:spell:arcane-sword",
+      "srd:spell:awaken",
+      "srd:spell:bane",
+      "srd:spell:befuddlement",
+      "srd:spell:bestow-curse",
+      "srd:spell:blindness-deafness",
+      "srd:spell:calm-emotions",
+      "srd:spell:charm-monster",
+      "srd:spell:charm-person",
+      "srd:spell:clairvoyance",
+      "srd:spell:color-spray",
+      "srd:spell:command",
+      "srd:spell:comprehend-languages",
+      "srd:spell:compulsion",
+      "srd:spell:confusion",
+      "srd:spell:cure-wounds",
+      "srd:spell:dancing-lights",
+      "srd:spell:detect-magic",
+      "srd:spell:detect-thoughts",
+      "srd:spell:dimension-door",
+      "srd:spell:disguise-self",
+      "srd:spell:dispel-magic",
+      "srd:spell:dissonant-whispers",
+      "srd:spell:dominate-monster",
+      "srd:spell:dominate-person",
+      "srd:spell:dream",
+      "srd:spell:enhance-ability",
+      "srd:spell:enlarge-reduce",
+      "srd:spell:enthrall",
+      "srd:spell:etherealness",
+      "srd:spell:eyebite",
+      "srd:spell:faerie-fire",
+      "srd:spell:fear",
+      "srd:spell:feather-fall",
+      "srd:spell:find-the-path",
+      "srd:spell:forcecage",
+      "srd:spell:foresight",
+      "srd:spell:freedom-of-movement",
+      "srd:spell:geas",
+      "srd:spell:glibness",
+      "srd:spell:glyph-of-warding",
+      "srd:spell:greater-invisibility",
+      "srd:spell:greater-restoration",
+      "srd:spell:guards-and-wards",
+      "srd:spell:hallucinatory-terrain",
+      "srd:spell:healing-word",
+      "srd:spell:heat-metal",
+      "srd:spell:heroes-feast",
+      "srd:spell:heroism",
+      "srd:spell:hideous-laughter",
+      "srd:spell:hold-monster",
+      "srd:spell:hold-person",
+      "srd:spell:hypnotic-pattern",
+      "srd:spell:identify",
+      "srd:spell:illusory-script",
+      "srd:spell:irresistible-dance",
+      "srd:spell:invisibility",
+      "srd:spell:knock",
+      "srd:spell:legend-lore",
+      "srd:spell:lesser-restoration",
+      "srd:spell:light",
+      "srd:spell:locate-animals-or-plants",
+      "srd:spell:locate-creature",
+      "srd:spell:locate-object",
+      "srd:spell:longstrider",
+      "srd:spell:mage-hand",
+      "srd:spell:magic-mouth",
+      "srd:spell:magnificent-mansion",
+      "srd:spell:major-image",
+      "srd:spell:mass-cure-wounds",
+      "srd:spell:mass-healing-word",
+      "srd:spell:mass-suggestion",
+      "srd:spell:mending",
+      "srd:spell:message",
+      "srd:spell:mind-blank",
+      "srd:spell:minor-illusion",
+      "srd:spell:mirage-arcane",
+      "srd:spell:mirror-image",
+      "srd:spell:mislead",
+      "srd:spell:modify-memory",
+      "srd:spell:nondetection",
+      "srd:spell:phantasmal-force",
+      "srd:spell:phantasmal-killer",
+      "srd:spell:planar-binding",
+      "srd:spell:plant-growth",
+      "srd:spell:polymorph",
+      "srd:spell:power-word-heal",
+      "srd:spell:power-word-kill",
+      "srd:spell:power-word-stun",
+      "srd:spell:prestidigitation",
+      "srd:spell:prismatic-spray",
+      "srd:spell:prismatic-wall",
+      "srd:spell:programmed-illusion",
+      "srd:spell:project-image",
+      "srd:spell:raise-dead",
+      "srd:spell:regenerate",
+      "srd:spell:resurrection",
+      "srd:spell:scrying",
+      "srd:spell:see-invisibility",
+      "srd:spell:seeming",
+      "srd:spell:sending",
+      "srd:spell:shatter",
+      "srd:spell:silence",
+      "srd:spell:silent-image",
+      "srd:spell:sleep",
+      "srd:spell:slow",
+      "srd:spell:speak-with-animals",
+      "srd:spell:speak-with-dead",
+      "srd:spell:speak-with-plants",
+      "srd:spell:starry-wisp",
+      "srd:spell:stinking-cloud",
+      "srd:spell:suggestion",
+      "srd:spell:symbol",
+      "srd:spell:telepathic-bond",
+      "srd:spell:teleport",
+      "srd:spell:teleportation-circle",
+      "srd:spell:thunderwave",
+      "srd:spell:tiny-hut",
+      "srd:spell:tongues",
+      "srd:spell:true-polymorph",
+      "srd:spell:true-seeing",
+      "srd:spell:true-strike",
+      "srd:spell:unseen-servant",
+      "srd:spell:vicious-mockery",
+      "srd:spell:zone-of-truth"
+    ]
   },
   {
     "id": "srd:spell-list:sorcerer",
@@ -3310,11 +3985,154 @@ module.exports = [
     "source": {
       "kind": "srd",
       "label": "SRD 5.2.1",
-      "reference": "pp. 31–82"
+      "reference": "Spell Descriptions, pp. 107–175"
     },
     "grants": [],
     "choices": [],
-    "kind": "spell-list"
+    "kind": "spell-list",
+    "classId": "srd:class:sorcerer",
+    "spellIds": [
+      "srd:spell:acid-splash",
+      "srd:spell:alter-self",
+      "srd:spell:animate-objects",
+      "srd:spell:arcane-hand",
+      "srd:spell:banishment",
+      "srd:spell:blight",
+      "srd:spell:blindness-deafness",
+      "srd:spell:blink",
+      "srd:spell:blur",
+      "srd:spell:burning-hands",
+      "srd:spell:chain-lightning",
+      "srd:spell:charm-monster",
+      "srd:spell:charm-person",
+      "srd:spell:chill-touch",
+      "srd:spell:chromatic-orb",
+      "srd:spell:circle-of-death",
+      "srd:spell:clairvoyance",
+      "srd:spell:cloudkill",
+      "srd:spell:color-spray",
+      "srd:spell:comprehend-languages",
+      "srd:spell:cone-of-cold",
+      "srd:spell:confusion",
+      "srd:spell:counterspell",
+      "srd:spell:creation",
+      "srd:spell:dancing-lights",
+      "srd:spell:darkness",
+      "srd:spell:darkvision",
+      "srd:spell:daylight",
+      "srd:spell:delayed-blast-fireball",
+      "srd:spell:demiplane",
+      "srd:spell:detect-magic",
+      "srd:spell:detect-thoughts",
+      "srd:spell:dimension-door",
+      "srd:spell:disguise-self",
+      "srd:spell:disintegrate",
+      "srd:spell:dispel-magic",
+      "srd:spell:dominate-beast",
+      "srd:spell:dominate-monster",
+      "srd:spell:dominate-person",
+      "srd:spell:dragons-breath",
+      "srd:spell:earthquake",
+      "srd:spell:elementalism",
+      "srd:spell:enhance-ability",
+      "srd:spell:enlarge-reduce",
+      "srd:spell:etherealness",
+      "srd:spell:expeditious-retreat",
+      "srd:spell:eyebite",
+      "srd:spell:false-life",
+      "srd:spell:fear",
+      "srd:spell:feather-fall",
+      "srd:spell:finger-of-death",
+      "srd:spell:fireball",
+      "srd:spell:fire-bolt",
+      "srd:spell:fire-shield",
+      "srd:spell:fire-storm",
+      "srd:spell:flame-blade",
+      "srd:spell:flaming-sphere",
+      "srd:spell:flesh-to-stone",
+      "srd:spell:fly",
+      "srd:spell:fog-cloud",
+      "srd:spell:freezing-sphere",
+      "srd:spell:gaseous-form",
+      "srd:spell:gate",
+      "srd:spell:globe-of-invulnerability",
+      "srd:spell:grease",
+      "srd:spell:greater-invisibility",
+      "srd:spell:gust-of-wind",
+      "srd:spell:haste",
+      "srd:spell:hold-monster",
+      "srd:spell:hold-person",
+      "srd:spell:hypnotic-pattern",
+      "srd:spell:ice-knife",
+      "srd:spell:ice-storm",
+      "srd:spell:incendiary-cloud",
+      "srd:spell:insect-plague",
+      "srd:spell:invisibility",
+      "srd:spell:jump",
+      "srd:spell:knock",
+      "srd:spell:levitate",
+      "srd:spell:light",
+      "srd:spell:lightning-bolt",
+      "srd:spell:mage-armor",
+      "srd:spell:mage-hand",
+      "srd:spell:magic-missile",
+      "srd:spell:magic-weapon",
+      "srd:spell:major-image",
+      "srd:spell:mass-suggestion",
+      "srd:spell:mending",
+      "srd:spell:message",
+      "srd:spell:meteor-swarm",
+      "srd:spell:mind-spike",
+      "srd:spell:minor-illusion",
+      "srd:spell:mirror-image",
+      "srd:spell:misty-step",
+      "srd:spell:move-earth",
+      "srd:spell:phantasmal-force",
+      "srd:spell:plane-shift",
+      "srd:spell:poison-spray",
+      "srd:spell:polymorph",
+      "srd:spell:power-word-kill",
+      "srd:spell:power-word-stun",
+      "srd:spell:prestidigitation",
+      "srd:spell:prismatic-spray",
+      "srd:spell:protection-from-energy",
+      "srd:spell:ray-of-frost",
+      "srd:spell:ray-of-sickness",
+      "srd:spell:reverse-gravity",
+      "srd:spell:scorching-ray",
+      "srd:spell:see-invisibility",
+      "srd:spell:seeming",
+      "srd:spell:shatter",
+      "srd:spell:shield",
+      "srd:spell:shocking-grasp",
+      "srd:spell:silent-image",
+      "srd:spell:sleep",
+      "srd:spell:sleet-storm",
+      "srd:spell:slow",
+      "srd:spell:sorcerous-burst",
+      "srd:spell:spider-climb",
+      "srd:spell:stinking-cloud",
+      "srd:spell:stoneskin",
+      "srd:spell:suggestion",
+      "srd:spell:sunbeam",
+      "srd:spell:sunburst",
+      "srd:spell:telekinesis",
+      "srd:spell:teleport",
+      "srd:spell:teleportation-circle",
+      "srd:spell:thunderwave",
+      "srd:spell:time-stop",
+      "srd:spell:tongues",
+      "srd:spell:true-seeing",
+      "srd:spell:true-strike",
+      "srd:spell:vampiric-touch",
+      "srd:spell:vitriolic-sphere",
+      "srd:spell:wall-of-fire",
+      "srd:spell:wall-of-stone",
+      "srd:spell:water-breathing",
+      "srd:spell:water-walk",
+      "srd:spell:web",
+      "srd:spell:wish"
+    ]
   },
   {
     "id": "srd:spell-list:warlock",
@@ -3323,11 +4141,86 @@ module.exports = [
     "source": {
       "kind": "srd",
       "label": "SRD 5.2.1",
-      "reference": "pp. 31–82"
+      "reference": "Spell Descriptions, pp. 107–175"
     },
     "grants": [],
     "choices": [],
-    "kind": "spell-list"
+    "kind": "spell-list",
+    "classId": "srd:class:warlock",
+    "spellIds": [
+      "srd:spell:astral-projection",
+      "srd:spell:bane",
+      "srd:spell:banishment",
+      "srd:spell:befuddlement",
+      "srd:spell:blight",
+      "srd:spell:charm-monster",
+      "srd:spell:charm-person",
+      "srd:spell:chill-touch",
+      "srd:spell:circle-of-death",
+      "srd:spell:comprehend-languages",
+      "srd:spell:contact-other-plane",
+      "srd:spell:counterspell",
+      "srd:spell:create-undead",
+      "srd:spell:darkness",
+      "srd:spell:demiplane",
+      "srd:spell:detect-magic",
+      "srd:spell:dimension-door",
+      "srd:spell:dispel-magic",
+      "srd:spell:dominate-monster",
+      "srd:spell:dream",
+      "srd:spell:eldritch-blast",
+      "srd:spell:enthrall",
+      "srd:spell:etherealness",
+      "srd:spell:expeditious-retreat",
+      "srd:spell:eyebite",
+      "srd:spell:fear",
+      "srd:spell:finger-of-death",
+      "srd:spell:fly",
+      "srd:spell:forcecage",
+      "srd:spell:foresight",
+      "srd:spell:gaseous-form",
+      "srd:spell:gate",
+      "srd:spell:glibness",
+      "srd:spell:hallucinatory-terrain",
+      "srd:spell:hellish-rebuke",
+      "srd:spell:hex",
+      "srd:spell:hideous-laughter",
+      "srd:spell:hold-monster",
+      "srd:spell:hold-person",
+      "srd:spell:hypnotic-pattern",
+      "srd:spell:illusory-script",
+      "srd:spell:imprisonment",
+      "srd:spell:invisibility",
+      "srd:spell:mage-hand",
+      "srd:spell:magic-circle",
+      "srd:spell:major-image",
+      "srd:spell:mind-spike",
+      "srd:spell:minor-illusion",
+      "srd:spell:mirror-image",
+      "srd:spell:mislead",
+      "srd:spell:misty-step",
+      "srd:spell:planar-binding",
+      "srd:spell:plane-shift",
+      "srd:spell:poison-spray",
+      "srd:spell:power-word-kill",
+      "srd:spell:power-word-stun",
+      "srd:spell:prestidigitation",
+      "srd:spell:protection-from-evil-and-good",
+      "srd:spell:ray-of-enfeeblement",
+      "srd:spell:remove-curse",
+      "srd:spell:scrying",
+      "srd:spell:speak-with-animals",
+      "srd:spell:spider-climb",
+      "srd:spell:suggestion",
+      "srd:spell:teleportation-circle",
+      "srd:spell:tongues",
+      "srd:spell:true-polymorph",
+      "srd:spell:true-seeing",
+      "srd:spell:true-strike",
+      "srd:spell:unseen-servant",
+      "srd:spell:vampiric-touch",
+      "srd:spell:weird"
+    ]
   },
   {
     "id": "srd:option:metamagic-careful-spell",

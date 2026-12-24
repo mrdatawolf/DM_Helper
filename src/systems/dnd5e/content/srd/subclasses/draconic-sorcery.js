@@ -36,8 +36,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:draconic-sorcery-chromatic-orb",
@@ -50,8 +49,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:draconic-sorcery-command",
@@ -64,8 +62,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:draconic-sorcery-dragons-breath",
@@ -78,8 +75,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         }
       ]
     },
@@ -99,8 +95,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:draconic-sorcery-fly",
@@ -113,8 +108,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         }
       ]
     },
@@ -160,8 +154,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:draconic-sorcery-charm-monster",
@@ -174,8 +167,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         }
       ]
     },
@@ -195,8 +187,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:draconic-sorcery-summon-dragon",
@@ -209,8 +200,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         }
       ]
     },

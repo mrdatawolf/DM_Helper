@@ -36,8 +36,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:fiend-patron-command",
@@ -50,8 +49,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:fiend-patron-scorching-ray",
@@ -64,8 +62,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:fiend-patron-suggestion",
@@ -78,8 +75,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         }
       ]
     },
@@ -99,8 +95,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:fiend-patron-stinking-cloud",
@@ -113,8 +108,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         }
       ]
     },
@@ -146,8 +140,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:fiend-patron-wall-of-fire",
@@ -160,8 +153,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         }
       ]
     },
@@ -181,8 +173,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:fiend-patron-insect-plague",
@@ -195,8 +186,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         }
       ]
     },

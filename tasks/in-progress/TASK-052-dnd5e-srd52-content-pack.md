@@ -256,3 +256,119 @@ Assumptions and deviations:
 Out-of-scope change made at Patrick's direct request (not part of TASK-052): a D&D player guide (`src/systems/dnd5e/content/PLAYER_GUIDE.md`), served by `GET /api/system/content/guide`. The Guide page (`public/guide.html`) now shows the system guide and then the universe guide, whichever exist. An API test was added.
 
 Remaining for TASK-052: slice 3 (spells). Then the task moves to review.
+
+### Slice 3 (spells)
+
+Implementer: openai-coder (Codex). Date: 2026-12-23.
+
+Changes made:
+- Added all 339 spell descriptions from SRD 5.2.1 pp. 107–175 in
+  `srd/spells.js`, wired into the pack. Counts by spell level 0–9 are
+  27, 57, 57, 42, 34, 38, 31, 20, 17, 16. Entries include all CONTRACT-004
+  spell fields, stable reserved IDs, source page, empty grants/choices, full
+  descriptions and separate `higherLevel` / `cantripUpgrade` text where printed.
+  Upgrade text also remains in the complete description.
+- Resolved 93 named grants (79 distinct reserved spell IDs) and 211 deferred
+  spell choices across species, options, classes and subclasses. Removed every
+  `deferredUntil: slice3` and `deferredSpellChoices` marker and both validator
+  exemptions. Spell grants must resolve to actual spell entries. Choices have
+  explicit eligible `optionIds`; existing list, level and Evocation school
+  restrictions apply. Spell Mastery's pools additionally enforce the printed
+  action casting-time restriction (SRD p. 79), including Action-or-Ritual spells.
+- Added Magic Initiate's previously deferred two-cantrip/one-level-1-spell
+  selections: two conditional choices for each of Cleric, Druid and Wizard,
+  using existing option prerequisites to bind both choices to the same selected
+  list. Background grants retain their fixed Cleric/Wizard list metadata.
+- All eight caster spell lists already existed; none needed adding. Each now
+  has a real `classId` and `spellIds`. Spells retain CONTRACT-004 `classIds`
+  pointing to classes, plus `spellListIds` pointing to those list options.
+  Validation checks reciprocal membership, required spell fields, components,
+  school, level, typed concentration/ritual flags, and choice eligibility.
+- Metadata revision is `5.2.1-slice3`; removed only `spells` from incompleteSlices.
+  Added integrity and negative tests, retaining earlier progression tests.
+  No route, wizard, UI, Samples, or git-writing operations were performed.
+
+Validation performed / acceptance evidence:
+- Passed `node --test tests/dnd5e-content.test.js tests/dnd5e-wizard-steps.test.js`.
+  Also ran the content file directly to inspect individual results: 69 tests
+  passed. `git diff --check` passed.
+- Tests assert the overall/per-level counts, all 79 reserved IDs, all 93 named
+  grants, all 217 resolved spell choices (including the six conditional Magic
+  Initiate choices), all eight class lists, and rejected malformed spell data.
+- Cross-checked all 339 spell bodies against the separately extracted column
+  layout for word completeness; differences were only repaired compound words
+  and extraction hyphenation. Count also matches 339 casting-time blocks in the
+  supplied spell chapter. No description length cap was applied.
+- Full `npm test` is left to the reviewer as instructed; this slice does not
+  claim that the full wizard/sheet/API suite has passed.
+
+Spot-checks against the supplied SRD (header fields, classes and mechanical text
+are regression fixtures):
+
+| Level | Spell | SRD page | Checked details |
+| --- | --- | --- | --- |
+| 0 | Acid Splash | 107 | Evocation, 60 feet, V/S, 5-foot Sphere, 1d6 and upgrades at 5/11/17 |
+| 1 | Alarm | 107 | Ranger/Wizard, 1 minute or Ritual, bell/wire, 8 hours, audible/mental alarm |
+| 2 | Aid | 107 | Five class lists, three targets, +5 current/max HP, +5 per higher slot |
+| 3 | Fireball | 131 | 150 feet, bat guano/sulfur, 20-foot Sphere, 8d6 and slot scaling |
+| 4 | Dimension Door | 123 | Four class lists, 500 feet, V, companion and failed-arrival 4d6 |
+| 5 | Greater Restoration | 137 | Five class lists, consumed 100+ GP dust, removable effects |
+| 6 | Heal | 139 | Cleric/Druid, 60 feet, 70 HP, conditions, +10 HP per higher slot |
+| 7 | Resurrection | 158 | Bard/Cleric, 1 hour, consumed 1,000+ GP diamond, century limit/penalty |
+| 8 | Sunburst | 167 | Four class lists, sunstone, 60-foot Sphere, 12d6 Radiant/Blinded |
+| 9 | Wish | 175 | Sorcerer/Wizard, V, duplicate level 8 or lower, full alternatives/stress/33% loss |
+
+Additional checks: Guidance concentration/skill choice (138); Shield's complete
+Reaction trigger (161); Teleport outcome rows (168); Reincarnate species rows
+(158); Find Steed ability table and actions (130–131); Summon Dragon stat block
+(166). Tables were checked against `Samples/srd/srd52.txt` and retained with
+row/column whitespace, avoiding flow-mode cell reordering.
+
+Assumptions and deviations:
+- Source is the supplied 5.2.1 PDF/text only. Flow text was repaired by extracting
+  each PDF column separately with pdftotext; page furniture was excluded and
+  wrap hyphenation repaired. Table/stat-block entries preserve layout in their
+  description strings. Summoned creatures remain inside spell descriptions,
+  not selectable Wild Shape beast records.
+- `components` is an array of V/S/M; `materialComponents` is the complete printed
+  material text (empty string without M), including cost/consumption. Casting
+  time/duration keep their printed wording alongside boolean ritual/concentration
+  flags. Apostrophes are omitted in stable slugs, preserving Hunter's Mark and
+  Dragon's Breath reservations.
+- Magic Initiate's option prerequisites describe conditional choices for a
+  future runtime consumer, including a background's fixed list. Spellbook
+  ownership, selected-list context, replacement rules, and character-dependent
+  eligibility still require the build runtime in later tasks. This slice adds
+  content and structural validation, not character selection execution.
+
+Unresolved risks / lifecycle decision:
+- TASK-052 remains in `tasks/in-progress/`: not all task-wide acceptance evidence
+  is available. Full-suite validation and the independently requested review of
+  Claude's slice-2 completion remain outstanding.
+- Exactly two incomplete slices remain: **weapons**, covering 100 deferred
+  Weapon Mastery choices across Fighter, Barbarian, Rogue, Paladin and Ranger;
+  and **beasts**, covering 19 Druid Wild Shape known-form choices (levels 2–20).
+  Their existing `pendingOptions` exemptions remain. These pools cannot yet
+  satisfy the task-wide promise that all choices are resolved/selectable.
+  No weapon inventory or additional creature catalog was added in this spells
+  assignment. Reviewer and Patrick must decide whether those pools require a
+  follow-up implementation before TASK-052 moves to review.
+- The remaining class-feature modeling and earlier handoff assumptions still
+  need independent review; this slice does not constitute that review or human
+  acceptance. Large-scale transcription remains a review risk despite the
+  completeness comparison, integrity tests and recorded spot-checks.
+
+Documentation updated: this handoff and the pack revision/source metadata.
+
+### Reviewer check of slice 3
+
+Reviewer: Claude. Date: 2026-12-23. Not the task-wide review.
+
+- Full `npm test` passes: 266 tests, 0 failures.
+- Spot-checked Hunter's Mark, Cure Wounds, Magic Missile and Counterspell
+  (level, school, casting time, range, components, duration, concentration,
+  class lists, opening text): all match SRD 5.2.1.
+- Before TASK-052 can go to review, Patrick needs to decide on the two
+  remaining incomplete slices (weapons: 100 Weapon Mastery choices; beasts: 19
+  Wild Shape known-form choices), and the independent Codex review of Claude's
+  slice-2 completion is still owed.

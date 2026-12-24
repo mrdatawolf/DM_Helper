@@ -2,7 +2,7 @@ const metadata = require('./srd/metadata');
 const collections = ['classes', 'subclasses', 'species', 'backgrounds', 'feats', 'spells', 'options'];
 const base = { ...metadata, classes: require('./srd/classes'), subclasses: require('./srd/subclasses'), species: require('./srd/species'),
     backgrounds: require('./srd/backgrounds'), feats: require('./srd/feats'),
-    spells: [], options: require('./srd/options') };
+    spells: require('./srd/spells'), options: require('./srd/options') };
 const grantKinds = new Set('skill save armor weapon tool language expertise mastery feature feat spell size speed abilityIncrease spellcasting'.split(' '));
 // Choices whose option lists live in content not yet in the pack. Each marker is only
 // accepted while its slice is listed in metadata.incompleteSlices.
@@ -47,6 +47,7 @@ function validatePack(pack) {
     }
     function walk(value) {
         if (!value || typeof value !== 'object') return;
+        if ('deferredUntil' in value || 'deferredSpellChoices' in value) throw new Error('Unresolved deferred spell content');
         if ('pendingOptions' in value) {
             const pending = pendingOptionKinds[value.pendingOptions];
             if (!pending || value.kind !== pending.kind ||
@@ -54,19 +55,25 @@ function validatePack(pack) {
                 !pack.incompleteSlices?.includes(pending.slice)) throw new Error('Invalid pending choice options');
         }
         if (value.choices) value.choices.forEach(choice => {
-            if (choice.deferredUntil === 'slice3') {
-                if (!pack.incompleteSlices?.includes('spells') || choice.kind !== 'spell' ||
-                    !pack.options.some(o => o.id === choice.spellListId && o.kind === 'spell-list') ||
-                    'optionIds' in choice || !Number.isInteger(choice.count) || choice.count < 1 ||
+            if (!Array.isArray(choice.optionIds) && !(choice.pendingOptions in pendingOptionKinds)) throw new Error('Missing choice options');
+            if (choice.kind === 'spell') {
+                const lists = choice.spellListIds || [choice.spellListId];
+                if (!Array.isArray(lists) || !lists.length ||
+                    !lists.includes(choice.spellListId) ||
+                    lists.some(id => !pack.options.some(o => o.id === id && o.kind === 'spell-list')) ||
                     !Number.isInteger(choice.spellLevelMinimum) || !Number.isInteger(choice.spellLevelMaximum) ||
                     choice.spellLevelMinimum < 0 || choice.spellLevelMaximum > 9 ||
-                    choice.spellLevelMinimum > choice.spellLevelMaximum) throw new Error('Invalid deferred spell choice');
-                return;
+                    choice.spellLevelMinimum > choice.spellLevelMaximum ||
+                    choice.optionIds.some(id => !pack.spells.some(s => s.id === id &&
+                        s.level >= choice.spellLevelMinimum && s.level <= choice.spellLevelMaximum &&
+                        (!choice.school || s.school === choice.school) &&
+                        (!choice.castingTime || s.castingTime.split(' or Ritual')[0] === choice.castingTime) &&
+                        s.spellListIds.some(list => lists.includes(list))))) throw new Error('Invalid spell choice');
             }
-            if (!Array.isArray(choice.optionIds) && !(choice.pendingOptions in pendingOptionKinds)) throw new Error('Missing choice options');
         });
         if (value.grants) value.grants.forEach(g => {
             if (!grantKinds.has(g.kind)) throw new Error(`Unknown grant: ${g.kind}`);
+            if (g.kind === 'spell' && !pack.spells.some(s => s.id === g.targetId)) throw new Error(`Unresolved reference: ${g.targetId}`);
         });
         if (value.prerequisites) value.prerequisites.forEach(predicate);
         if (value.optionIds) {
@@ -82,7 +89,6 @@ function validatePack(pack) {
                     !Number.isInteger(count) || count < 0)) throw new Error('Invalid spell slots');
         }
         for (const [key, child] of Object.entries(value)) {
-            if (key === 'targetId' && value.kind === 'spell' && value.deferredUntil === 'slice3' && pack.incompleteSlices?.includes('spells') && /^srd:spell:/.test(child) && value.value?.name) continue;
             if (key !== 'id' && /Id$/.test(key) && child != null && !ids.has(child)) throw new Error(`Unresolved reference: ${child}`);
             if (/Ids$/.test(key) && Array.isArray(child)) child.forEach(id => {
                 if (!ids.has(id)) throw new Error(`Unresolved reference: ${id}`);
@@ -125,6 +131,32 @@ function validatePack(pack) {
         progression(entry, false);
         const parent = pack.classes.find(c => c.id === entry.classId);
         if (!parent || !parent.subclassIds.includes(entry.id) || entry.progression[0].level !== parent.subclassLevel) throw new Error('Invalid subclass ownership');
+    });
+    const schools = new Set('Abjuration Conjuration Divination Enchantment Evocation Illusion Necromancy Transmutation'.split(' '));
+    pack.spells.forEach(spell => {
+        if (!spell.name || !spell.description || !spell.source?.kind || !spell.source?.label || !spell.source?.reference ||
+            !Array.isArray(spell.grants) || !Array.isArray(spell.choices) ||
+            !Number.isInteger(spell.level) || spell.level < 0 || spell.level > 9 || !schools.has(spell.school) ||
+            !spell.castingTime || !spell.range || !spell.duration ||
+            typeof spell.concentration !== 'boolean' || typeof spell.ritual !== 'boolean' ||
+            !Array.isArray(spell.components) || !spell.components.length ||
+            new Set(spell.components).size !== spell.components.length ||
+            spell.components.some(c => !['V', 'S', 'M'].includes(c)) ||
+            typeof spell.materialComponents !== 'string' ||
+            spell.components.includes('M') !== Boolean(spell.materialComponents) ||
+            !Array.isArray(spell.classIds) || !spell.classIds.length ||
+            new Set(spell.classIds).size !== spell.classIds.length ||
+            spell.classIds.some(id => !pack.classes.some(c => c.id === id)) ||
+            !Array.isArray(spell.spellListIds) || spell.spellListIds.length !== spell.classIds.length ||
+            new Set(spell.spellListIds).size !== spell.spellListIds.length ||
+            spell.spellListIds.some(id => !pack.options.some(o => o.id === id && o.kind === 'spell-list' &&
+                spell.classIds.includes(o.classId) && o.spellIds?.includes(spell.id)))) throw new Error('Invalid spell entry');
+    });
+    pack.options.filter(o => o.kind === 'spell-list').forEach(list => {
+        if (!pack.classes.some(c => c.id === list.classId) || !Array.isArray(list.spellIds) ||
+            new Set(list.spellIds).size !== list.spellIds.length ||
+            list.spellIds.some(id => !pack.spells.some(s => s.id === id && s.spellListIds.includes(list.id) &&
+                s.classIds.includes(list.classId)))) throw new Error('Invalid spell list');
     });
     return pack;
 }

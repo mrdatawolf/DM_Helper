@@ -35,8 +35,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:oath-of-devotion-shield-of-faith",
@@ -49,8 +48,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         }
       ]
     },
@@ -69,8 +67,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:oath-of-devotion-zone-of-truth",
@@ -83,8 +80,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         }
       ]
     },
@@ -113,8 +109,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:oath-of-devotion-dispel-magic",
@@ -127,8 +122,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         }
       ]
     },
@@ -147,8 +141,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:oath-of-devotion-guardian-of-faith",
@@ -161,8 +154,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         }
       ]
     },
@@ -191,8 +183,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         },
         {
           "id": "srd:grant:oath-of-devotion-flame-strike",
@@ -205,8 +196,7 @@ module.exports = {
             "alwaysPrepared": true,
             "countsAgainstPreparedSpells": false,
             "canUseSpellSlots": true
-          },
-          "deferredUntil": "slice3"
+          }
         }
       ]
     },

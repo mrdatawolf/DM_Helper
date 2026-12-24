@@ -32,10 +32,21 @@ module.exports = {
           "spellListId": "srd:spell-list:wizard",
           "spellLevelMinimum": 1,
           "spellLevelMaximum": 2,
-          "deferredUntil": "slice3",
           "duplicatePolicy": "exclude",
           "selectionMode": "book",
-          "school": "Evocation"
+          "school": "Evocation",
+          "optionIds": [
+            "srd:spell:acid-arrow",
+            "srd:spell:burning-hands",
+            "srd:spell:chromatic-orb",
+            "srd:spell:continual-flame",
+            "srd:spell:darkness",
+            "srd:spell:gust-of-wind",
+            "srd:spell:magic-missile",
+            "srd:spell:scorching-ray",
+            "srd:spell:shatter",
+            "srd:spell:thunderwave"
+          ]
         }
       ],
       "grants": []
