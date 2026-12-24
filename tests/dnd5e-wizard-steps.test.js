@@ -21,6 +21,7 @@ const dnd5eModule = import('../public/js/systems/dnd5e/wizard-steps.js');
 
 const SAGE_MI = 'srd:background:sage/srd:grant:sage-feat-srd-feat-magic-initiate';
 const HUMAN = 'srd:species:human';
+const WIZARD_SKILLS = 'srd:class:wizard/srd:choice:wizard-skill-proficiencies';
 
 function input(window, control, value) {
     control.value = String(value);
@@ -95,6 +96,11 @@ function humanSageWizardRun(window, document, host, expectedFinalInt = 17) {
     assert.strictEqual(document.querySelector('[data-stat="INT"] .ssc-bg-mod').textContent, '+2 background');
     assert.deepStrictEqual(host.next(), { advanced: true, error: null });
     assert.strictEqual(host.currentStep.id, 'system:dnd5e:class-options');
+    assert.match(host.next().error, /Complete Skill Proficiencies/);
+    const insight = [...document.querySelectorAll('input')].find(node => node.name === WIZARD_SKILLS && node.value === 'srd:skill:insight');
+    assert.strictEqual(insight.disabled, true, 'Insight is already granted by Skilled');
+    choose(window, document, WIZARD_SKILLS, 'srd:skill:investigation');
+    choose(window, document, WIZARD_SKILLS, 'srd:skill:medicine');
     assert.deepStrictEqual(host.next(), { advanced: true, error: null });
     assert.strictEqual(host.currentStep.id, 'host:review');
 }
@@ -130,7 +136,8 @@ test('a dnd5e-only run collects the Human Sage Wizard build the server accepts',
             [`${HUMAN}/srd:choice:human-versatile`]: ['srd:feat:skilled'],
             [`${HUMAN}/srd:choice:human-versatile=srd:feat:skilled/srd:choice:skilled-proficiencies`]:
                 ['srd:skill:insight', 'srd:skill:stealth', 'srd:tool:thieves-tools'],
-            'origin/srd:choice:origin-languages': ['srd:language:elvish', 'srd:language:dwarvish']
+            'origin/srd:choice:origin-languages': ['srd:language:elvish', 'srd:language:dwarvish'],
+            [WIZARD_SKILLS]: ['srd:skill:investigation', 'srd:skill:medicine']
         }
     });
     // Preview values for the review, matching what the server will compute.
@@ -142,7 +149,7 @@ test('a dnd5e-only run collects the Human Sage Wizard build the server accepts',
     assert.strictEqual(server.result.scores.INT, state.intelligence);
     assert.ok(AMBER_CHARACTER_COLUMNS.every(field => !(field in state)));
     assert.ok(!('species' in state.dnd5e_build), 'no free-text species');
-    assert.match(dom.window.document.querySelector('main').textContent, /Not yet chosen in the wizard: class skills and features, and spells/);
+    assert.match(dom.window.document.querySelector('main').textContent, /Not yet chosen in the wizard: spells \(Magic Initiate \(Wizard\): Cantrips/);
 });
 
 test('ability scores show base, background and shared universe modifiers separately', async () => {
@@ -201,7 +208,8 @@ test('changing species drops the old species\' choices; changing background rese
     click(dom.window, document.querySelector('[data-species="srd:species:dwarf"]'));
     assert.deepStrictEqual(host.next(), { advanced: true, error: null });
     const kept = Object.keys(host.wizardState.dnd5e_build.selections).sort();
-    assert.deepStrictEqual(kept, ['origin/srd:choice:origin-languages', `${SAGE_MI}/srd:choice:magic-initiate-casting-ability`].sort());
+    assert.deepStrictEqual(kept, ['origin/srd:choice:origin-languages', `${SAGE_MI}/srd:choice:magic-initiate-casting-ability`,
+        WIZARD_SKILLS].sort());
     assert.strictEqual(host.wizardState.species, 'Dwarf');
 
     host.back(); host.back();

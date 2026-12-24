@@ -59,7 +59,8 @@ function build(overrides = {}) {
             [`${HUMAN}/srd:choice:human-versatile`]: ['srd:feat:skilled'],
             [`${HUMAN}/srd:choice:human-versatile=srd:feat:skilled/srd:choice:skilled-proficiencies`]:
                 ['srd:skill:insight', 'srd:skill:stealth', 'srd:tool:thieves-tools'],
-            'origin/srd:choice:origin-languages': ['srd:language:elvish', 'srd:language:dwarvish']
+            'origin/srd:choice:origin-languages': ['srd:language:elvish', 'srd:language:dwarvish'],
+            'srd:class:wizard/srd:choice:wizard-skill-proficiencies': ['srd:skill:investigation', 'srd:skill:medicine']
         },
         ...overrides
     };
@@ -118,7 +119,8 @@ test('content endpoints name the structured fields and serve the build pack', as
     assert.ok(revision);
     assert.ok(pack.body.backgrounds.some(entry => entry.id === 'srd:background:sage'));
     assert.deepStrictEqual(pack.body.spells, [], 'spells wait for TASK-055');
-    assert.ok(pack.body.classes.every(cls => !cls.progression), 'class progression tables are not sent');
+    assert.ok(pack.body.classes.every(cls => cls.progression.length === 1 && cls.progression[0].level === 1),
+        'only the level-1 progression row is sent');
 });
 
 test('the Human Sage Wizard is created from its build with no universe (CONTRACT-005 example)', async () => {

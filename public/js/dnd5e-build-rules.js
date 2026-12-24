@@ -10,10 +10,11 @@
     // runs the same code to validate a submitted `dnd5e_build` and compute
     // everything it stores. Server results are authoritative.
     //
-    // TASK-053 scope: class identity and hit points, background, species,
-    // character-origin languages, and the non-spell choices of Origin feats.
-    // Class choices arrive in TASK-054 and every spell choice in TASK-055; until
-    // then those are reported in `deferred`, never silently treated as done.
+    // Scope: class identity, hit points and level-1 class grants and choices
+    // (TASK-054), background, species, character-origin languages and the
+    // non-spell choices of Origin feats (TASK-053). Every spell choice arrives
+    // in TASK-055; until then those are reported in `deferred`, never silently
+    // treated as done.
 
     const STAT_KEYS = Object.freeze(['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA']);
     const STANDARD_ARRAY = Object.freeze([15, 14, 13, 12, 10, 8]);
@@ -24,8 +25,7 @@
     const PROFICIENCY_KINDS = new Set(['skill', 'tool']);
     const DEFERRED_CHOICE_KINDS = new Set(['spell']);
     const DEFERRED_LATER = Object.freeze([
-        { area: 'class-choices', task: 'TASK-054', note: 'Class skills, features and options are chosen in a later update.' },
-        { area: 'spells', task: 'TASK-055', note: 'Cantrips and spells, including feat and species spells, are chosen in a later update.' }
+        { area: 'spells', task: 'TASK-055', note: 'Cantrips and spells, including class, feat and species spells, are chosen in a later update.' }
     ]);
 
     const indexes = new WeakMap();
@@ -62,6 +62,10 @@
         return null;
     }
 
+    function slug(text) {
+        return String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    }
+
     function sheetSkillField(skillId) {
         return `skill_${skillId.split(':').pop().replace(/-/g, '_')}`;
     }
@@ -89,7 +93,10 @@
 
         const selections = isPlainObject(build.selections) ? build.selections : {};
         const consumed = new Set();
-        const owned = { skill: new Map(), tool: new Map(), language: new Map() };
+        const owned = { skill: new Map(), tool: new Map(), language: new Map(), save: new Set(), armor: new Set() };
+        const weaponProficiencies = [];
+        const expertise = new Map();
+        const masteries = [];
         const feats = [];
         const grants = [];
         const features = [];
@@ -135,13 +142,34 @@
                 pendingGrants.push({ feat, key: `${parentKey}/${grant.id}`, step, source: { ...source, label: `${source.label} (${feat.name})` }, presets, viaLabel: source.label });
             } else if (grant.kind === 'feature') {
                 const text = featureText(grant.value);
-                if (text) features.push({ text, source: source.label });
+                if (text) features.push({ text, source: source.label, area: areaOf(step) });
+            } else if (grant.kind === 'save' || grant.kind === 'armor') {
+                if (typeof grant.value === 'string') owned[grant.kind].add(grant.value);
+            } else if (grant.kind === 'weapon') {
+                if (typeof grant.value === 'string' && !weaponProficiencies.includes(grant.value)) weaponProficiencies.push(grant.value);
+            } else if (grant.kind === 'expertise') {
+                if (grant.targetId) expertise.set(grant.targetId, source.label);
             } else if (grant.kind === 'speed') {
                 if (Number.isFinite(grant.value)) speed = grant.value;
             } else if (grant.kind === 'size') {
                 if (typeof grant.value === 'string') size = grant.value;
             }
             return null;
+        }
+
+        function areaOf(step) {
+            return step === 'class-options' ? 'class' : 'origin';
+        }
+
+        // "Simple", "Martial", or "Martial weapons that have the Finesse or Light property".
+        function proficientWith(weapon) {
+            return weaponProficiencies.some(value => {
+                if (value === weapon.category) return true;
+                const limited = /^(Simple|Martial) weapons that have the (.+?) propert/i.exec(value);
+                if (!limited || limited[1] !== weapon.category) return false;
+                const properties = limited[2].split(/\s+(?:or|and)\s+|,\s*/).map(name => name.trim());
+                return (weapon.properties || []).some(property => properties.includes(property.name));
+            });
         }
 
         function addFeat(feat, key, step, source, presets, viaLabel) {
@@ -167,7 +195,9 @@
             switch (predicate.kind) {
                 case 'option': return ownedOptionIds.has(predicate.targetId);
                 case 'feat': return Boolean(featOwnedBy(predicate.targetId));
-                case 'level': return 1 >= (predicate.minimum ?? predicate.level ?? 1);
+                case 'level': return (!predicate.classId || predicate.classId === build.classId) &&
+                    1 >= (predicate.minimum ?? predicate.level ?? 1);
+                case 'class': return predicate.targetId === build.classId || predicate.classId === build.classId;
                 case 'proficiency': return owned.skill.has(predicate.targetId) || owned.tool.has(predicate.targetId);
                 case 'all': return predicate.predicates.every(p => evaluatePredicate(p, ownedOptionIds));
                 case 'any': return predicate.predicates.some(p => evaluatePredicate(p, ownedOptionIds));
@@ -188,9 +218,16 @@
             if (choice.kind === 'feat') {
                 const existing = featOwnedBy(optionId);
                 if (existing && !option.repeatable) return { option, available: false, reason: `Already granted by ${existing.viaLabel}` };
-                if ((option.prerequisites || []).some(p => !evaluatePredicate(p, selectedOptionIds))) {
-                    return { option, available: false, reason: 'Prerequisite not met' };
-                }
+            }
+            if (option.kind === 'expertise' && option.grants?.some(g => expertise.has(g.targetId))) {
+                const skillId = option.grants.find(g => expertise.has(g.targetId)).targetId;
+                return { option, available: false, reason: `Already granted by ${expertise.get(skillId)}` };
+            }
+            if ((option.prerequisites || []).some(p => !evaluatePredicate(p, selectedOptionIds))) {
+                return { option, available: false, reason: option.kind === 'expertise' ? 'Needs proficiency in the skill' : 'Prerequisite not met' };
+            }
+            if (option.kind === 'weapon' && choice.requiresProficiency && !proficientWith(option)) {
+                return { option, available: false, reason: 'Not proficient with this weapon' };
             }
             if (option.kind === 'spell-list' && context.feat) {
                 const feat = byId.get(context.feat.featId);
@@ -287,6 +324,19 @@
                 record({ id: `${instanceId}=${optionId}`, kind: 'size', targetId: optionId, value: option.name }, via);
                 return;
             }
+            if (option.kind === 'expertise') {
+                for (const grant of option.grants || []) {
+                    record({ ...grant, id: `${instanceId}=${optionId}` }, via);
+                    if (grant.targetId) expertise.set(grant.targetId, source.label);
+                }
+                return;
+            }
+            if (option.kind === 'weapon') {
+                record({ id: `${instanceId}=${optionId}`, kind: 'mastery', targetId: optionId, value: option.masteryPropertyId || null }, via);
+                masteries.push({ weaponId: optionId, weapon: option.name, propertyId: option.masteryPropertyId || null,
+                    property: nameOf(option.masteryPropertyId), source: source.label });
+                return;
+            }
             if (option.kind === 'spell-list' || option.kind === 'ability') {
                 record({ id: `${instanceId}=${optionId}`, kind: 'spellcasting', targetId: optionId }, via);
                 if (context.feat) {
@@ -299,7 +349,7 @@
             }
             // Feature options such as an Elven Lineage or Draconic Ancestry.
             record({ id: `${instanceId}=${optionId}`, kind: 'feature', targetId: optionId, value: option.name }, via);
-            features.push({ text: `${choice.label}: ${option.name}`, source: source.label });
+            features.push({ text: `${choice.label}: ${option.name}`, source: source.label, area: areaOf(step) });
             const nestedKey = `${instanceId}=${optionId}`;
             const replacements = [];
             for (const grant of option.grants || []) {
@@ -309,8 +359,9 @@
             for (const nested of [...replacements, ...(option.choices || [])]) processChoice(nested, nestedKey, step, source, context);
         }
 
-        // Fixed grants first (background, species, origin), then choices in
-        // order, so a choice can exclude anything already owned (Q4).
+        // Fixed grants first (class, background, species, origin), then choices
+        // in order (background, species, class), so a choice can exclude
+        // anything already owned and class skills skip owned ones (Q4).
         const queue = [];
         function addSource(entity, key, step, label) {
             const source = { entityId: entity.id || key, label, step };
@@ -320,6 +371,21 @@
                 if (replacement) replacements.push(replacement);
             }
             queue.push({ choices: [...replacements, ...(entity.choices || [])], key, step, source });
+        }
+        const levelOne = cls ? (cls.progression || []).find(row => row.level === 1) : null;
+        if (cls && !levelOne && Array.isArray(cls.progression)) {
+            fail('content_error', 'classId', `${cls.name} has no level-1 progression; ask the DM to review the content pack.`);
+        }
+        if (cls) {
+            // Class features are owned "options" for prerequisites such as a
+            // Fighting Style feat's, by their own ID and by name.
+            for (const feature of levelOne?.features || []) {
+                selectedOptionIds.add(feature.id);
+                selectedOptionIds.add(`srd:feature:${slug(feature.name)}`);
+                features.push({ text: feature.name, source: cls.name, area: 'class' });
+            }
+            addSource({ id: cls.id, grants: [...(cls.grants || []), ...(levelOne?.grants || [])],
+                choices: [...(cls.choices || []), ...(levelOne?.choices || [])] }, cls.id, 'class-options', cls.name);
         }
         if (background) addSource(background, background.id, 'background', background.name);
         if (species) addSource(species, species.id, 'species', species.name);
@@ -334,6 +400,10 @@
         for (const item of backgroundQueue) item.choices.forEach(choice => processChoice(choice, item.key, item.step, item.source));
         for (const pending of fixedFeats) addFeat(pending.feat, pending.key, pending.step, pending.source, pending.presets, pending.viaLabel);
         for (const item of speciesQueue) item.choices.forEach(choice => processChoice(choice, item.key, item.step, item.source));
+        for (const pending of pendingGrants.splice(0)) addFeat(pending.feat, pending.key, pending.step, pending.source, pending.presets, pending.viaLabel);
+        for (const item of queue.filter(entry => entry.step === 'class-options')) {
+            item.choices.forEach(choice => processChoice(choice, item.key, item.step, item.source));
+        }
         for (const pending of pendingGrants.splice(0)) addFeat(pending.feat, pending.key, pending.step, pending.source, pending.presets, pending.viaLabel);
 
         for (const key of Object.keys(selections)) {
@@ -395,6 +465,8 @@
                 size, speed: speed ?? species.speed ?? null,
                 scores, components,
                 skills: [...owned.skill.keys()], tools: [...owned.tool.keys()], languages: [...owned.language.keys()],
+                saves: [...owned.save], armor: [...owned.armor], weapons: [...weaponProficiencies],
+                expertise: [...expertise.keys()], masteries,
                 feats: feats.map(feat => ({ ...feat })),
                 features, grants, speciesCastingAbilityId,
                 selections: Object.fromEntries(instances.filter(i => !i.fixed && !i.deferred && i.selected.length)
@@ -419,11 +491,28 @@
             hit_dice_total: result.hitDice, hit_dice_current: result.hitDice,
             proficiency_bonus: result.proficiencyBonus,
             tools_proficiency: names(result.tools).join(', ') || null,
-            species_traits: result.features.map(f => f.text).join('\n') || null,
+            species_traits: result.features.filter(f => f.area !== 'class').map(f => f.text).join('\n') || null,
             feats: result.feats.map(f => f.name).join(', ') || null
         };
         if (result.speed !== null) sheet.speed = result.speed;
         for (const skillId of result.skills) sheet[sheetSkillField(skillId)] = 1;
+        for (const skillId of result.expertise || []) sheet[sheetSkillField(skillId)] = 2;
+        for (const stat of result.saves || []) if (FULL_NAMES[stat]) sheet[`save_${FULL_NAMES[stat]}`] = 1;
+        for (const armor of result.armor || []) {
+            const field = { Light: 'armor_light', Medium: 'armor_medium', Heavy: 'armor_heavy', Shields: 'armor_shields' }[armor];
+            if (field) sheet[field] = 1;
+        }
+        if ((result.weapons || []).includes('Simple')) sheet.weapons_simple = 1;
+        if ((result.weapons || []).includes('Martial')) sheet.weapons_martial = 1;
+        // Class features, plus what the sheet's flags cannot show: limited
+        // weapon proficiencies and Weapon Mastery (no inventory is created).
+        const classLines = (result.features || []).filter(f => f.area === 'class').map(f => f.text);
+        const limited = (result.weapons || []).filter(value => !['Simple', 'Martial'].includes(value));
+        if (limited.length) classLines.push(`Weapon proficiency: ${limited.join('; ')}`);
+        if ((result.masteries || []).length) {
+            classLines.push(`Weapon Mastery: ${result.masteries.map(m => `${m.weapon} (${m.property})`).join(', ')}`);
+        }
+        sheet.class_features = classLines.join('\n') || null;
         const featRows = result.feats.map(feat => ({
             feat_name: feat.name,
             feat_description: feat.description,
@@ -445,6 +534,9 @@
             selections: result.selections,
             size: result.size,
             languages: result.languages,
+            masteries: result.masteries || [],
+            weaponProficiencies: result.weapons || [],
+            expertise: result.expertise || [],
             grants: result.grants,
             speciesCastingAbilityId: result.speciesCastingAbilityId,
             deferredChoices: result.deferred,

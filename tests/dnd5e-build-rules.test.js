@@ -21,7 +21,8 @@ function humanSageWizard(overrides = {}) {
             [`${HUMAN}/srd:choice:human-versatile`]: ['srd:feat:skilled'],
             [`${HUMAN}/srd:choice:human-versatile=srd:feat:skilled/srd:choice:skilled-proficiencies`]:
                 ['srd:skill:insight', 'srd:skill:stealth', 'srd:tool:thieves-tools'],
-            'origin/srd:choice:origin-languages': ['srd:language:elvish', 'srd:language:dwarvish']
+            'origin/srd:choice:origin-languages': ['srd:language:elvish', 'srd:language:dwarvish'],
+            'srd:class:wizard/srd:choice:wizard-skill-proficiencies': ['srd:skill:investigation', 'srd:skill:medicine']
         },
         ...overrides
     };
@@ -47,7 +48,7 @@ test('the Human Sage Wizard worked example resolves as CONTRACT-004/005 state', 
     assert.strictEqual(result.size, 'Medium');
     assert.strictEqual(result.speed, 30);
     assert.deepStrictEqual(result.skills.sort(), ['srd:skill:arcana', 'srd:skill:history', 'srd:skill:insight',
-        'srd:skill:perception', 'srd:skill:stealth']);
+        'srd:skill:investigation', 'srd:skill:medicine', 'srd:skill:perception', 'srd:skill:stealth']);
     assert.deepStrictEqual(result.tools.sort(), ['srd:tool:calligrapher-s-supplies', 'srd:tool:thieves-tools']);
     assert.deepStrictEqual(result.languages, ['srd:language:common', 'srd:language:elvish', 'srd:language:dwarvish']);
     const magicInitiate = result.feats.find(feat => feat.featId === 'srd:feat:magic-initiate');
@@ -55,9 +56,10 @@ test('the Human Sage Wizard worked example resolves as CONTRACT-004/005 state', 
     assert.strictEqual(magicInitiate.castingAbilityId, 'srd:ability:int');
     assert.ok(result.feats.some(feat => feat.featId === 'srd:feat:skilled' && feat.viaLabel === 'Human (Versatile)'));
     assert.deepStrictEqual(result.deferred.map(d => d.label), [
-        'Magic Initiate (Wizard): Cantrips', 'Magic Initiate (Wizard): Level 1 Spell'
-    ], 'only the chosen list\'s spell choices wait for TASK-055');
-    assert.deepStrictEqual(result.pendingLater.map(p => p.task), ['TASK-054', 'TASK-055']);
+        'Magic Initiate (Wizard): Cantrips', 'Magic Initiate (Wizard): Level 1 Spell',
+        'Spellbook Spells', 'Prepared Spells', 'Cantrips'
+    ], 'only the chosen list\'s spell choices, and the class\'s, wait for TASK-055');
+    assert.deepStrictEqual(result.pendingLater.map(p => p.task), ['TASK-055']);
 });
 
 test('universe modifiers are added after the D&D cap and are never clipped (Q2)', () => {
@@ -167,7 +169,8 @@ test('species lineage options bring their own grants; speed follows the lineage'
         'srd:species:elf/srd:choice:elf-keen-senses': ['srd:skill:survival'],
         'srd:species:elf/srd:choice:elf-elven-lineage': ['srd:feature:wood-elf'],
         'srd:species:elf/srd:choice:elf-casting-ability': ['srd:ability:wis'],
-        'origin/srd:choice:origin-languages': ['srd:language:elvish', 'srd:language:giant']
+        'origin/srd:choice:origin-languages': ['srd:language:elvish', 'srd:language:giant'],
+        'srd:class:wizard/srd:choice:wizard-skill-proficiencies': ['srd:skill:investigation', 'srd:skill:medicine']
     };
     const { errors, result } = rules.evaluateBuild(pack, woodElf);
     assert.deepStrictEqual(errors, []);
@@ -183,7 +186,8 @@ test('changing species prunes selections the new species does not offer', () => 
     const build = humanSageWizard({ speciesId: 'srd:species:dwarf' });
     const pruned = rules.pruneSelections(pack, build);
     assert.deepStrictEqual(Object.keys(pruned).sort(), [
-        'origin/srd:choice:origin-languages', `${SAGE_MI}/srd:choice:magic-initiate-casting-ability`
+        'origin/srd:choice:origin-languages', `${SAGE_MI}/srd:choice:magic-initiate-casting-ability`,
+        'srd:class:wizard/srd:choice:wizard-skill-proficiencies'
     ].sort());
 });
 

@@ -84,7 +84,8 @@ const STEP_KEYS = Object.freeze({
     class: ['classId'],
     background: ['backgroundId', 'backgroundIncreases'],
     species: ['speciesId'],
-    abilities: ['baseScores']
+    abilities: ['baseScores'],
+    'class-options': []
 });
 
 function ownedErrors(state, step) {
@@ -462,34 +463,44 @@ function classGateStatus(cls, scores) {
     return { pass: warnings.length === 0, warnings };
 }
 
-// Class options (50). TASK-053 shows the chosen class and its suggested
-// minimums against the final scores; TASK-054 adds the class's own choices.
+// Class options (50): the chosen class, its suggested minimums against the
+// final scores, and its level-1 choices (skills, tools, Weapon Mastery,
+// Fighting Style, Expertise, Divine/Primal Order, invocations). Class choices
+// come after background and species, so skills already owned are greyed out.
 const classOptionsStep = Object.freeze({
     id: 'system:dnd5e:class-options', title: 'Class Options', order: 50,
     render(container, state) {
         const draft = draftFor(state);
         const cls = byId.get(draft.classId);
         if (!cls) return;
-        const { scores } = evaluate(state);
-        const gate = classGateStatus(cls, scores);
-        const summary = element(container, 'div', { className: `class-card selected${gate.pass ? '' : ' soft-warn'}`, 'data-class': cls.id });
-        summary.appendChild(element(container, 'strong', {}, cls.name));
-        summary.appendChild(element(container, 'small', { className: 'card-detail' }, cls.desc || ''));
-        if (!gate.pass) summary.appendChild(element(container, 'small', { className: 'cls-warn-msg' }, `Suggested: ${gate.warnings.join(', ')}`));
-        container.appendChild(summary);
-        container.appendChild(element(container, 'p', { className: 'panel-note' },
-            'Suggested minimums are advice only. Go Back to choose a different class. Class skills and features are not yet chosen in the wizard.'));
+        const root = stepRoot(container);
+        const rerender = () => { root.replaceChildren(); draw(); };
+        function draw() {
+            const { scores } = evaluate(state);
+            const gate = classGateStatus(cls, scores);
+            const summary = element(root, 'div', { className: `class-card selected${gate.pass ? '' : ' soft-warn'}`, 'data-class': cls.id });
+            summary.appendChild(element(root, 'strong', {}, cls.name));
+            summary.appendChild(element(root, 'small', { className: 'card-detail' }, cls.desc || ''));
+            const features = (cls.progression?.[0]?.features || []).map(feature => feature.name);
+            if (features.length) summary.appendChild(element(root, 'small', { className: 'card-detail' }, `Level 1: ${features.join(', ')}`));
+            if (!gate.pass) summary.appendChild(element(root, 'small', { className: 'cls-warn-msg' }, `Suggested: ${gate.warnings.join(', ')}`));
+            root.appendChild(summary);
+            root.appendChild(element(root, 'p', { className: 'panel-note' },
+                'Suggested minimums are advice only. Go Back to choose a different class.'));
+            renderChoices(root, state, 'class-options', rerender);
+        }
+        draw();
     },
-    validate() { return null; },
-    collect(state) { return collectBuild(state); }
+    validate(state) { return firstMessage(ownedErrors(state, 'class-options')); },
+    collect(state) { return collectBuild(state); },
+    ownsSubmissionError: ownsChoice('class-options')
 });
 
 function deferredFootnote(state) {
     const evaluation = evaluate(state);
     const spells = evaluation.instances.filter(instance => instance.deferred).map(instance => instance.label);
-    const parts = ['class skills and features'];
-    if (spells.length) parts.push(`spells (${spells.join('; ')})`);
-    return `Not yet chosen in the wizard: ${parts.join(', and ')}. Add them on the character sheet for now.`;
+    if (!spells.length) return null;
+    return `Not yet chosen in the wizard: spells (${spells.join('; ')}). Add them on the character sheet for now.`;
 }
 
 const steps = Object.freeze([

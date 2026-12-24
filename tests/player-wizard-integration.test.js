@@ -140,7 +140,9 @@ test('dnd5e plus amber sends the same flat fields plus the structured builds thr
     host.next();
     assert.strictEqual(host.currentStep.id, 'system:dnd5e:class-options');
     assert.match(document.querySelector('main').textContent, /Characters with your imprint and abilities often lean toward/);
-    host.next();
+    choose(dom.window, document, 'srd:class:wizard/srd:choice:wizard-skill-proficiencies', 'srd:skill:investigation');
+    choose(dom.window, document, 'srd:class:wizard/srd:choice:wizard-skill-proficiencies', 'srd:skill:medicine');
+    assert.deepStrictEqual(host.next(), { advanced: true, error: null });
     // Sage's INT/WIS increases make this character Trump-eligible (INT+WIS 35).
     assert.strictEqual(host.currentStep.id, 'universe:amber:trump-artist');
     host.next();
@@ -194,6 +196,8 @@ test('dnd5e without a universe dynamically loads only its system and submits no 
     chooseOrigin(dom.window, document, host);
     assignScores(dom.window, document);
     host.next();
+    choose(dom.window, document, 'srd:class:wizard/srd:choice:wizard-skill-proficiencies', 'srd:skill:investigation');
+    choose(dom.window, document, 'srd:class:wizard/srd:choice:wizard-skill-proficiencies', 'srd:skill:medicine');
     host.next();
     assert.strictEqual(host.currentStep.id, 'host:review');
     const payload = filterWizardPayload(host.wizardState, campaign, systemContent, universeContent);

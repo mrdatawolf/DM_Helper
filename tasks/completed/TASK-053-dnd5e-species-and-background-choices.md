@@ -115,8 +115,7 @@ Implementer: Claude. Date: 2026-12-23. `npm test`: 315 pass, 0 fail.
 2. **Two flat fields added to the "derived" list beyond CONTRACT-005's list:**
    `race` (the legacy alias of `species`) and `languages` (now filled from the
    build). Both follow CONTRACT-004's rule that conflicting derived fields are
-   rejected, but they are not in CONTRACT-005's explicit list. Patrick should
-   approve this as a contract clarification, or I remove them.
+   rejected. Patrick approved this on 2026-12-23 and CONTRACT-005 is amended.
 3. **Universe fields are required with a system build.** In an Amber campaign
    a request with `dnd5e_build` but no `amber_build` is a 400; otherwise a
    client could skip Amber's modifiers, Logrus penalties included. Likewise
