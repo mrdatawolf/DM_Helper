@@ -20,6 +20,8 @@ require('../public/js/faserip-conversion');
 require('../public/js/faserip-sheet');
 require('../public/js/dnd-computed-character');
 require('../public/js/dnd-readonly-sheet');
+require('../public/js/dnd5e-sheet-fill');
+require('../public/js/dnd5e-liminal-sheet');
 require('../public/js/dnd-full-sheet');
 require('../public/js/faserip-full-sheet');
 require('../public/js/system-registry');
@@ -84,51 +86,57 @@ test('D&D spellcasting ability resolves from the edit form abbreviation or the f
     }
 });
 
-test('D&D sheet displays converted ability scores after inline fields are bound', async () => {
+// TASK-060: the D&D sheet is drawn from the server's filled sheet (CONTRACT-006).
+function filledSheetFor(character) {
+    const { fillSheet } = require('../public/js/dnd5e-sheet-fill');
+    return { character, ...fillSheet({ character, document: { sheet: {}, feats: [] } }) };
+}
+
+test('D&D sheet shows the filled values and edits only hand-entered fields', async () => {
     const { bindDndCharacterSheet, renderDndCharacterSheet } = await characterSheetModule;
     const { percentileFromScore } = require('../public/js/ability-conversion');
     const character = {
-        id: 1,
+        id: 1, name: 'Shorven', class_type: 'Ranger', level: 1, armor_class: 12, spellcasting_ability: 'WIS',
         strength: percentileFromScore(18), dexterity: percentileFromScore(14),
         constitution: percentileFromScore(12), intelligence: percentileFromScore(16),
         wisdom: percentileFromScore(10), charisma: percentileFromScore(8),
-        weapons: [], spells: [],
+        weapons: [], spells: [], gear: [], powers: []
+    };
+    const saved = [];
+    globalThis.apiFetch = async (url, options = {}) => {
+        if (url === '/api/characters/1/sheet') return filledSheetFor(character);
+        saved.push([url, JSON.parse(options.body)]);
+        return {};
     };
     const container = document.createElement('div');
     container.innerHTML = renderDndCharacterSheet(character);
+    await bindDndCharacterSheet(container.querySelector('.dnd-sheet'), character, async () => {});
 
-    bindDndCharacterSheet(container, character, async () => {});
-
-    const displayedStrength = container.querySelector('[data-field="strength"]').textContent;
-    assert.strictEqual(displayedStrength, '18');
-    assert.notStrictEqual(displayedStrength, String(character.strength));
+    assert.strictEqual(container.querySelector('[data-stat="STR"] strong').textContent, '18', 'scores are D&D scores, not percentiles');
+    assert.ok(!container.querySelector('[data-field="strength"]'), 'scores are not typed on the sheet (R3, O3)');
+    assert.ok(!container.querySelector('[data-field="spellcasting_ability"]'), 'the spellcasting ability comes from the build');
+    const ac = container.querySelector('[data-field="armor_class"]');
+    assert.strictEqual(ac.textContent, '12');
+    ac.click();
+    const input = ac.querySelector('input');
+    input.value = '15';
+    input.dispatchEvent(new window.Event('blur'));
+    await new Promise(resolve => setTimeout(resolve, 0));
+    assert.deepStrictEqual(saved, [['/api/characters/1', { armor_class: 15 }]], 'players and the DM type AC (Q11)');
+    delete globalThis.apiFetch;
 });
 
-test('D&D sheet spellcasting ability is a dropdown that stores the abbreviation', async () => {
-    const { bindDndCharacterSheet, renderDndCharacterSheet } = await characterSheetModule;
-    const saved = [];
-    globalThis.apiFetch = async (url, options) => { saved.push(JSON.parse(options.body)); return {}; };
-    const character = { id: 1, spellcasting_ability: 'Charisma', owner_username: 'mrdatawolf', weapons: [], spells: [] };
+test('the read-only D&D full sheet uses the same layout and values', () => {
+    require('../public/js/dnd5e-sheet-fill');
+    require('../public/js/dnd5e-liminal-sheet');
+    const { renderDndFullSheet } = require('../public/js/dnd-full-sheet');
+    const { percentileFromScore } = require('../public/js/ability-conversion');
+    const html = renderDndFullSheet({ id: 2, name: 'Read Only', level: 5, strength: percentileFromScore(16), armor_class: 14 });
     const container = document.createElement('div');
-    container.innerHTML = renderDndCharacterSheet(character);
-    bindDndCharacterSheet(container, character, async () => {});
-
-    const slot = container.querySelector('[data-field="spellcasting_ability"]');
-    assert.strictEqual(slot.textContent, 'Charisma', 'a stored full name displays as the option label');
-    slot.click();
-    const select = slot.querySelector('select');
-    assert.ok(select, 'editing opens a dropdown, not a text box');
-    assert.deepStrictEqual([...select.options].map(option => option.value), ['', 'INT', 'WIS', 'CHA']);
-    assert.strictEqual(select.value, 'CHA', 'a stored full name preselects its abbreviation');
-
-    select.value = 'WIS';
-    select.dispatchEvent(new window.Event('change'));
-    await new Promise(resolve => setTimeout(resolve, 0));
-    assert.deepStrictEqual(saved, [{ spellcasting_ability: 'WIS' }]);
-
-    assert.ok(container.textContent.includes('Player mrdatawolf'), 'Player shows the owner username');
-    assert.ok(!container.querySelector('[data-field="player_name"]'), 'Player is not editable');
-    delete globalThis.apiFetch;
+    container.innerHTML = html;
+    assert.ok(container.querySelector('[data-liminal-sheet]'));
+    assert.strictEqual(container.querySelector('[data-stat="STR"] strong').textContent, '16');
+    assert.ok(!container.querySelector('[data-edit-slot]'), 'nothing is editable');
 });
 
 test('the active campaign registry dispatches sheet rendering, derived math, dice, and PDF export', async () => {
@@ -211,6 +219,8 @@ test('the "View As..." registry lists D&D 5e and FASERIP, and the read-only D&D 
     require('../public/js/dnd-full-sheet');
     require('../public/js/faserip-full-sheet');
     const { renderDndReadOnlySheet } = require('../public/js/dnd-readonly-sheet');
+require('../public/js/dnd5e-sheet-fill');
+require('../public/js/dnd5e-liminal-sheet');
     const { CHARACTER_SYSTEMS, getCharacterSystem } = require('../public/js/system-registry');
 
     assert.deepStrictEqual(
@@ -247,6 +257,8 @@ test('the "View As..." registry lists D&D 5e and FASERIP, and the read-only D&D 
 
 test('D&D summary card shows a spellcasting row only for characters with a spellcasting ability', () => {
     const { renderDndReadOnlySheet } = require('../public/js/dnd-readonly-sheet');
+require('../public/js/dnd5e-sheet-fill');
+require('../public/js/dnd5e-liminal-sheet');
     const { percentileFromScore } = require('../public/js/ability-conversion');
     const base = { name: 'Caster', charisma: percentileFromScore(16), proficiency_bonus: 2 };
 

@@ -21,6 +21,24 @@ const SHEET_DEFAULTS = Object.freeze(Object.assign(
         spell_save_dc: 8, attunement_slots_max: 3 }
 ));
 
+// Hand-entered sheet values added by CONTRACT-006 (O1): the field notes under
+// the class feature box, and feats spent per session ledger row, keyed by the
+// character_progress id. Stored in the sheet document only; no column.
+const HAND_ENTERED_FIELDS = Object.freeze(['field_notes', 'ledger_feats_spent']);
+
+function checkHandEntered(updates) {
+    const fail = message => Object.assign(new Error(message), { status: 400 });
+    if ('field_notes' in updates && updates.field_notes !== null && typeof updates.field_notes !== 'string') {
+        throw fail('field_notes must be text');
+    }
+    if ('ledger_feats_spent' in updates) {
+        const value = updates.ledger_feats_spent;
+        const ok = value === null || (typeof value === 'object' && !Array.isArray(value)
+            && Object.entries(value).every(([key, spent]) => /^\d+$/.test(key) && (spent === null || Number.isInteger(spent))));
+        if (!ok) throw fail('ledger_feats_spent must map session ledger rows to whole numbers');
+    }
+}
+
 function createDocument(sheet = {}) {
     return {
         schema_version: 1,
@@ -47,6 +65,7 @@ function hydrateCharacter(db, character, system = module.exports) {
 }
 
 function updateSheet(db, characterId, updates, system = module.exports) {
+    checkHandEntered(updates);
     return mutateDocument(db, characterId, system, data => Object.assign(data.sheet, updates));
 }
 
@@ -71,7 +90,7 @@ module.exports = Object.freeze({
     sheet: Object.freeze({
         read: 'character_extension_data',
         browserRenderer: '/js/player/player-character-sheet.js',
-        fields: Object.freeze([...DND5E_CHARACTER_COLUMNS]),
+        fields: Object.freeze([...DND5E_CHARACTER_COLUMNS, ...HAND_ENTERED_FIELDS]),
         defaults: SHEET_DEFAULTS,
         createDocument,
         hydrateCharacter,

@@ -383,3 +383,28 @@ test('the panel asks an older character to confirm its class first', async () =>
     await waitFor(dom.window, () => mount.querySelector('[data-level-up-submit]'), 'level 3 choices after confirming');
     assert.match(mount.querySelector('h4').textContent, /2 → 3/);
 });
+
+// TASK-060: the filled sheet endpoint and CONTRACT-006's new hand-entered values.
+test('GET /sheet fills the CONTRACT-006 fields from the build; hand-entered values are checked', async () => {
+    const created = await api('POST', '/api/characters', { token: dm.token, body: { name: 'Sheet Fighter', dnd5e_build: fighterBuild() } });
+    const id = created.body.id;
+    await api('POST', `/api/characters/${id}/weapons`, { token: dm.token, body: { name: 'Longsword', attack_bonus: 0, damage_type: '' } });
+    const before = document(id);
+    const sheet = await api('GET', `/api/characters/${id}/sheet`, { token: dm.token });
+    assert.strictEqual(sheet.status, 200, JSON.stringify(sheet.body));
+    const f = sheet.body.fields;
+    assert.deepStrictEqual([f.character_class, f.character_level, f.STR_score, f.STR_save, f.prof, f.max_hp],
+        ['Fighter', '1', '17', '+5', '+2', '12']);
+    assert.deepStrictEqual([f.weapon_0_name, f.weapon_0_hit, f.weapon_0_dmg, f.weapon_0_mastery], ['Longsword', '+5', '1d8+3 S', 'Sap']);
+    assert.strictEqual(sheet.body.lists.classBox.title, 'Second Wind');
+    assert.strictEqual(sheet.body.sections.universe, false, 'no universe in this campaign (R1)');
+    assert.deepStrictEqual(document(id), before, 'filling the sheet writes nothing');
+
+    const bad = await api('PUT', `/api/characters/${id}`, { token: dm.token, body: { ledger_feats_spent: { abc: 'two' } } });
+    assert.strictEqual(bad.status, 400);
+    const good = await api('PUT', `/api/characters/${id}`, { token: dm.token, body: { field_notes: 'Owes the ferryman', ledger_feats_spent: { 5: 1 } } });
+    assert.strictEqual(good.status, 200, JSON.stringify(good.body));
+    assert.deepStrictEqual([document(id).sheet.field_notes, document(id).sheet.ledger_feats_spent], ['Owes the ferryman', { 5: 1 }]);
+    const again = await api('GET', `/api/characters/${id}/sheet`, { token: dm.token });
+    assert.strictEqual(again.body.fields.field_notes, 'Owes the ferryman');
+});

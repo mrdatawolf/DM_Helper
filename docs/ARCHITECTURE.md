@@ -148,6 +148,16 @@ increases and choice selections, as content IDs) and, in an Amber campaign,
   `public/js/systems/dnd5e/level-up-panel.js`, opened from the player sheet,
   the DM's character cards and the wizard's "Save & Level Up"; it loads the
   all-levels pack from `GET /api/system/content/build-pack?levels=all`.
+- The D&D character sheet (TASK-060, CONTRACT-006) follows the Liminal Ranger
+  sample's two-page layout. `public/js/dnd5e-sheet-fill.js` turns a character
+  into every contract field and list; it is pure and runs in Node and the
+  browser. `GET /api/characters/:id/sheet` runs it with the content pack and
+  the Amber tables (claims, pools, session ledger) and never writes.
+  `public/js/dnd5e-liminal-sheet.js` draws the result, editable (player sheet,
+  where only CONTRACT-006 O1's hand-entered fields can be typed) or read-only
+  (the "Full Sheet" View As, which the dashboards upgrade to the server's
+  fill in a D&D campaign). The sheet document gains two hand-entered values,
+  `field_notes` and `ledger_feats_spent` (by character_progress id).
 
 ## Public player guides
 

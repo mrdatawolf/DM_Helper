@@ -213,6 +213,21 @@ function selectCharacterSystem(characterId, systemId) {
     const system = CharacterSystemRegistry.getCharacterSystem(systemId);
     if (!character || !system) return;
     showModal(`${character.name} — ${system.label}`, system.render(character));
+    if (systemId === 'dnd5e-full') upgradeFullSheet(characterId);
+}
+
+// In a D&D campaign, replace the character-only view with the server's filled
+// sheet, which has the content pack and universe data (TASK-060, CONTRACT-006).
+async function upgradeFullSheet(characterId) {
+    try {
+        const filled = await apiFetch(`/api/characters/${characterId}/sheet`, {
+            headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+        });
+        const body = document.getElementById('modal-body');
+        if (body?.querySelector('.dnd-full-sheet')) body.innerHTML = DndFullSheet.renderDndFullSheet(filled.character, filled);
+    } catch {
+        // Not a D&D campaign, or the sheet is unavailable: keep the view shown.
+    }
 }
 
 async function toggleCreatureSpoiler(id, newValue) {
