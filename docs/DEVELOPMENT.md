@@ -77,6 +77,18 @@ Configuration lives in a root `.env` file (see `.env.example`). At minimum
 `JWT_SECRET` must be set — `src/middleware/auth.js` exits at startup if it is
 missing, and prints a freshly generated one to copy in.
 
+## Versioning
+
+Every working session that commits changes gets one **minor** version bump
+(for example 1.6.2 → 1.7.0), whether the change is code, content or docs. Bump
+once per session, not once per commit. The version shows in the app footer.
+
+```
+npm version minor --no-git-tag-version   # updates package.json and package-lock.json
+```
+
+Include the bump in the session's commits.
+
 ## Coding conventions
 
 - **Backend**: CommonJS (`require`/`module.exports`), one route file per
