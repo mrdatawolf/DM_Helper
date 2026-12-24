@@ -280,7 +280,8 @@ CONTRACT-004) or `amber_build` (below).
     derives are rejected (400) rather than letting merge order decide. For
     `dnd5e_build` these are the six ability-score fields, `max_hp`,
     `current_hp`, `level`, `class_type`, `subclass`, `species`, `background`
-    and `size`; the server fills those itself. (See open question 1.)
+    and `size`; the server fills those itself. A duplicated field is rejected
+    even when its value matches the server's (decision 1).
   - Unknown content IDs or a stale content revision fail without substituting
     another entry, per CONTRACT-004.
 - **One transaction.** Resolution happens before any write. A failure in any
@@ -306,8 +307,9 @@ The existing flat Amber fields (`order_chaos_value`, `blood_purity`,
 before. The Amber resolver reads them together with `amber_build`, checks they
 are consistent (for example a `noImprintBonus` with a Pattern imprint is
 rejected), and computes the ability-score modifiers using the same rules as
-today's browser `calculateAbilityScoreModifiers`. Whether the resolver also
-stores the `amber_build` values is open question 2.
+today's browser `calculateAbilityScoreModifiers`. The resolver stores the three `amber_build` values in the Amber extension
+document, so the modifiers can be recomputed later, for example at level-up
+or when a DM reviews the character (decision 2).
 
 **Mapping a failure back to a step (added in CONTRACT-005).** The server's
 error body keeps the existing `{ error }` shape and may add `code`, `field`
@@ -603,24 +605,18 @@ returns 400 `{ "error": "Choose exactly 2 distinct options for Wizard skills.",
 choice id>" }`. The class-options step claims choice IDs from the class's
 choices, so the host returns the player there, with every other value kept.
 
+## Human decisions (2026-12-23)
+
+Patrick answered the draft's three open questions:
+
+1. **Duplicated derived fields are always rejected.** When a structured build
+   is present, a derived flat field such as `intelligence` is rejected even if
+   its value matches what the server computes.
+2. **The `amber_build` values are stored** in the Amber extension document.
+3. **Trump Artist eligibility stays browser-only** for now. The server does not
+   enforce the INT + WIS threshold under this contract.
+
 ## Open questions
 
-1. **Duplicated derived fields: reject always, or only when they disagree?**
-   This draft rejects a derived flat field (for example `intelligence`) whenever
-   a structured build is present, even if its value matches the server's. That
-   is simpler and stops the client from appearing to set what the server
-   derives. CONTRACT-004 says "conflicting" fields are rejected, which could be
-   read as only mismatching ones. Which do you want?
-2. **Store the `amber_build` values?** The no-imprint bonus, penalty shift and
-   justification are needed to recompute Amber's modifiers later (for example
-   at level-up, or if a DM reviews the character). Proposed: the Amber resolver
-   stores them in the Amber extension document. Or should they be used once at
-   creation and discarded?
-3. **Trump eligibility on the server?** Today only the browser checks that
-   INT + WIS reaches the Trump Artist threshold. With final scores now computed
-   on the server, should the Amber resolver also enforce that threshold for
-   `trump_artist`? This draft leaves it as browser-only, as it is now, so as not
-   to widen this contract.
-
-CONTRACT-002's own open questions were all resolved before it was approved and
-are not carried forward.
+None outstanding. CONTRACT-002's own open questions were all resolved before it
+was approved and are not carried forward.
