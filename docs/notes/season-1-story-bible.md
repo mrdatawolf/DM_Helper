@@ -1,7 +1,8 @@
 # Season 1 Story Bible (working draft)
 
-**DM and Corwin's player only. Full spoilers.** Nothing in season 1 is secret
-from Corwin's player.
+**DM and Corwin's player only. Full spoilers.** Almost nothing in season 1 is
+secret from Corwin's player. A few surprises are kept for his fun, in DM-only
+notes.
 
 This is the shared picture of what season 1 is really about, so the two people
 steering it are steering the same way. Patrick's answers have been folded into
