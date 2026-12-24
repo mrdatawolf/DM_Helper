@@ -1,6 +1,7 @@
 import { createWizardHost } from './player-wizard-host.js';
 import { state } from './player-state.js';
-import { loadCharacters } from './player-characters.js';
+import { loadCharacters, viewCharacter } from './player-characters.js';
+import { openLevelUpModal } from './player-character-sheet.js';
 import { openEditCharacter } from './player-edit-form.js';
 import { filterWizardPayload, loadWizardModules } from './player-wizard-integration.js';
 
@@ -63,7 +64,7 @@ async function openCreateCharacter() {
             counter: document.getElementById('wizard-step-counter'),
             backButton: document.getElementById('wizard-back-btn'),
             nextButton: document.getElementById('wizard-next-btn'),
-            submitButtons: [document.getElementById('wizard-submit-btn'), document.getElementById('wizard-submit-edit-btn')],
+            submitButtons: submitButtons(),
             infoPanel: document.getElementById('wizard-info-panel'),
             wizardState: { shadows },
             filterForReview: wizardState => filterWizardPayload(wizardState, activeCampaign, activeSystemContent,
@@ -91,9 +92,19 @@ function closeCreateCharacter() {
 function wizardNext() { if (activeHost) activeHost.next(); }
 function wizardBack() { if (activeHost) activeHost.back(); }
 
+// D&D characters can go straight on to level 2 and beyond (TASK-056): the
+// "advance to level N" path is the level-up flow, one level at a time.
+function submitButtons() {
+    const levelButton = document.getElementById('wizard-submit-level-btn');
+    const buttons = [document.getElementById('wizard-submit-btn'), document.getElementById('wizard-submit-edit-btn')];
+    if (levelButton && activeCampaign?.system_id === 'dnd5e') buttons.push(levelButton);
+    else if (levelButton) levelButton.style.display = 'none';
+    return buttons;
+}
+
 async function wizardSubmit(continueToEdit = false) {
     if (!activeHost || activeHost.currentStep.id !== 'host:review') return;
-    const buttons = [document.getElementById('wizard-submit-btn'), document.getElementById('wizard-submit-edit-btn')];
+    const buttons = submitButtons();
     buttons.forEach(button => { button.disabled = true; });
     try {
         const payload = filterWizardPayload(activeHost.wizardState, activeCampaign, activeSystemContent, activeUniverseContent);
@@ -103,7 +114,10 @@ async function wizardSubmit(continueToEdit = false) {
         });
         closeCreateCharacter();
         await loadCharacters();
-        if (continueToEdit) openEditCharacter(character.id);
+        if (continueToEdit === 'level-up') {
+            await viewCharacter(character.id);
+            await openLevelUpModal(character, () => viewCharacter(character.id));
+        } else if (continueToEdit) openEditCharacter(character.id);
     } catch (error) {
         // The host returns the player to the step that owns the error and shows it there.
         if (error.body && activeHost) activeHost.showSubmissionError(error.body);

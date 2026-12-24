@@ -501,6 +501,15 @@ module.exports = {
             "srd:beast:weasel",
             "srd:beast:wolf"
           ]
+        },
+        {
+          "id": "srd:choice:druid-3-subclass",
+          "label": "Subclass",
+          "kind": "subclass",
+          "count": 1,
+          "optionIds": [
+            "srd:subclass:circle-of-the-land"
+          ]
         }
       ],
       "cantrips": 2,

@@ -136,6 +136,18 @@ increases and choice selections, as content IDs) and, in an Amber campaign,
   ability. Other sources name their ability in the spell row's notes.
 - Requests with no structured field still take the original flat-field path.
   `PUT /api/characters/:id` rejects structured fields.
+- Level-up (TASK-056, CONTRACT-004 "Advancement"): `GET /api/characters/:id/level-up`
+  returns the stored build; `POST /api/characters/:id/level-up` takes one
+  level's `selections` with `expectedLevel` and `contentRevision`. The server
+  (`src/systems/dnd5e/level-up.js`) replays the build to the current and next
+  level with the same evaluator and applies only the difference to the sheet,
+  profile and rows, so hand edits survive and building at level N equals
+  levelling N−1 times. Characters made before builds were recorded are
+  confirmed once (`POST .../level-up/confirm`) and are then levelled from a
+  `seed` of their existing sheet. The browser panel is
+  `public/js/systems/dnd5e/level-up-panel.js`, opened from the player sheet,
+  the DM's character cards and the wizard's "Save & Level Up"; it loads the
+  all-levels pack from `GET /api/system/content/build-pack?levels=all`.
 
 ## Public player guides
 

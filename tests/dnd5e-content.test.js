@@ -542,7 +542,7 @@ test('Evocation Savant and Spell Mastery restrict their resolved spell pools',()
 
 test('slice 4 inventories and every mastery choice resolve without equipment grants', () => {
  const p=assemblePack(), weapons=p.options.filter(o=>o.kind==='weapon');
- assert.equal(p.revision,'5.2.1-task053'); assert.deepEqual(p.incompleteSlices,[]);
+ assert.equal(p.revision,'5.2.1-task056'); assert.deepEqual(p.incompleteSlices,[]);
  assert.equal(weapons.length,38);
  assert.deepEqual(['Simple','Martial'].flatMap(category=>['Melee','Ranged'].map(weaponType=>
   weapons.filter(w=>w.category===category && w.weaponType===weaponType).length)),[10,4,18,6]);
@@ -746,4 +746,15 @@ test('review fix 9: Evocation Savant adds a free Evocation spell at each new slo
         assert.deepEqual([c.count, c.school, c.spellLevelMaximum, c.selectionMode], [1, 'Evocation', slot, 'book']);
         assert.ok(c.optionIds.every(id => p.spells.find(s => s.id === id).school === 'Evocation'));
     }
+});
+
+test('every class offers its subclass at its subclass level (TASK-056)', () => {
+  const p = assemblePack();
+  for (const cls of p.classes) {
+    const row = cls.progression.find(r => r.level === cls.subclassLevel);
+    const choice = (row.choices || []).find(c => c.kind === 'subclass');
+    assert.ok(choice, `${cls.name} offers a subclass at level ${cls.subclassLevel}`);
+    assert.ok(choice.optionIds.length && choice.optionIds.every(id => p.subclasses.some(s => s.id === id && s.classId === cls.id)),
+      `${cls.name}'s subclass options are its own subclasses`);
+  }
 });

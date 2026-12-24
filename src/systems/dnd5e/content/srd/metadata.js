@@ -1,6 +1,6 @@
 module.exports = {
   "id": "srd:pack:5.2.1",
-  "revision": "5.2.1-task053",
+  "revision": "5.2.1-task056",
   "rulesEdition": "2024",
   "source": {
     "kind": "srd",

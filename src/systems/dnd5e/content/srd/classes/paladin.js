@@ -479,6 +479,15 @@ module.exports = {
             "srd:spell:searing-smite",
             "srd:spell:shield-of-faith"
           ]
+        },
+        {
+          "id": "srd:choice:paladin-3-subclass",
+          "label": "Subclass",
+          "kind": "subclass",
+          "count": 1,
+          "optionIds": [
+            "srd:subclass:oath-of-devotion"
+          ]
         }
       ],
       "cantrips": 0,

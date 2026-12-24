@@ -326,6 +326,15 @@ module.exports = {
             "srd:spell:warding-bond",
             "srd:spell:zone-of-truth"
           ]
+        },
+        {
+          "id": "srd:choice:cleric-3-subclass",
+          "label": "Subclass",
+          "kind": "subclass",
+          "count": 1,
+          "optionIds": [
+            "srd:subclass:life-domain"
+          ]
         }
       ],
       "cantrips": 3,

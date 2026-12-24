@@ -335,6 +335,7 @@ router.use(require('./familiars'));
 router.use(require('./weapons'));
 router.use(require('./spells'));
 router.use(require('./feats'));
+router.use(require('./level-up'));
 router.use(require('./image'));
 router.use(require('./story'));
 

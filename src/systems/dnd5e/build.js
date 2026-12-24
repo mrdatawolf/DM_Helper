@@ -74,7 +74,7 @@ function summaryOf(text) {
 }
 
 /** What the browser wizard needs: class summaries with their level-1 row, no beasts, and spells without their full text. */
-function wizardPack(universe) {
+function wizardPack(universe, { allLevels = false } = {}) {
     const pack = packFor(universe);
     return {
         id: pack.id, revision: pack.revision, contributions: pack.contributions,
@@ -83,10 +83,12 @@ function wizardPack(universe) {
             id: cls.id, name: cls.name, hitDie: cls.hitDie, primary: cls.primary, secondary: cls.secondary,
             saves: cls.saves, minStats: cls.minStats, desc: cls.desc, source: cls.source,
             grants: cls.grants, choices: cls.choices, spellcasting: cls.spellcasting,
-            progression: (cls.progression || []).filter(row => row.level === 1)
+            subclassLevel: cls.subclassLevel,
+            progression: allLevels ? cls.progression : (cls.progression || []).filter(row => row.level === 1)
         })),
+        subclasses: allLevels ? pack.subclasses : [],
         species: pack.species, backgrounds: pack.backgrounds, feats: pack.feats,
-        options: pack.options.filter(option => option.kind !== 'beast')
+        options: pack.options.filter(option => allLevels || option.kind !== 'beast')
             .map(option => option.kind === 'spell-list' ? { ...option, spellIds: undefined } : option),
         spells: pack.spells.map(spell => ({
             id: spell.id, name: spell.name, level: spell.level, school: spell.school,

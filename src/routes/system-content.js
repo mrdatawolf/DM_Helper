@@ -33,7 +33,8 @@ router.get('/build-pack', (req, res) => {
     if (!system?.content?.wizardPack) {
         return res.status(404).json({ error: 'No character build content is available for this campaign' });
     }
-    res.json(system.content.wizardPack(getUniverseForCampaign(db, req.campaign.id)));
+    // ?levels=all adds every level, subclasses and Wild Shape beasts, for level-up.
+    res.json(system.content.wizardPack(getUniverseForCampaign(db, req.campaign.id), { allLevels: req.query.levels === 'all' }));
 });
 
 router.get('/guide', (req, res) => {

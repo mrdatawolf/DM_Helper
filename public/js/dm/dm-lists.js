@@ -3,12 +3,19 @@ import { state, API_BASE } from './dm-state.js';
 import { patternInfluenceLabel, shadowBalanceBar, shadowBarClass, shadowBarLabel } from './dm-primal-patterns.js';
 import { updateJournalFilter } from './dm-journal.js';
 import { renderCreatureCard, shadowInfluenceCardStyle } from './dm-creature-card.js';
-import { showModal } from './dm-modal-utils.js';
+import { closeModal, showModal } from './dm-modal-utils.js';
 
 // Characters
 async function loadCharacters() {
     try {
         state.characters = await apiFetch(`${API_BASE}/characters`);
+        if (!state.systemId) {
+            try {
+                state.systemId = (await CharacterSystemRegistry.loadActiveSystem(localStorage.getItem('token'))).id;
+            } catch {
+                state.systemId = null;
+            }
+        }
         renderCharacters();
         updateProgressFilter();
         updateJournalFilter();
@@ -73,6 +80,7 @@ function renderCharacters() {
                 <button class="btn-secondary" onclick="event.stopPropagation(); editCharacterStory(${char.id})">Edit Story</button>
                 <button class="btn-secondary" onclick="viewCharacter(${char.id})">View Details</button>
                 <button class="btn-secondary" onclick="viewCharacterAs(${char.id})">View As...</button>
+                ${state.systemId === 'dnd5e' ? `<button class="btn-secondary" data-level-up="${char.id}" onclick="levelUpCharacter(${char.id})">Level Up</button>` : ''}
                 <button class="btn-secondary" onclick="editCharacter(${char.id})">Edit</button>
                 <button class="btn-secondary btn-danger" onclick="deleteCharacter(${char.id})">Delete</button>
             </div>
@@ -331,11 +339,23 @@ function updateProgressFilter() {
         state.characters.map(char => `<option value="${char.id}">${escHtml(char.name)}</option>`).join('');
 }
 
+// D&D level-up (TASK-056): the same panel as the player's sheet, in the DM modal.
+async function levelUpCharacter(characterId) {
+    const character = state.characters.find(c => c.id === characterId);
+    const { openLevelUp } = await import('../systems/dnd5e/level-up-panel.js');
+    showModal(`Level Up — ${character?.name || 'Character'}`, '');
+    await openLevelUp({
+        characterId, token: localStorage.getItem('token'), mount: document.getElementById('modal-body'),
+        onDone: () => closeModal(),
+        onLevel: () => loadCharacters()
+    });
+}
+
 // Referenced from generated onclick="..." HTML and the dashboard's own
 // static HTML (see ADR-001).
 Object.assign(window, {
     filterShadows, loadProgress, setCreatureFilter, setShadowFilter,
-    selectCharacterSystem, toggleCreatureSpoiler, toggleShadowSpoiler, viewCharacterAs,
+    levelUpCharacter, selectCharacterSystem, toggleCreatureSpoiler, toggleShadowSpoiler, viewCharacterAs,
 });
 
 // Used by dm-core.js, dm-modals.js, and dm-editors.js.

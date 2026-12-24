@@ -10,11 +10,11 @@
     // runs the same code to validate a submitted `dnd5e_build` and compute
     // everything it stores. Server results are authoritative.
     //
-    // Scope: class identity, hit points and level-1 class grants and choices
-    // (TASK-054), background, species, character-origin languages and the
-    // non-spell choices of Origin feats (TASK-053). Every spell choice arrives
-    // in TASK-055; until then those are reported in `deferred`, never silently
-    // treated as done.
+    // Scope: background, species, character-origin languages and Origin feats
+    // (TASK-053); class grants and choices (TASK-054); spells from every source
+    // (TASK-055); and levels 2–20 (TASK-056). A build's `levels` array holds
+    // each later level's selections, so replaying a build to level N gives the
+    // same result as creating it at level 1 and levelling it up N−1 times.
 
     const STAT_KEYS = Object.freeze(['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA']);
     const STANDARD_ARRAY = Object.freeze([15, 14, 13, 12, 10, 8]);
@@ -32,7 +32,7 @@
     function indexFor(pack) {
         if (!indexes.has(pack)) {
             const byId = new Map();
-            for (const key of ['classes', 'species', 'backgrounds', 'feats', 'options', 'spells']) {
+            for (const key of ['classes', 'subclasses', 'species', 'backgrounds', 'feats', 'options', 'spells']) {
                 for (const entry of pack[key] || []) byId.set(entry.id, entry);
             }
             indexes.set(pack, byId);
@@ -78,21 +78,41 @@
     function evaluateBuild(pack, build, { universeModifiers = {} } = {}) {
         const byId = indexFor(pack);
         const errors = [];
-        const fail = (code, choiceId, message) => errors.push({ code, choiceId, message });
+        let currentLevel = 1;
+        const fail = (code, choiceId, message) => errors.push({ code, choiceId, message, level: currentLevel });
         const nameOf = id => byId.get(id)?.name || id;
 
+        // A character made before builds were recorded has a `seed` instead of
+        // level-1 choices: its class, level and what its sheet already has,
+        // confirmed once by the player or DM (CONTRACT-004 Q5).
+        const seed = isPlainObject(build.seed) ? build.seed : null;
         const cls = pack.classes.find(entry => entry.id === build.classId);
-        const background = pack.backgrounds.find(entry => entry.id === build.backgroundId);
-        const species = pack.species.find(entry => entry.id === build.speciesId);
+        const background = seed ? null : pack.backgrounds.find(entry => entry.id === build.backgroundId);
+        const species = seed ? null : pack.species.find(entry => entry.id === build.speciesId);
         if (!cls) fail(build.classId ? 'unknown_id' : 'missing_choice', 'classId',
             build.classId ? `${build.classId} is not a class in this campaign's content.` : 'Choose a class before continuing.');
-        if (!background) fail(build.backgroundId ? 'unknown_id' : 'missing_choice', 'backgroundId',
+        if (!seed && !background) fail(build.backgroundId ? 'unknown_id' : 'missing_choice', 'backgroundId',
             build.backgroundId ? `${build.backgroundId} is not a background in this campaign's content.` : 'Choose a background before continuing.');
-        if (!species) fail(build.speciesId ? 'unknown_id' : 'missing_choice', 'speciesId',
+        if (!seed && !species) fail(build.speciesId ? 'unknown_id' : 'missing_choice', 'speciesId',
             build.speciesId ? `${build.speciesId} is not a species in this campaign's content.` : 'Choose a species before continuing.');
 
-        const selections = isPlainObject(build.selections) ? build.selections : {};
-        const consumed = new Set();
+        // Selections for the level being worked out: level 1's are
+        // build.selections, level L's are build.levels[L - 2].selections.
+        let selections = isPlainObject(build.selections) ? build.selections : {};
+        let consumed = new Set();
+        const levelUps = Array.isArray(build.levels) ? build.levels : [];
+        const startLevel = seed ? seed.level : 1;
+        const targetLevel = startLevel + levelUps.length;
+        if (targetLevel > 20) fail('invalid_level', 'levels', 'A character cannot go above level 20.');
+        // Running totals for "total" choices (prepared spells, Weapon Mastery,
+        // Wild Shape forms): each level asks only for the new ones.
+        const totals = new Map();
+        // Ability increases from feats (Ability Score Improvement, Epic Boons).
+        const featIncreases = Object.fromEntries(STAT_KEYS.map(stat => [stat, 0]));
+        let subclass = null;
+        // Fixed spell grants that unlock at a later level (for example a
+        // species spell at level 3), applied when that level is reached.
+        const laterSpellGrants = [];
         const owned = { skill: new Map(), tool: new Map(), language: new Map(), save: new Set(), armor: new Set() };
         const weaponProficiencies = [];
         const expertise = new Map();
@@ -159,7 +179,9 @@
                 const spell = byId.get(grant.targetId);
                 const value = isPlainObject(grant.value) ? grant.value : {};
                 if (!spell) { fail('content_error', parentKey, `Content references a missing spell: ${grant.targetId}.`); return null; }
-                if ((value.availableAtLevel ?? 1) <= 1) {
+                if ((value.availableAtLevel ?? 1) > currentLevel) {
+                    laterSpellGrants.push({ grant, source, step, parentKey });
+                } else {
                     const group = step === 'class-options' ? 'class' : 'species';
                     if (!knownSpells.some(entry => entry.group === group && entry.spellId === spell.id)) {
                         knownSpells.push(spellEntry(spell, {
@@ -169,6 +191,14 @@
                         }));
                     }
                 }
+            } else if (grant.kind === 'abilityIncrease' && isPlainObject(grant.value)) {
+                const patterns = grant.value.patterns || [[1]];
+                return {
+                    id: `increase:${grant.id}`, label: `${source.label}: ability increase`, kind: 'abilityIncrease',
+                    count: patterns[0].reduce((sum, value) => sum + value, 0), patterns,
+                    maximum: grant.value.maximum ?? 20, optionIds: grant.value.abilities || [],
+                    prerequisites: [], duplicatePolicy: 'allow', replacementPoolIds: []
+                };
             } else if (grant.kind === 'speed') {
                 if (Number.isFinite(grant.value)) speed = grant.value;
             } else if (grant.kind === 'size') {
@@ -271,12 +301,27 @@
             }
         }
 
+        /** A score as it stands now: base + background + feat increases + universe. */
+        function scoreNow(stat) {
+            const base = seed ? seed.scores?.[stat] : isPlainObject(build.baseScores) ? build.baseScores[stat] : null;
+            if (!Number.isInteger(base)) return null;
+            const backgroundIncrease = !seed && isPlainObject(build.backgroundIncreases) ? Number(build.backgroundIncreases[stat]) || 0 : 0;
+            return base + backgroundIncrease + featIncreases[stat] + (Number(universeModifiers[stat]) || 0);
+        }
+
+        /** The D&D part of a score, which the D&D caps apply to (CONTRACT-004 Q2). */
+        function dndScoreNow(stat) {
+            const now = scoreNow(stat);
+            return now === null ? null : now - (Number(universeModifiers[stat]) || 0);
+        }
+
         function evaluatePredicate(predicate, ownedOptionIds) {
             switch (predicate.kind) {
                 case 'option': return ownedOptionIds.has(predicate.targetId);
                 case 'feat': return Boolean(featOwnedBy(predicate.targetId));
                 case 'level': return (!predicate.classId || predicate.classId === build.classId) &&
-                    1 >= (predicate.minimum ?? predicate.level ?? 1);
+                    currentLevel >= (predicate.minimum ?? predicate.level ?? 1);
+                case 'abilityMinimum': return (scoreNow(predicate.ability) ?? 0) >= predicate.minimum;
                 case 'class': return predicate.targetId === build.classId || predicate.classId === build.classId;
                 case 'proficiency': return owned.skill.has(predicate.targetId) || owned.tool.has(predicate.targetId);
                 case 'all': return predicate.predicates.every(p => evaluatePredicate(p, ownedOptionIds));
@@ -320,11 +365,41 @@
             return { option, available: true, reason: null };
         }
 
+        /** An ability increase must follow one of its patterns ([2] or [1, 1]) and its cap. */
+        function increaseIsValid(choice, selected, instanceId, label) {
+            const counts = new Map();
+            for (const id of selected) counts.set(id, (counts.get(id) || 0) + 1);
+            const shape = [...counts.values()].sort((a, b) => b - a);
+            if (!choice.patterns.some(p => p.length === shape.length && p.every((v, i) => v === shape[i]))) {
+                const allowed = choice.patterns.map(p => p.map(v => `+${v}`).join('/')).join(' or ');
+                fail('invalid_increase', instanceId, `${label} must be ${allowed}.`);
+                return false;
+            }
+            for (const [id, amount] of counts) {
+                const stat = abilityName(id);
+                const now = dndScoreNow(stat);
+                if (now !== null && now + amount > choice.maximum) {
+                    fail('score_cap', instanceId, `${label} cannot raise ${stat} above ${choice.maximum}.`);
+                    return false;
+                }
+            }
+            return true;
+        }
+
         function processChoice(choice, parentKey, step, source, context = {}) {
             const instanceId = `${parentKey}/${choice.id}`;
             const label = choice.label || choice.id;
+            // A "total" choice states how many you have at this level; only the
+            // difference from what you already have is chosen now.
+            const totalKey = choice.selectionMode === 'total' ? `${parentKey}|${choice.kind}|${label}` : null;
+            if (totalKey) {
+                const already = totals.get(totalKey) || 0;
+                if (choice.count <= already) return;
+                choice = { ...choice, count: choice.count - already };
+            }
             const instance = {
-                instanceId, label, kind: choice.kind, count: choice.count, step,
+                instanceId, label, kind: choice.kind, count: choice.count, step, level: currentLevel,
+                patterns: choice.patterns || null,
                 sourceLabel: source.label, houseRule: Boolean(choice.houseRule), note: choice.note || null,
                 options: [], selected: [], fixed: false, deferred: false
             };
@@ -335,7 +410,7 @@
             // Every spell choice, whatever its source, waits for the spell step
             // (CONTRACT-004: step 55), after all other grants are known.
             if (choice.kind === 'spell' && !context.spellGroup) {
-                spellQueue.push({ choice, parentKey, source, context });
+                spellQueue.push({ choice: totalKey ? { ...choice, count: choice.count + (totals.get(totalKey) || 0) } : choice, parentKey, source, context });
                 return;
             }
             instances.push(instance);
@@ -374,8 +449,9 @@
                 }
                 consumed.add(instanceId);
                 selected = selections[instanceId];
+                const repeats = choice.kind === 'abilityIncrease';
                 if (!Array.isArray(selected) || selected.some(id => typeof id !== 'string') ||
-                    new Set(selected).size !== selected.length || selected.length !== choice.count) {
+                    (!repeats && new Set(selected).size !== selected.length) || selected.length !== choice.count) {
                     fail('choice_count', instanceId, `Choose exactly ${choice.count} distinct option${choice.count === 1 ? '' : 's'} for ${label}.`);
                     return;
                 }
@@ -389,7 +465,9 @@
                         return;
                     }
                 }
+                if (repeats && !increaseIsValid(choice, selected, instanceId, label)) return;
             }
+            if (totalKey) totals.set(totalKey, (totals.get(totalKey) || 0) + choice.count);
             instance.selected = [...selected];
             for (const optionId of selected) {
                 selectedOptionIds.add(optionId);
@@ -401,6 +479,21 @@
         function applySelection(choice, optionId, instanceId, step, source, context) {
             const option = byId.get(optionId);
             const via = { ...source, choiceInstanceId: instanceId };
+            if (choice.kind === 'abilityIncrease') {
+                const stat = abilityName(optionId);
+                featIncreases[stat] += 1;
+                record({ id: `${instanceId}=${optionId}`, kind: 'abilityIncrease', targetId: optionId, value: 1 }, via);
+                return;
+            }
+            if (choice.kind === 'subclass') {
+                subclass = option;
+                record({ id: `${instanceId}=${optionId}`, kind: 'subclass', targetId: optionId, value: option.name }, via);
+                features.push({ text: `Subclass: ${option.name}`, source: source.label, area: 'class', level: currentLevel });
+                for (const row of (option.progression || []).filter(r => r.level <= currentLevel)) {
+                    applyRow(row, option.id, option.name);
+                }
+                return;
+            }
             if (choice.kind === 'spell') {
                 const group = context.spellGroup;
                 if (choice.fromSpellbook) {
@@ -496,7 +589,7 @@
         if (cls && !levelOne && Array.isArray(cls.progression)) {
             fail('content_error', 'classId', `${cls.name} has no level-1 progression; ask the DM to review the content pack.`);
         }
-        if (cls) {
+        if (cls && !seed) {
             // Class features are owned "options" for prerequisites such as a
             // Fighting Style feat's, by their own ID and by name.
             for (const feature of levelOne?.features || []) {
@@ -508,6 +601,81 @@
                 choices: [...(cls.choices || []), ...(levelOne?.choices || [])] }, cls.id, 'class-options', cls.name);
         }
         if (background) addSource(background, background.id, 'background', background.name);
+        if (seed && cls) applySeed();
+        function applySeed() {
+            currentLevel = seed.level;
+            const from = 'Existing sheet';
+            for (const kind of ['skill', 'tool', 'language']) for (const id of seed[`${kind}s`] || []) owned[kind].set(id, from);
+            for (const stat of seed.saves || []) owned.save.add(stat);
+            for (const armor of seed.armor || []) owned.armor.add(armor);
+            for (const weapon of seed.weapons || []) weaponProficiencies.push(weapon);
+            for (const id of seed.expertise || []) expertise.set(id, from);
+            for (const id of seed.optionIds || []) selectedOptionIds.add(id);
+            for (const featId of seed.feats || []) {
+                const feat = byId.get(featId);
+                if (feat) feats.push({ featId, name: feat.name, description: feat.description || '', viaLabel: from, key: `seed/${featId}`, spellListId: null, castingAbilityId: null });
+            }
+            for (const weaponId of seed.masteries || []) {
+                const weapon = byId.get(weaponId);
+                if (weapon) masteries.push({ weaponId, weapon: weapon.name, propertyId: weapon.masteryPropertyId || null, property: nameOf(weapon.masteryPropertyId), source: from });
+            }
+            for (const known of seed.spells || []) {
+                const spell = byId.get(known.spellId);
+                if (!spell) continue;
+                const entry = spellEntry(spell, { group: 'class', sourceLabel: from, grantKey: `seed/${spell.id}`,
+                    castingAbility: cls.spellcasting?.ability || null, book: Boolean(known.book) });
+                entry.prepared = Boolean(known.prepared);
+                knownSpells.push(entry);
+            }
+            subclass = seed.subclassId ? byId.get(seed.subclassId) || null : null;
+            // What the earlier levels already gave: feature IDs for prerequisites,
+            // and the running totals the next level counts from.
+            const earlier = [[cls.id, cls.progression || []], ...(subclass ? [[subclass.id, subclass.progression || []]] : [])];
+            for (const [key, rows] of earlier) {
+                for (const row of rows.filter(r => r.level <= seed.level)) {
+                    for (const feature of row.features || []) {
+                        selectedOptionIds.add(feature.id);
+                        selectedOptionIds.add(`srd:feature:${slug(feature.name)}`);
+                    }
+                    for (const choice of row.choices || []) {
+                        if (choice.selectionMode !== 'total') continue;
+                        const totalKey = `${key}|${choice.kind}|${choice.label || choice.id}`;
+                        totals.set(totalKey, Math.max(totals.get(totalKey) || 0, choice.count));
+                    }
+                }
+            }
+        }
+        function rowFeatures(row, label) {
+            for (const feature of row.features || []) {
+                selectedOptionIds.add(feature.id);
+                selectedOptionIds.add(`srd:feature:${slug(feature.name)}`);
+                features.push({ text: feature.name, source: label, area: 'class', level: currentLevel });
+            }
+        }
+        /** A class or subclass progression row at the current level: features, grants and choices. */
+        function applyRow(row, key, label) {
+            rowFeatures(row, label);
+            const source = { entityId: key, label, step: 'class-options' };
+            const replacements = [];
+            for (const grant of row.grants || []) {
+                const replacement = applyFixedGrant(grant, source, 'class-options', key);
+                if (replacement) replacements.push(replacement);
+            }
+            for (const choice of [...replacements, ...(row.choices || [])]) processChoice(choice, key, 'class-options', source);
+        }
+        function processSpellQueue() {
+            const items = spellQueue.splice(0);
+            const ownClass = items.filter(item => item.parentKey === cls?.id);
+            for (const item of [...ownClass, ...items.filter(item => item.parentKey !== cls?.id)]) {
+                const spellGroup = spellGroupFor(item.source, item.context, item.choice);
+                processChoice(item.choice, item.parentKey, 'spells', item.source, { ...item.context, spellGroup });
+            }
+        }
+        function checkUnknownSelections() {
+            for (const key of Object.keys(selections)) {
+                if (!consumed.has(key)) fail('unknown_choice', key, `${key} is not a choice this build offers.`);
+            }
+        }
         if (species) addSource(species, species.id, 'species', species.name);
         const origin = pack.rules?.origin;
         if (origin && background && species) addSource({ id: 'srd:rules:origin', ...origin }, 'origin', 'species', origin.name || 'Character Origin');
@@ -528,25 +696,44 @@
 
         // Spells last: the class's own choices first (spellbook, then prepared,
         // then cantrips), then class options, feats and species in the order met.
-        const ownClassSpells = spellQueue.filter(item => item.parentKey === cls?.id);
-        for (const item of [...ownClassSpells, ...spellQueue.filter(item => item.parentKey !== cls?.id)]) {
-            const spellGroup = spellGroupFor(item.source, item.context, item.choice);
-            processChoice(item.choice, item.parentKey, 'spells', item.source, { ...item.context, spellGroup });
-        }
+        processSpellQueue();
+        if (!seed) checkUnknownSelections();
+        else if (Object.keys(selections).length) fail('unknown_choice', 'selections', 'A confirmed existing character has no level-1 choices.');
 
-        for (const key of Object.keys(selections)) {
-            if (!consumed.has(key)) fail('unknown_choice', key, `${key} is not a choice this build offers.`);
+        // Levels 2 and up, one at a time, each with its own selections.
+        for (let level = startLevel + 1; level <= Math.min(targetLevel, 20) && cls && !errors.length; level += 1) {
+            currentLevel = level;
+            const entry = levelUps[level - startLevel - 1];
+            selections = isPlainObject(entry?.selections) ? entry.selections : {};
+            consumed = new Set();
+            for (const later of laterSpellGrants.splice(0)) applyFixedGrant(later.grant, later.source, later.step, later.parentKey);
+            const row = (cls.progression || []).find(r => r.level === level);
+            if (!row) { fail('content_error', 'classId', `${cls.name} has no level-${level} progression; ask the DM to review the content pack.`); break; }
+            applyRow(row, cls.id, cls.name);
+            if (subclass) {
+                const subRow = (subclass.progression || []).find(r => r.level === level);
+                // The subclass chosen at this level has already applied its row.
+                const chosenNow = instances.some(i => i.kind === 'subclass' && i.level === level);
+                if (subRow && !chosenNow) applyRow(subRow, subclass.id, subclass.name);
+            }
+            for (const pending of pendingGrants.splice(0)) addFeat(pending.feat, pending.key, pending.step, pending.source, pending.presets, pending.viaLabel);
+            processSpellQueue();
+            checkUnknownSelections();
         }
+        const finalLevel = currentLevel;
+        currentLevel = targetLevel;
 
         // Ability scores: base (standard array) + background increases (cap 20,
         // SRD p. 83), then universe modifiers, which are never clipped (Q2).
-        const base = isPlainObject(build.baseScores) ? build.baseScores : {};
-        const increases = isPlainObject(build.backgroundIncreases) ? build.backgroundIncreases : {};
+        const base = seed ? (isPlainObject(seed.scores) ? seed.scores : {}) : isPlainObject(build.baseScores) ? build.baseScores : {};
+        const increases = !seed && isPlainObject(build.backgroundIncreases) ? build.backgroundIncreases : {};
         const baseKeys = Object.keys(base);
         const baseValues = STAT_KEYS.map(stat => base[stat]);
         const sortedBase = [...baseValues].sort((a, b) => b - a);
         const scoresAssigned = baseKeys.length === STAT_KEYS.length && STAT_KEYS.every(stat => Number.isInteger(base[stat]));
-        if (!scoresAssigned || sortedBase.some((value, index) => value !== STANDARD_ARRAY[index])) {
+        if (seed) {
+            if (!scoresAssigned) fail('invalid_shape', 'seed', 'A confirmed existing character needs all six ability scores.');
+        } else if (!scoresAssigned || sortedBase.some((value, index) => value !== STANDARD_ARRAY[index])) {
             fail(scoresAssigned ? 'invalid_scores' : 'missing_choice', 'baseScores', 'Use each standard-array value (15, 14, 13, 12, 10, 8) exactly once.');
         }
         if (background) {
@@ -570,25 +757,27 @@
         const components = {
             base: Object.fromEntries(STAT_KEYS.map(stat => [stat, Number.isInteger(base[stat]) ? base[stat] : null])),
             background: Object.fromEntries(STAT_KEYS.map(stat => [stat, Number(increases[stat]) || 0])),
+            feats: { ...featIncreases },
             universe: Object.fromEntries(STAT_KEYS.map(stat => [stat, Number(universeModifiers[stat]) || 0]))
         };
         const scores = Object.fromEntries(STAT_KEYS.map(stat => [stat, components.base[stat] === null ? null
-            : components.base[stat] + components.background[stat] + components.universe[stat]]));
+            : components.base[stat] + components.background[stat] + components.feats[stat] + components.universe[stat]]));
         if (scoresAssigned) {
             const outOfRange = STAT_KEYS.find(stat => scores[stat] < 1 || scores[stat] > 30);
             if (outOfRange) fail('score_range', 'baseScores', `${outOfRange} would be ${scores[outOfRange]}; scores must stay between 1 and 30.`);
         }
 
         const deferred = instances.filter(i => i.deferred).map(i => ({ instanceId: i.instanceId, label: i.label, sourceLabel: i.sourceLabel, task: 'TASK-055' }));
+        const finalRow = cls ? (cls.progression || []).find(row => row.level === finalLevel) || levelOne : null;
         const result = errors.length ? null : buildResult();
 
         function classSpellcasting() {
-            if (!cls?.spellcasting || !levelOne) return null;
+            if (!cls?.spellcasting || !finalRow) return null;
             const slots = {};
-            if (isPlainObject(levelOne.spellSlots)) {
-                for (const [level, total] of Object.entries(levelOne.spellSlots)) if (total > 0) slots[level] = total;
+            if (isPlainObject(finalRow.spellSlots)) {
+                for (const [level, total] of Object.entries(finalRow.spellSlots)) if (total > 0) slots[level] = total;
             }
-            const pact = isPlainObject(levelOne.pactMagic) ? levelOne.pactMagic : null;
+            const pact = isPlainObject(finalRow.pactMagic) ? finalRow.pactMagic : null;
             if (pact) slots[String(pact.slotLevel)] = pact.slots;
             if (!Object.keys(slots).length) return null;
             return {
@@ -604,13 +793,22 @@
                 ...entry,
                 castingAbility: entry.castingAbility === 'selectedSpeciesAbility' ? speciesAbility : entry.castingAbility
             }));
-            const maxHp = Math.max(1, cls.hitDie + conMod);
+            // Level 1: the full hit die; each later level the fixed value
+            // (half the die + 1), with the current CON modifier, minimum 1 (Q3).
+            const fixed = cls.hitDie / 2 + 1;
+            const maxHp = Math.max(1, cls.hitDie + conMod) + (finalLevel - 1) * Math.max(1, fixed + conMod);
+            const levelSelections = levelUps.map((entry, index) => ({
+                level: index + 2,
+                selections: Object.fromEntries(instances.filter(i => i.level === index + 2 && !i.fixed && i.selected.length)
+                    .map(i => [i.instanceId, [...i.selected]]))
+            }));
             return {
                 contentRevision: revisionOf(pack),
                 classId: cls.id, className: cls.name, hitDie: cls.hitDie,
-                backgroundId: background.id, backgroundName: background.name,
-                speciesId: species.id, speciesName: species.name,
-                size, speed: speed ?? species.speed ?? null,
+                backgroundId: background?.id ?? null, backgroundName: background?.name ?? null,
+                speciesId: species?.id ?? null, speciesName: species?.name ?? null,
+                size, speed: speed ?? species?.speed ?? null,
+                seeded: Boolean(seed),
                 scores, components,
                 skills: [...owned.skill.keys()], tools: [...owned.tool.keys()], languages: [...owned.language.keys()],
                 saves: [...owned.save], armor: [...owned.armor], weapons: [...weaponProficiencies],
@@ -618,9 +816,11 @@
                 spells, spellcasting: classSpellcasting(),
                 feats: feats.map(feat => ({ ...feat })),
                 features, grants, speciesCastingAbilityId,
-                selections: Object.fromEntries(instances.filter(i => !i.fixed && !i.deferred && i.selected.length)
+                selections: Object.fromEntries(instances.filter(i => i.level === 1 && !i.fixed && !i.deferred && i.selected.length)
                     .map(i => [i.instanceId, [...i.selected]])),
-                maxHp, hitDice: `1d${cls.hitDie}`, proficiencyBonus: 2,
+                level: finalLevel, levels: levelSelections,
+                subclassId: subclass?.id || null, subclassName: subclass?.name || null,
+                maxHp, hitDice: `${finalLevel}d${cls.hitDie}`, proficiencyBonus: finalRow?.proficiencyBonus ?? 2,
                 deferred, pendingLater: DEFERRED_LATER
             };
         }

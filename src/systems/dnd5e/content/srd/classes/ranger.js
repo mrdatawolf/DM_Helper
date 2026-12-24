@@ -532,6 +532,15 @@ module.exports = {
             "srd:spell:longstrider",
             "srd:spell:speak-with-animals"
           ]
+        },
+        {
+          "id": "srd:choice:ranger-3-subclass",
+          "label": "Subclass",
+          "kind": "subclass",
+          "count": 1,
+          "optionIds": [
+            "srd:subclass:hunter"
+          ]
         }
       ],
       "cantrips": 0,

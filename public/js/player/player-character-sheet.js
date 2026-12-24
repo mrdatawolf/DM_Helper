@@ -209,7 +209,7 @@ function renderDndCharacterSheet(character) {
     const slots = Array.from({ length: 9 }, (_, index) => { const level = index + 1; return `<div>Level ${level}: ${slot(`spell_slots_${level}_total`, 'number')} total / ${slot(`spell_slots_${level}_expended`, 'number')} expended</div>`; }).join('');
     return `<section class="dnd-sheet">
         <div class="dnd-sheet-header"><div><h2>${slot('name')}</h2><div>${slot('class_type')} ${slot('subclass')} · Level ${slot('level', 'number')}</div></div>
-        <div class="sheet-actions"><button class="btn-primary" data-download-pdf>Download PDF</button></div></div>
+        <div class="sheet-actions"><button class="btn-primary" data-level-up>Level Up</button> <button class="btn-primary" data-download-pdf>Download PDF</button></div></div>
         <div class="sheet-header-grid">
             <label>Background ${slot('background')}</label><label>Alignment ${slot('alignment')}</label>
             <label>Species ${slot('species')}</label><label>XP ${slot('experience_points', 'number')}</label>
@@ -274,6 +274,23 @@ function bindDndCharacterSheet(container, character, refresh) {
     editableList(container.querySelector('[data-list="weapons"]'), character, { resource: 'weapons', create: () => promptWeapon(), edit: promptWeapon }, refresh);
     editableList(container.querySelector('[data-list="spells"]'), character, { resource: 'spells', create: () => promptSpell(), edit: promptSpell }, refresh);
     container.querySelector('[data-download-pdf]').addEventListener('click', () => downloadCharacterPdf(character).catch(error => showToast(error.message)));
+    container.querySelector('[data-level-up]')?.addEventListener('click', () => openLevelUpModal(character, refresh).catch(error => showToast(error.message)));
+}
+
+/** Opens the D&D level-up flow (TASK-056) in the shared modal; refreshes the sheet after a level is gained. */
+async function openLevelUpModal(character, refresh) {
+    const { openLevelUp } = await import('../systems/dnd5e/level-up-panel.js');
+    const overlay = document.getElementById('modal-overlay');
+    document.getElementById('modal-title').textContent = `Level Up — ${character.name}`;
+    const mount = document.getElementById('modal-body');
+    mount.replaceChildren();
+    overlay.classList.add('active');
+    await openLevelUp({
+        characterId: character.id, token: localStorage.getItem('token'), mount,
+        onDone: () => overlay.classList.remove('active'),
+        // The sheet behind the modal is redrawn after each level gained.
+        onLevel: () => refresh()
+    });
 }
 
 if (globalThis.CharacterSystemRegistry) {
@@ -286,4 +303,4 @@ if (globalThis.CharacterSystemRegistry) {
     });
 }
 
-export { bindDndCharacterSheet, computedCharacter, downloadCharacterPdf, editableField, editableList, renderDndCharacterSheet };
+export { bindDndCharacterSheet, computedCharacter, downloadCharacterPdf, editableField, editableList, openLevelUpModal, renderDndCharacterSheet };

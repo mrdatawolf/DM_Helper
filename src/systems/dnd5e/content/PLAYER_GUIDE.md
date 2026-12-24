@@ -28,7 +28,7 @@ Our table plays the 2024 rules of D&D (sometimes called 5.5e), and the character
 
 In campaigns set in a particular world (such as Amber), extra steps for that setting appear between these. The builder always makes a level-1 character; to start higher, you level up one level at a time from there.
 
-All of these steps are live. Leveling up in the builder is still being built. The rules below apply either way.
+All of these steps are live, and so is leveling up. To start above level 1, choose **Save & Level Up** at the end of the builder. The rules below apply either way.
 
 ## Ability scores and modifiers
 
@@ -175,6 +175,10 @@ Each new level adds a fixed amount plus your CON modifier, with a minimum gain o
 | Sorcerer, Wizard | 4 + CON modifier |
 
 If your CON modifier goes up later, your maximum rises by 1 for every level you have. A Fighter with CON 14 has 12, 20, 28 and 36 HP at levels 1 to 4.
+
+To level up, open your character sheet and choose **Level Up** (your DM can do it from their dashboard too). You go up one level at a time. Each level shows that level's choices, such as your subclass at level 3 or a feat at level 4, with a preview of your new hit points and features. The builder adds the new hit points, hit die, features, spells and slots to your sheet and leaves anything you've typed by hand alone. Your DM decides when you've earned a level.
+
+A character made before the builder recorded choices asks you to confirm its class (and subclass, from level 3) once. Its sheet is kept as it is, and later levels are added on top.
 
 When you level up, the builder walks you through:
 
