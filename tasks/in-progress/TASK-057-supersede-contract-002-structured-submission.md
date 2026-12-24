@@ -1,7 +1,7 @@
 # TASK-057: Supersede CONTRACT-002 to admit structured system and universe build submissions
 
 Owner role: Contract Designer
-Assigned agent:
+Assigned agent: Claude (Contract Designer)
 Proposed by: Claude with Patrick
 Proposed date: 2026-12-19
 Approved by: Patrick
@@ -66,4 +66,31 @@ None.
 
 ## Implementation handoff
 
-Not started.
+Contract Designer: Claude. Date: 2026-12-23.
+
+Draft written: `docs/contracts/CONTRACT-005-composable-character-wizard.md`
+(Status: Proposed). It is CONTRACT-002 copied forward, with every change marked
+"(revised in CONTRACT-005)" or "(added in CONTRACT-005)":
+
+- header and a new migration note explaining the supersession;
+- scope: structured submission fields added;
+- inputs/outputs: POST carries declared structured fields; PUT unchanged;
+- data routing rewritten: flat fields as before; structured fields declared by
+  plugin, replaced in full under the shallow merge, resolved on the server
+  (universe first, then system, universe modifiers added after the system's
+  caps), unknown/forged input rejected, one transaction; the `amber_build`
+  payload (no-imprint bonus, penalty shift, justification);
+- failure routing: optional step method `ownsSubmissionError`, falling back to
+  `host:review`;
+- advisory: target example moved to class options, class gate warnings moved,
+  per CONTRACT-004 Q2; advisory rules unchanged;
+- `abilityScoreModifiers` stays preview-only;
+- postconditions, failure behavior, interfaces and validation updated to match;
+- worked examples: Human Sage Wizard with no universe, the same with Amber
+  (9/14/13/18/13/10), and a routed failure.
+
+Three open questions for Patrick are at the end of the contract.
+
+Not yet done, waiting for Patrick's approval of CONTRACT-005: mark CONTRACT-002
+retired, and update references in CONTRACT-004 and TASK-053 to TASK-056. Those
+are done only once the retirement is approved, per docs/contracts/README.md.
