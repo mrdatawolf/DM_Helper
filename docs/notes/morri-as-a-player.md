@@ -12,11 +12,13 @@ same way: **[Decided]**, **[Idea]**, **[Open #]**.
 
 ## 1. The setup
 
-- **Who he pretends to be: the District 5 rescue. [Decided]** The repo already
-  has Corwin rescuing a player at the last second, with Morrí choosing whom he
-  finds. Morrí stages his own rescue: he puts himself in danger exactly where
-  Corwin will find him. He gets close to Corwin by being saved by him, and
-  Corwin's own good deed becomes the manipulation.
+- **Who he pretends to be: tied to the District 5 rescue. [Decided]** The repo
+  already has Corwin rescuing a player at the last second, with Morrí choosing
+  whom he finds. Morrí stages his own rescue: he puts himself in danger exactly
+  where Corwin will find him. He gets close to Corwin by being saved by him, and
+  Corwin's own good deed becomes the manipulation. He may pose as the District 5
+  character, or as someone close to them, such as their mother or sister.
+  Patrick will work out the disguise with whoever plays Morrí. **[Open 2]**
 - **Corwin is fooled. [Decided]** The way Oberon fooled him as Ganelon in the
   books: a companion he rescued and trusted turns out to be a power in disguise.
   Corwin's player and Morrí's player are father and daughter, and both play it
@@ -27,11 +29,16 @@ same way: **[Decided]**, **[Idea]**, **[Open #]**.
 
 ### When the real District 5 player arrives **[Decided / Idea]**
 
-The rescue was first written for another player. If that player comes to the
-table later, it adds drama. **[Decided]** One way to use it: Morrí took the
-place the rescue was meant for. A second person arriving with the same story,
-or the "real" version of it, puts his cover under pressure at the worst
-possible moment. **[Idea]**
+The rescue was first written for someone not currently playing, so this waits
+until they are available again. If they come to the table later, it adds drama.
+**[Decided]**
+
+- If Morrí poses as the District 5 character, a second person arriving with the
+  same story puts his cover under pressure at the worst possible moment.
+  **[Idea]**
+- If he poses as their mother or sister, the real one arrives to find family
+  they have never met, or one they remember differently. Morrí then has to play
+  family to someone who knows the truth. **[Idea]**
 
 ## 2. Morrí arranged the group **[Decided]**
 
@@ -39,7 +46,7 @@ Lilly, Shorven and Wertycus are all Corwin's family, and they are together
 because Morrí brought them together. That answers bible Open 2: he did put
 Lilly in Corwin's path.
 
-### The problem: the magic users **[Open 1]**
+### The problem: the magic users
 
 If Morrí arranged the group, the magic users' actions served his plan:
 
@@ -49,10 +56,15 @@ If Morrí arranged the group, the magic users' actions served his plan:
 - **The magic users' way into the liminal shadows** is a way into Morrí's own
   realm. Did they find it, or was a door left open for them?
 
-The bible says the liminal did not destroy Shelvar, and Dara's people did. That
-can stay true if Morrí did not order the attack but let it happen, or steered
-where it fell. That is still enough for Shorven to hate him if he ever learns
-it.
+### How he did it: through Dara **[Decided]**
+
+Morrí exerted influence on Dara, leading her to choose the magic group's
+actions. He never gave an order, so he has a layer of deniability. The bible
+stays true: Dara's people destroyed Shelvar, not the liminal.
+
+That still gives Shorven reason to hate him if he ever learns it. It also has a
+cruel edge: Shorven is Merlin's son, so Morrí led Dara to strike at her own
+great-grandson's home. Whether Dara knew Shorven was there is bible Open 5.
 
 ### Keeping Shorven from putting it together **[Decided]**
 
@@ -125,11 +137,12 @@ as luck or timing, never as an obvious spell.
 
 - **Who owns what.** Patrick owns the world, canon and the story bible. Morrí's
   player plays Morrí's agenda within that.
-- **Morrí's urges.** The bible has Patrick passing Morrí's pull to Corwin's
-  player privately. Morrí's player could send those urges directly instead.
-  Corwin's player still decides how Corwin acts on them. He would know the
-  urges come from Morrí, not that Morrí is sitting at the table.
-  **[Idea, Open 2]**
+- **Morrí's urges. [Decided]** Morrí's player relays the urges to Patrick, and
+  Patrick gives them to Corwin's player, as the bible already describes.
+  Corwin's player only ever sees Patrick deciding, so he does not know anyone
+  else is involved. He would not mind Morrí's player sending them directly;
+  this is just subtler and more fun. Corwin's player still decides how Corwin
+  acts on each urge.
 - **Spotlight.** With three DMs and three regular players, the risk is the
   experienced players dominating. The rule for both Corwin's and Morrí's
   players: make the regular players' choices bigger, never make those choices
@@ -154,23 +167,14 @@ What stays hidden for later seasons is the full plan: the Amber–Courts seam.
 
 Rough answers are fine. Write under each **Answer**.
 
-**Open 1. How far did Morrí go with the magic users?** Did he let the attack on
-Shelvar happen, steer where it fell, or actually open the door for them? The
-further he went, the more Shorven has to hate him.
+**Open 1. Did the magic users find the way into the liminal themselves?** Or
+did Morrí open it for them, through Dara or otherwise? It is his own realm, so
+either answer says something about him.
 
 **Answer:**
 
-**Open 2. Who sends Corwin's urges now?** Patrick, or Morrí's player directly?
-If Morrí's player, how does that stay hidden from Corwin's player?
-
-**Answer:**
-
-**Open 3. Who is Morrí pretending to be?** A name, a look, and why he was in
-danger where Corwin found him.
-
-**Answer:**
-
-**Open 4. Who was the District 5 rescue first meant for?** Enough to know how
-their arrival would threaten Morrí's cover.
+**Open 2. The disguise.** To work out with whoever plays Morrí: the District 5
+character or someone close to them (mother, sister, or other), a name, a look,
+and why they were in danger where Corwin found them.
 
 **Answer:**
