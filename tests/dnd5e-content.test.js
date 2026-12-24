@@ -445,14 +445,17 @@ test('all formerly deferred grants and choices resolve without exceptions', () =
   }
   if(value.kind==='spell'&&'count' in value) {
    spellChoices++; const lists=value.spellListIds||[value.spellListId];
-   const eligible=p.spells.filter(s=>s.level>=value.spellLevelMinimum&&s.level<=value.spellLevelMaximum&&(!value.school||s.school===value.school)&&(!value.castingTime||s.castingTime.split(' or Ritual')[0]===value.castingTime)&&s.spellListIds.some(id=>lists.includes(id)));
-   assert.deepEqual(value.optionIds,eligible.map(s=>s.id),value.id);
+   const eligible=p.spells.filter(s=>s.level>=value.spellLevelMinimum&&s.level<=value.spellLevelMaximum&&(!value.school||s.school===value.school)&&(!value.castingTime||s.castingTime.split(' or Ritual')[0]===value.castingTime)&&(!value.ritualOnly||s.ritual)&&s.spellListIds.some(id=>lists.includes(id)));
+   // Invocation cantrip choices are narrower than the list filter ("deals damage"), so they must be a subset.
+   if(value.fromKnownSpells) assert.ok(value.optionIds.every(id=>eligible.some(s=>s.id===id)),value.id);
+   else assert.deepEqual(value.optionIds,eligible.map(s=>s.id),value.id);
    assert.ok(value.count<=eligible.length,value.id);
   }
   Object.values(value).forEach(child=>Array.isArray(child)?child.forEach(walk):walk(child));
  }
  for(const key of ['classes','subclasses','species','backgrounds','feats','options'])p[key].forEach(walk);
- assert.equal(namedGrants,93); assert.equal(spellChoices,217);
+ // +1 grant (Pact of the Chain: Find Familiar); +12 choices (3 invocation cantrips, 2 Pact of the Tome, 7 Evocation Savant).
+ assert.equal(namedGrants,94); assert.equal(spellChoices,229);
  // Named IDs reserved before slice 3, including apostrophe-free names.
  const reserved = `acid-splash aid alter-self arcane-eye aura-of-life beacon-of-hope bless blight blur
  burning-hands charm-monster chill-touch chromatic-orb command commune cone-of-cold cure-wounds
@@ -640,3 +643,107 @@ for(const [name,mutate,pattern] of [
  ['beast speed',p=>p.options.find(o=>o.kind==='beast').speeds.walk=-1,/Invalid beast entry/],
  ['mastery property type',p=>p.options.find(o=>o.kind==='weapon').masteryPropertyId='srd:beast:rat',/Invalid weapon entry/]
 ]) test(`slice 4 rejects ${name}`,()=>{const p=assemblePack();mutate(p);assert.throws(()=>validatePack(p),pattern);});
+
+// ---- TASK-052 slice-2 review fixes (findings 1-9) ----
+const reviewPack = () => assemblePack();
+const cls = (p, id) => p.classes.find(c => c.id === `srd:class:${id}`);
+const opt = (p, id) => p.options.find(o => o.id === id);
+const allChoices = row => row.choices || [];
+
+test('review fix 1: Bard Magical Secrets opens Cleric, Druid and Wizard lists from level 10', () => {
+    const bard = cls(reviewPack(), 'bard');
+    const prepared = level => allChoices(bard.progression[level - 1]).find(c => c.id === `srd:choice:bard-${level}-prepared-spells`);
+    assert.ok(!prepared(9).optionIds.includes('srd:spell:fireball'));
+    for (const level of [10, 14, 20]) {
+        const c = prepared(level);
+        assert.deepEqual(c.spellListIds, ['srd:spell-list:bard', 'srd:spell-list:cleric', 'srd:spell-list:druid', 'srd:spell-list:wizard']);
+        assert.ok(c.optionIds.includes('srd:spell:fireball'), `level ${level}`);
+    }
+});
+
+test('review fix 2: invocation benefits carry their choices and grants', () => {
+    const p = reviewPack();
+    const lessons = opt(p, 'srd:option:invocation-lessons-of-the-first-ones').choices[0];
+    assert.equal(lessons.kind, 'feat');
+    assert.deepEqual(lessons.optionIds, p.feats.filter(f => f.category === 'Origin').map(f => f.id));
+    const [cantrips, rituals] = opt(p, 'srd:option:invocation-pact-of-the-tome').choices;
+    assert.equal(cantrips.count, 3); assert.equal(rituals.count, 2);
+    assert.ok(cantrips.optionIds.includes('srd:spell:fire-bolt'));
+    assert.ok(rituals.optionIds.length > 0);
+    assert.ok(rituals.optionIds.every(id => { const s = p.spells.find(x => x.id === id); return s.ritual && s.level === 1; }));
+    const chain = opt(p, 'srd:option:invocation-pact-of-the-chain').grants[0];
+    assert.equal(chain.targetId, 'srd:spell:find-familiar');
+    assert.equal(chain.value.atWill, true);
+});
+
+test('review fixes 3 and 4: Wizard Spell Mastery, Signature Spells and cantrip replacement', () => {
+    const wizard = cls(reviewPack(), 'wizard');
+    assert.equal(wizard.spellcasting.cantripReplacement, 'oneOnLongRest');
+    const mastery = allChoices(wizard.progression[17]).filter(c => /spell-mastery/.test(c.id));
+    assert.equal(mastery.length, 2);
+    for (const c of mastery) assert.deepEqual([c.selectedSpellGrant.alwaysPrepared, c.selectedSpellGrant.countsAgainstPreparedSpells, c.selectedSpellGrant.atWill], [true, false, true]);
+    const signature = allChoices(wizard.progression[19]).find(c => /signature-spells/.test(c.id)).selectedSpellGrant;
+    assert.deepEqual([signature.freeUses, signature.recharge, signature.freeCastLevel, signature.alwaysPrepared], [1, 'shortOrLongRest', 3, true]);
+});
+
+test('review fixes 5 and 6: invocation cantrip prerequisites and repeatable selections', () => {
+    const p = reviewPack();
+    const damaging = ['srd:spell:chill-touch', 'srd:spell:eldritch-blast', 'srd:spell:poison-spray', 'srd:spell:true-strike'];
+    for (const [name, description, nested] of [
+        ['agonizing-blast', 'a Warlock Cantrip That Deals Damage', damaging],
+        ['eldritch-spear', 'a Warlock Cantrip That Deals Damage', ['srd:spell:eldritch-blast', 'srd:spell:poison-spray']],
+        ['repelling-blast', 'a Warlock Cantrip That Deals Damage via an Attack Roll', damaging]]) {
+        const o = opt(p, `srd:option:invocation-${name}`);
+        const pre = o.prerequisites.find(x => x.kind === 'knowsSpell');
+        assert.equal(pre.description, description); assert.deepEqual(pre.spellIds, damaging);
+        assert.ok(!o.prerequisites.some(x => x.kind === 'proficiency'));
+        assert.deepEqual(o.choices[0].optionIds, nested);
+        assert.equal(o.choices[0].distinctAcrossRepeats, true);
+    }
+    const warlock = cls(p, 'warlock');
+    const invocationChoices = warlock.progression.flatMap(allChoices).filter(c => /eldritch-invocations/.test(c.id));
+    assert.ok(invocationChoices.length > 0);
+    assert.ok(invocationChoices.every(c => c.duplicatePolicy === 'excludeUnlessRepeatable'));
+    const bad = structuredClone(p);
+    opt(bad, 'srd:option:invocation-agonizing-blast').prerequisites.push({ kind: 'knowsSpell', spellIds: [] });
+    assert.throws(() => validatePack(bad), /knowsSpell/);
+    const unknown = structuredClone(p);
+    opt(unknown, 'srd:option:invocation-agonizing-blast').prerequisites.push({ kind: 'knowsCantripThatDealsDamage' });
+    assert.throws(() => validatePack(unknown), /Unknown predicate/);
+    const ritual = structuredClone(p);
+    opt(ritual, 'srd:option:invocation-pact-of-the-tome').choices[1].optionIds.push('srd:spell:magic-missile');
+    assert.throws(() => validatePack(ritual), /Invalid spell choice/);
+});
+
+test('review fix 7: spellcasting descriptions are complete and free of table debris', () => {
+    const p = reviewPack();
+    const desc = (c, id) => cls(p, c).progression[0].features.find(f => f.id === id).description;
+    const checks = [
+        ['sorcerer', 'srd:feature:sorcerer-1-spellcasting', 'Spellcasting Focus. You can use an Arcane Focus as a Spellcasting Focus for your Sorcerer spells.'],
+        ['warlock', 'srd:feature:warlock-1-pact-magic', 'Spellcasting Focus. You can use an Arcane Focus as a Spellcasting Focus for your Warlock spells.'],
+        ['warlock', 'srd:feature:warlock-1-eldritch-invocations', 'You can’t pick the same invocation more than once unless its description says otherwise.'],
+        ['wizard', 'srd:feature:wizard-1-spellcasting', 'Changing Your Prepared Spells. Whenever you finish a Long Rest']];
+    for (const [c, id, text] of checks) {
+        const d = desc(c, id);
+        assert.ok(d.includes(text), id);
+        assert.ok(!/——|Proficiency Bonus|Class Features|Spell Slots per Spell Level/.test(d), id);
+    }
+});
+
+test('review fix 8: Font of Magic carries the Creating Spell Slots table', () => {
+    const font = cls(reviewPack(), 'sorcerer').progression[1].features.find(f => f.name === 'Font of Magic');
+    assert.deepEqual(font.creatingSpellSlots.map(r => [r.slotLevel, r.sorceryPointCost, r.minimumSorcererLevel]),
+        [[1, 2, 2], [2, 3, 3], [3, 5, 5], [4, 6, 7], [5, 7, 9]]);
+    assert.match(font.description, /Creating Spell Slots table:/);
+});
+
+test('review fix 9: Evocation Savant adds a free Evocation spell at each new slot level', () => {
+    const p = reviewPack();
+    const evoker = p.subclasses.find(s => s.id === 'srd:subclass:evoker');
+    assert.equal(evoker.bookRules, undefined);
+    for (const [level, slot] of [[5, 3], [7, 4], [9, 5], [11, 6], [13, 7], [15, 8], [17, 9]]) {
+        const c = evoker.progression.find(r => r.level === level).choices.find(x => x.id === `srd:choice:evoker-${level}-evocation-savant`);
+        assert.deepEqual([c.count, c.school, c.spellLevelMaximum, c.selectionMode], [1, 'Evocation', slot, 'book']);
+        assert.ok(c.optionIds.every(id => p.spells.find(s => s.id === id).school === 'Evocation'));
+    }
+});

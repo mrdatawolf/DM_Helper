@@ -503,3 +503,61 @@ The five hand-written passages matched: Cutting Words, Dark One’s Own Luck, Ev
 The original pending-option guards and four error-message updates were consistent; Pact Magic’s positive-integer slot count and level 1–5 validation were correct. Concurrent work subsequently replaced the pending-option implementation. No files were modified by this review.
 
 **Verdict: changes needed.**
+### Review fixes (findings 1-9)
+
+Implementer: Claude, at Patrick's direction on 2026-12-23 (Codex hit its usage
+limit before making changes). **This part needs an independent Codex review**,
+per docs/AI_DEVELOPMENT_SYSTEM.md, because Claude also implemented the slice-2
+work these findings are about.
+
+Applied with a one-off script that rewrites the data files through
+`JSON.stringify(…, null, 2)`; a no-change round trip was confirmed byte-identical
+first, so the diffs show only real changes.
+
+1. **Bard Magical Secrets:** prepared-spell choices at levels 10–20 now list
+   `spellListIds` Bard, Cleric, Druid and Wizard, with option IDs from all four
+   lists, plus a `magicalSecrets` note. Simplification: from level 10 the whole
+   prepared total may use the wider lists, not only the newly added spells.
+2. **Invocations:** Lessons of the First Ones has an Origin feat choice (the 4
+   SRD Origin feats). Pact of the Tome has 3 cantrips and 2 level-1 Ritual
+   spells from any class list (`ritualOnly`, `excludePrepared`, replaceable on a
+   Short or Long Rest), each with a `selectedSpellGrant`. Pact of the Chain
+   grants Find Familiar (`atWill`, cast as a Magic action).
+3. **Spell Mastery / Signature Spells:** each choice now has a
+   `selectedSpellGrant`: always prepared, outside the preparation limit, at will
+   at lowest level (Mastery; replaceable after a Long Rest), or once per spell
+   per Short or Long Rest at level 3 (Signature).
+4. **Wizard cantrip replacement:** `oneOnLongRest`.
+5. **Cantrip prerequisites:** new typed predicate `knowsSpell { description,
+   spellIds }`, checked by the validator (non-empty, every ID resolves; unknown
+   predicates still fail). Agonizing Blast, Eldritch Spear and Repelling Blast
+   use the SRD prerequisite text and the damaging Warlock cantrips: Chill Touch,
+   Eldritch Blast, Poison Spray, True Strike (all deal damage via an attack
+   roll). Prestidigitation, Mage Hand and Minor Illusion deal no damage.
+6. **Repeatable invocations:** invocation choices use `duplicatePolicy:
+   excludeUnlessRepeatable`; each repeatable invocation has a nested choice
+   with `distinctAcrossRepeats: true` (an eligible cantrip, or an Origin feat).
+   Eldritch Spear's nested choice is narrowed to cantrips with range 10+ feet
+   (Eldritch Blast, Poison Spray).
+7. **Descriptions:** Sorcerer Spellcasting, Warlock Eldritch Invocations, Pact
+   Magic and Wizard Spellcasting rewritten from per-column extraction of SRD
+   pp. 64–65, 70–72 and 77–78: table debris removed, missing paragraphs
+   restored. The Wizard "Expanding and Replacing a Spellbook" sidebar is not
+   included in the feature.
+8. **Font of Magic:** `creatingSpellSlots` (cost 2/3/5/6/7, minimum Sorcerer
+   level 2/3/5/7/9, SRD p. 66) and a sentence in the description.
+9. **Evocation Savant:** explicit one-spell Evocation choices at Wizard levels
+   5, 7, 9, 11, 13, 15 and 17 (up to the new slot level, 3–9); the descriptive
+   `bookRules.freeSpellOnNewSlotLevel` was removed so the benefit isn't stated
+   twice.
+10. Confirmed resolved by slice 4 (`incompleteSlices` is empty).
+
+Validator: added `knowsSpell`, the `ritualOnly` filter and a shape check for
+`selectedSpellGrant`. Tests: one new test per finding, including negative
+cases; the formerly-deferred test now counts 94 named grants and 229 spell
+choices and accepts invocation cantrip pools as subsets of the list filter.
+Full `npm test`: 289 passed, 0 failed.
+
+All acceptance criteria are now met in the implementer's view, so the task moves
+to review. Outstanding there: the independent Codex review of the Claude-
+implemented parts (slice-2 completion as fixed here, and these fixes).

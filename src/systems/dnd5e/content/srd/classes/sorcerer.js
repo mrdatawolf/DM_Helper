@@ -81,7 +81,7 @@ module.exports = {
         {
           "id": "srd:feature:sorcerer-1-spellcasting",
           "name": "Spellcasting",
-          "description": "Drawing from your innate magic, you can cast spells. See “Spells” for the rules on spellcasting. The information below details how you use those rules with Sorcerer spells, which appear in the Sorcerer spell list later in the class’s description. Cantrips. You know four Sorcerer cantrips of your choice. Light, Prestidigitation, Shocking Grasp, and Sorcerous Burst are recommended. Whenever you gain a Sorcerer level, you can replace one of your cantrips from this feature with another Sorcerer cantrip of your choice. When you reach Sorcerer levels 4 and 10, you learn another Sorcerer cantrip of your choice, as shown in the Cantrips column of the Sorcerer Features table. Spell Slots. The Sorcerer Features table shows how many spell slots you have to cast your level 1+ Sorcerer Features Proficiency Sorcery Level Bonus Class Features Points 1 +2 Spellcasting, — Innate Sorcery 2 +2 Font of Magic, 2 Metamagic 3 +2 Sorcerer Subclass 3 4 +2 Ability Score 4 Improvement 5 +3 Sorcerous 5 Restoration 6 +3 Subclass feature 6 7 +3 Sorcery Incarnate 7 8 +3 Ability Score 8 Improvement 9 +4 — 9 10 +4 Metamagic 10 11 +4 — 11 12 +4 Ability Score 12 Improvement 13 +5 — 13 14 +5 Subclass feature 14 15 +5 — 15 16 +5 Ability Score 16 Improvement 17 +6 Metamagic 17 18 +6 Subclass feature 18 19 +6 Epic Boon 19 20 +6 Arcane Apotheosis 20 spells. You regain all expended slots when you finish a Long Rest. Prepared Spells of Level 1+. You prepare the list of level 1+ spells that are available for you to cast with this feature. To start, choose two level 1 Sorcerer spells. Burning Hands and Detect Magic are recommended. The number of spells on your list increases as you gain Sorcerer levels, as shown in the Prepared Spells column of the Sorcerer Features table. Whenever that number increases, choose additional Sorcerer spells until the number of spells on your list matches the number in the Sorcerer Features table. The chosen spells must be of a level for which you have spell slots. For example, if you’re a level 3 Sorcerer, your list of prepared spells can include six Sorcerer spells of level 1 or 2 in any combination. If another Sorcerer feature gives you spells that you always have prepared, those spells don’t count against the number of spells you can prepare with this feature, but those spells otherwise count as Sorcerer spells for you. Changing Your Prepared Spells."
+          "description": "Drawing from your innate magic, you can cast spells. See “Spells” for the rules on spellcasting. The information below details how you use those rules with Sorcerer spells, which appear in the Sorcerer spell list later in the class’s description. Cantrips. You know four Sorcerer cantrips of your choice. Light, Prestidigitation, Shocking Grasp, and Sorcerous Burst are recommended. Whenever you gain a Sorcerer level, you can replace one of your cantrips from this feature with another Sorcerer cantrip of your choice. When you reach Sorcerer levels 4 and 10, you learn another Sorcerer cantrip of your choice, as shown in the Cantrips column of the Sorcerer Features table. Spell Slots. The Sorcerer Features table shows how many spell slots you have to cast your level 1+ spells. You regain all expended slots when you finish a Long Rest. Prepared Spells of Level 1+. You prepare the list of level 1+ spells that are available for you to cast with this feature. To start, choose two level 1 Sorcerer spells. Burning Hands and Detect Magic are recommended. The number of spells on your list increases as you gain Sorcerer levels, as shown in the Prepared Spells column of the Sorcerer Features table. Whenever that number increases, choose additional Sorcerer spells until the number of spells on your list matches the number in the Sorcerer Features table. The chosen spells must be of a level for which you have spell slots. For example, if you’re a level 3 Sorcerer, your list of prepared spells can include six Sorcerer spells of level 1 or 2 in any combination. If another Sorcerer feature gives you spells that you always have prepared, those spells don’t count against the number of spells you can prepare with this feature, but those spells otherwise count as Sorcerer spells for you. Changing Your Prepared Spells. Whenever you gain a Sorcerer level, you can replace one spell on your list with another Sorcerer spell for which you have spell slots. Spellcasting Ability. Charisma is your spellcasting ability for your Sorcerer spells. Spellcasting Focus. You can use an Arcane Focus as a Spellcasting Focus for your Sorcerer spells."
         },
         {
           "id": "srd:feature:sorcerer-1-innate-sorcery",
@@ -190,7 +190,34 @@ module.exports = {
         {
           "id": "srd:feature:sorcerer-2-font-of-magic",
           "name": "Font of Magic",
-          "description": "You can tap into the wellspring of magic within yourself. This wellspring is represented by Sorcery Points, which allow you to create a variety of magical effects. You have 2 Sorcery Points, and you gain more as you reach higher levels, as shown in the Sorcery Points column of the Sorcerer Features table. You can’t have more Sorcery Points than the number shown in the table for your level. You regain all expended Sorcery Points when you finish a Long Rest. You can use your Sorcery Points to fuel the options below, along with other features, such as Metamagic, that use those points. Converting Spell Slots to Sorcery Points. You can expend a spell slot to gain a number of Sorcery Points equal to the slot’s level (no action required). Creating Spell Slots. As a Bonus Action, you can transform unexpended Sorcery Points into one spell slot. The Creating Spell Slots table shows the cost of creating a spell slot of a given level, and it lists the minimum Sorcerer level you must be to create a slot. You can create a spell slot no higher than level 5. Any spell slot you create with this feature vanishes when you finish a Long Rest."
+          "description": "You can tap into the wellspring of magic within yourself. This wellspring is represented by Sorcery Points, which allow you to create a variety of magical effects. You have 2 Sorcery Points, and you gain more as you reach higher levels, as shown in the Sorcery Points column of the Sorcerer Features table. You can’t have more Sorcery Points than the number shown in the table for your level. You regain all expended Sorcery Points when you finish a Long Rest. You can use your Sorcery Points to fuel the options below, along with other features, such as Metamagic, that use those points. Converting Spell Slots to Sorcery Points. You can expend a spell slot to gain a number of Sorcery Points equal to the slot’s level (no action required). Creating Spell Slots. As a Bonus Action, you can transform unexpended Sorcery Points into one spell slot. The Creating Spell Slots table shows the cost of creating a spell slot of a given level, and it lists the minimum Sorcerer level you must be to create a slot. You can create a spell slot no higher than level 5. Any spell slot you create with this feature vanishes when you finish a Long Rest. Creating Spell Slots table: a level 1 slot costs 2 Sorcery Points (minimum Sorcerer level 2); level 2 costs 3 (level 3); level 3 costs 5 (level 5); level 4 costs 6 (level 7); level 5 costs 7 (level 9).",
+          "creatingSpellSlots": [
+            {
+              "slotLevel": 1,
+              "sorceryPointCost": 2,
+              "minimumSorcererLevel": 2
+            },
+            {
+              "slotLevel": 2,
+              "sorceryPointCost": 3,
+              "minimumSorcererLevel": 3
+            },
+            {
+              "slotLevel": 3,
+              "sorceryPointCost": 5,
+              "minimumSorcererLevel": 5
+            },
+            {
+              "slotLevel": 4,
+              "sorceryPointCost": 6,
+              "minimumSorcererLevel": 7
+            },
+            {
+              "slotLevel": 5,
+              "sorceryPointCost": 7,
+              "minimumSorcererLevel": 9
+            }
+          ]
         },
         {
           "id": "srd:feature:sorcerer-2-metamagic",

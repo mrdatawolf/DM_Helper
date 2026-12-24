@@ -4372,7 +4372,26 @@ module.exports = [
       "reference": "pp. 31–82"
     },
     "grants": [],
-    "choices": [],
+    "choices": [
+      {
+        "id": "srd:choice:invocation-agonizing-blast-cantrip",
+        "label": "Eligible Warlock cantrip",
+        "kind": "spell",
+        "count": 1,
+        "spellListId": "srd:spell-list:warlock",
+        "spellLevelMinimum": 0,
+        "spellLevelMaximum": 0,
+        "duplicatePolicy": "exclude",
+        "fromKnownSpells": true,
+        "distinctAcrossRepeats": true,
+        "optionIds": [
+          "srd:spell:chill-touch",
+          "srd:spell:eldritch-blast",
+          "srd:spell:poison-spray",
+          "srd:spell:true-strike"
+        ]
+      }
+    ],
     "kind": "feature",
     "optionType": "eldritch-invocation",
     "prerequisites": [
@@ -4382,9 +4401,24 @@ module.exports = [
         "minimum": 2
       },
       {
-        "kind": "proficiency",
-        "description": "a Warlock cantrip that deals damage",
-        "spellListId": "srd:spell-list:warlock"
+        "kind": "knowsSpell",
+        "description": "a Warlock Cantrip That Deals Damage",
+        "spellIds": [
+          "srd:spell:chill-touch",
+          "srd:spell:eldritch-blast",
+          "srd:spell:poison-spray",
+          "srd:spell:true-strike"
+        ]
+      },
+      {
+        "kind": "knowsSpell",
+        "description": "a Warlock Cantrip That Deals Damage",
+        "spellIds": [
+          "srd:spell:chill-touch",
+          "srd:spell:eldritch-blast",
+          "srd:spell:poison-spray",
+          "srd:spell:true-strike"
+        ]
       }
     ],
     "repeatable": true
@@ -4527,7 +4561,24 @@ module.exports = [
       "reference": "pp. 31–82"
     },
     "grants": [],
-    "choices": [],
+    "choices": [
+      {
+        "id": "srd:choice:invocation-eldritch-spear-cantrip",
+        "label": "Eligible Warlock cantrip",
+        "kind": "spell",
+        "count": 1,
+        "spellListId": "srd:spell-list:warlock",
+        "spellLevelMinimum": 0,
+        "spellLevelMaximum": 0,
+        "duplicatePolicy": "exclude",
+        "fromKnownSpells": true,
+        "distinctAcrossRepeats": true,
+        "optionIds": [
+          "srd:spell:eldritch-blast",
+          "srd:spell:poison-spray"
+        ]
+      }
+    ],
     "kind": "feature",
     "optionType": "eldritch-invocation",
     "prerequisites": [
@@ -4537,9 +4588,24 @@ module.exports = [
         "minimum": 2
       },
       {
-        "kind": "proficiency",
-        "description": "a Warlock cantrip that deals damage",
-        "spellListId": "srd:spell-list:warlock"
+        "kind": "knowsSpell",
+        "description": "a Warlock Cantrip That Deals Damage",
+        "spellIds": [
+          "srd:spell:chill-touch",
+          "srd:spell:eldritch-blast",
+          "srd:spell:poison-spray",
+          "srd:spell:true-strike"
+        ]
+      },
+      {
+        "kind": "knowsSpell",
+        "description": "a Warlock Cantrip That Deals Damage",
+        "spellIds": [
+          "srd:spell:chill-touch",
+          "srd:spell:eldritch-blast",
+          "srd:spell:poison-spray",
+          "srd:spell:true-strike"
+        ]
       }
     ],
     "repeatable": true
@@ -4672,7 +4738,22 @@ module.exports = [
       "reference": "pp. 31–82"
     },
     "grants": [],
-    "choices": [],
+    "choices": [
+      {
+        "id": "srd:choice:invocation-lessons-of-the-first-ones-feat",
+        "label": "Origin Feat",
+        "kind": "feat",
+        "count": 1,
+        "duplicatePolicy": "exclude",
+        "distinctAcrossRepeats": true,
+        "optionIds": [
+          "srd:feat:alert",
+          "srd:feat:magic-initiate",
+          "srd:feat:savage-attacker",
+          "srd:feat:skilled"
+        ]
+      }
+    ],
     "kind": "feature",
     "optionType": "eldritch-invocation",
     "prerequisites": [
@@ -4845,7 +4926,22 @@ module.exports = [
       "label": "SRD 5.2.1",
       "reference": "pp. 31–82"
     },
-    "grants": [],
+    "grants": [
+      {
+        "id": "srd:grant:invocation-pact-of-the-chain-find-familiar",
+        "kind": "spell",
+        "targetId": "srd:spell:find-familiar",
+        "value": {
+          "name": "Find Familiar",
+          "castingAbility": "CHA",
+          "alwaysPrepared": true,
+          "countsAgainstPreparedSpells": false,
+          "canUseSpellSlots": true,
+          "atWill": true,
+          "castingTimeOverride": "Magic action"
+        }
+      }
+    ],
     "choices": [],
     "kind": "feature",
     "optionType": "eldritch-invocation",
@@ -4862,7 +4958,109 @@ module.exports = [
       "reference": "pp. 31–82"
     },
     "grants": [],
-    "choices": [],
+    "choices": [
+      {
+        "id": "srd:choice:invocation-pact-of-the-tome-cantrips",
+        "label": "Book of Shadows cantrips",
+        "kind": "spell",
+        "count": 3,
+        "spellListId": "srd:spell-list:warlock",
+        "spellListIds": [
+          "srd:spell-list:warlock",
+          "srd:spell-list:cleric",
+          "srd:spell-list:druid",
+          "srd:spell-list:wizard",
+          "srd:spell-list:paladin",
+          "srd:spell-list:ranger",
+          "srd:spell-list:bard",
+          "srd:spell-list:sorcerer"
+        ],
+        "spellLevelMinimum": 0,
+        "spellLevelMaximum": 0,
+        "duplicatePolicy": "exclude",
+        "excludePrepared": true,
+        "replacement": "onShortOrLongRest",
+        "selectedSpellGrant": {
+          "castingAbility": "CHA",
+          "alwaysPrepared": true,
+          "countsAgainstPreparedSpells": false,
+          "canUseSpellSlots": true,
+          "condition": "While the Book of Shadows is on your person; the spells function as Warlock spells."
+        },
+        "optionIds": [
+          "srd:spell:acid-splash",
+          "srd:spell:chill-touch",
+          "srd:spell:dancing-lights",
+          "srd:spell:druidcraft",
+          "srd:spell:eldritch-blast",
+          "srd:spell:elementalism",
+          "srd:spell:fire-bolt",
+          "srd:spell:guidance",
+          "srd:spell:light",
+          "srd:spell:mage-hand",
+          "srd:spell:mending",
+          "srd:spell:message",
+          "srd:spell:minor-illusion",
+          "srd:spell:poison-spray",
+          "srd:spell:prestidigitation",
+          "srd:spell:produce-flame",
+          "srd:spell:ray-of-frost",
+          "srd:spell:resistance",
+          "srd:spell:sacred-flame",
+          "srd:spell:shillelagh",
+          "srd:spell:shocking-grasp",
+          "srd:spell:sorcerous-burst",
+          "srd:spell:spare-the-dying",
+          "srd:spell:starry-wisp",
+          "srd:spell:thaumaturgy",
+          "srd:spell:true-strike",
+          "srd:spell:vicious-mockery"
+        ]
+      },
+      {
+        "id": "srd:choice:invocation-pact-of-the-tome-rituals",
+        "label": "Book of Shadows ritual spells",
+        "kind": "spell",
+        "count": 2,
+        "spellListId": "srd:spell-list:warlock",
+        "spellListIds": [
+          "srd:spell-list:warlock",
+          "srd:spell-list:cleric",
+          "srd:spell-list:druid",
+          "srd:spell-list:wizard",
+          "srd:spell-list:paladin",
+          "srd:spell-list:ranger",
+          "srd:spell-list:bard",
+          "srd:spell-list:sorcerer"
+        ],
+        "spellLevelMinimum": 1,
+        "spellLevelMaximum": 1,
+        "ritualOnly": true,
+        "duplicatePolicy": "exclude",
+        "excludePrepared": true,
+        "replacement": "onShortOrLongRest",
+        "selectedSpellGrant": {
+          "castingAbility": "CHA",
+          "alwaysPrepared": true,
+          "countsAgainstPreparedSpells": false,
+          "canUseSpellSlots": true,
+          "condition": "While the Book of Shadows is on your person; the spells function as Warlock spells."
+        },
+        "optionIds": [
+          "srd:spell:alarm",
+          "srd:spell:comprehend-languages",
+          "srd:spell:detect-magic",
+          "srd:spell:detect-poison-and-disease",
+          "srd:spell:find-familiar",
+          "srd:spell:floating-disk",
+          "srd:spell:identify",
+          "srd:spell:illusory-script",
+          "srd:spell:purify-food-and-drink",
+          "srd:spell:speak-with-animals",
+          "srd:spell:unseen-servant"
+        ]
+      }
+    ],
     "kind": "feature",
     "optionType": "eldritch-invocation",
     "prerequisites": [],
@@ -4878,7 +5076,26 @@ module.exports = [
       "reference": "pp. 31–82"
     },
     "grants": [],
-    "choices": [],
+    "choices": [
+      {
+        "id": "srd:choice:invocation-repelling-blast-cantrip",
+        "label": "Eligible Warlock cantrip",
+        "kind": "spell",
+        "count": 1,
+        "spellListId": "srd:spell-list:warlock",
+        "spellLevelMinimum": 0,
+        "spellLevelMaximum": 0,
+        "duplicatePolicy": "exclude",
+        "fromKnownSpells": true,
+        "distinctAcrossRepeats": true,
+        "optionIds": [
+          "srd:spell:chill-touch",
+          "srd:spell:eldritch-blast",
+          "srd:spell:poison-spray",
+          "srd:spell:true-strike"
+        ]
+      }
+    ],
     "kind": "feature",
     "optionType": "eldritch-invocation",
     "prerequisites": [
@@ -4888,9 +5105,24 @@ module.exports = [
         "minimum": 2
       },
       {
-        "kind": "proficiency",
-        "description": "a Warlock cantrip that deals damage",
-        "spellListId": "srd:spell-list:warlock"
+        "kind": "knowsSpell",
+        "description": "a Warlock Cantrip That Deals Damage via an Attack Roll",
+        "spellIds": [
+          "srd:spell:chill-touch",
+          "srd:spell:eldritch-blast",
+          "srd:spell:poison-spray",
+          "srd:spell:true-strike"
+        ]
+      },
+      {
+        "kind": "knowsSpell",
+        "description": "a Warlock Cantrip That Deals Damage via an Attack Roll",
+        "spellIds": [
+          "srd:spell:chill-touch",
+          "srd:spell:eldritch-blast",
+          "srd:spell:poison-spray",
+          "srd:spell:true-strike"
+        ]
       }
     ],
     "repeatable": true

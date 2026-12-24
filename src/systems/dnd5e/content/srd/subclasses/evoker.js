@@ -52,6 +52,39 @@ module.exports = {
       "grants": []
     },
     {
+      "level": 5,
+      "features": [],
+      "choices": [
+        {
+          "id": "srd:choice:evoker-5-evocation-savant",
+          "label": "Evocation Savant (new level 3 slots)",
+          "kind": "spell",
+          "count": 1,
+          "spellListId": "srd:spell-list:wizard",
+          "spellLevelMinimum": 1,
+          "spellLevelMaximum": 3,
+          "duplicatePolicy": "exclude",
+          "selectionMode": "book",
+          "school": "Evocation",
+          "optionIds": [
+            "srd:spell:acid-arrow",
+            "srd:spell:burning-hands",
+            "srd:spell:chromatic-orb",
+            "srd:spell:continual-flame",
+            "srd:spell:darkness",
+            "srd:spell:fireball",
+            "srd:spell:gust-of-wind",
+            "srd:spell:lightning-bolt",
+            "srd:spell:magic-missile",
+            "srd:spell:scorching-ray",
+            "srd:spell:shatter",
+            "srd:spell:thunderwave",
+            "srd:spell:tiny-hut"
+          ]
+        }
+      ]
+    },
+    {
       "level": 6,
       "features": [
         {
@@ -62,6 +95,84 @@ module.exports = {
       ],
       "choices": [],
       "grants": []
+    },
+    {
+      "level": 7,
+      "features": [],
+      "choices": [
+        {
+          "id": "srd:choice:evoker-7-evocation-savant",
+          "label": "Evocation Savant (new level 4 slots)",
+          "kind": "spell",
+          "count": 1,
+          "spellListId": "srd:spell-list:wizard",
+          "spellLevelMinimum": 1,
+          "spellLevelMaximum": 4,
+          "duplicatePolicy": "exclude",
+          "selectionMode": "book",
+          "school": "Evocation",
+          "optionIds": [
+            "srd:spell:acid-arrow",
+            "srd:spell:burning-hands",
+            "srd:spell:chromatic-orb",
+            "srd:spell:continual-flame",
+            "srd:spell:darkness",
+            "srd:spell:fireball",
+            "srd:spell:fire-shield",
+            "srd:spell:gust-of-wind",
+            "srd:spell:ice-storm",
+            "srd:spell:lightning-bolt",
+            "srd:spell:magic-missile",
+            "srd:spell:scorching-ray",
+            "srd:spell:shatter",
+            "srd:spell:thunderwave",
+            "srd:spell:tiny-hut",
+            "srd:spell:vitriolic-sphere",
+            "srd:spell:wall-of-fire"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 9,
+      "features": [],
+      "choices": [
+        {
+          "id": "srd:choice:evoker-9-evocation-savant",
+          "label": "Evocation Savant (new level 5 slots)",
+          "kind": "spell",
+          "count": 1,
+          "spellListId": "srd:spell-list:wizard",
+          "spellLevelMinimum": 1,
+          "spellLevelMaximum": 5,
+          "duplicatePolicy": "exclude",
+          "selectionMode": "book",
+          "school": "Evocation",
+          "optionIds": [
+            "srd:spell:acid-arrow",
+            "srd:spell:arcane-hand",
+            "srd:spell:burning-hands",
+            "srd:spell:chromatic-orb",
+            "srd:spell:cone-of-cold",
+            "srd:spell:continual-flame",
+            "srd:spell:darkness",
+            "srd:spell:fireball",
+            "srd:spell:fire-shield",
+            "srd:spell:gust-of-wind",
+            "srd:spell:ice-storm",
+            "srd:spell:lightning-bolt",
+            "srd:spell:magic-missile",
+            "srd:spell:scorching-ray",
+            "srd:spell:shatter",
+            "srd:spell:thunderwave",
+            "srd:spell:tiny-hut",
+            "srd:spell:vitriolic-sphere",
+            "srd:spell:wall-of-fire",
+            "srd:spell:wall-of-force",
+            "srd:spell:wall-of-stone"
+          ]
+        }
+      ]
     },
     {
       "level": 10,
@@ -76,6 +187,100 @@ module.exports = {
       "grants": []
     },
     {
+      "level": 11,
+      "features": [],
+      "choices": [
+        {
+          "id": "srd:choice:evoker-11-evocation-savant",
+          "label": "Evocation Savant (new level 6 slots)",
+          "kind": "spell",
+          "count": 1,
+          "spellListId": "srd:spell-list:wizard",
+          "spellLevelMinimum": 1,
+          "spellLevelMaximum": 6,
+          "duplicatePolicy": "exclude",
+          "selectionMode": "book",
+          "school": "Evocation",
+          "optionIds": [
+            "srd:spell:acid-arrow",
+            "srd:spell:arcane-hand",
+            "srd:spell:burning-hands",
+            "srd:spell:chain-lightning",
+            "srd:spell:chromatic-orb",
+            "srd:spell:cone-of-cold",
+            "srd:spell:continual-flame",
+            "srd:spell:darkness",
+            "srd:spell:fireball",
+            "srd:spell:fire-shield",
+            "srd:spell:freezing-sphere",
+            "srd:spell:gust-of-wind",
+            "srd:spell:ice-storm",
+            "srd:spell:lightning-bolt",
+            "srd:spell:magic-missile",
+            "srd:spell:scorching-ray",
+            "srd:spell:shatter",
+            "srd:spell:sunbeam",
+            "srd:spell:thunderwave",
+            "srd:spell:tiny-hut",
+            "srd:spell:vitriolic-sphere",
+            "srd:spell:wall-of-fire",
+            "srd:spell:wall-of-force",
+            "srd:spell:wall-of-ice",
+            "srd:spell:wall-of-stone"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 13,
+      "features": [],
+      "choices": [
+        {
+          "id": "srd:choice:evoker-13-evocation-savant",
+          "label": "Evocation Savant (new level 7 slots)",
+          "kind": "spell",
+          "count": 1,
+          "spellListId": "srd:spell-list:wizard",
+          "spellLevelMinimum": 1,
+          "spellLevelMaximum": 7,
+          "duplicatePolicy": "exclude",
+          "selectionMode": "book",
+          "school": "Evocation",
+          "optionIds": [
+            "srd:spell:acid-arrow",
+            "srd:spell:arcane-hand",
+            "srd:spell:arcane-sword",
+            "srd:spell:burning-hands",
+            "srd:spell:chain-lightning",
+            "srd:spell:chromatic-orb",
+            "srd:spell:cone-of-cold",
+            "srd:spell:continual-flame",
+            "srd:spell:darkness",
+            "srd:spell:delayed-blast-fireball",
+            "srd:spell:fireball",
+            "srd:spell:fire-shield",
+            "srd:spell:forcecage",
+            "srd:spell:freezing-sphere",
+            "srd:spell:gust-of-wind",
+            "srd:spell:ice-storm",
+            "srd:spell:lightning-bolt",
+            "srd:spell:magic-missile",
+            "srd:spell:prismatic-spray",
+            "srd:spell:scorching-ray",
+            "srd:spell:shatter",
+            "srd:spell:sunbeam",
+            "srd:spell:thunderwave",
+            "srd:spell:tiny-hut",
+            "srd:spell:vitriolic-sphere",
+            "srd:spell:wall-of-fire",
+            "srd:spell:wall-of-force",
+            "srd:spell:wall-of-ice",
+            "srd:spell:wall-of-stone"
+          ]
+        }
+      ]
+    },
+    {
       "level": 14,
       "features": [
         {
@@ -86,12 +291,107 @@ module.exports = {
       ],
       "choices": [],
       "grants": []
+    },
+    {
+      "level": 15,
+      "features": [],
+      "choices": [
+        {
+          "id": "srd:choice:evoker-15-evocation-savant",
+          "label": "Evocation Savant (new level 8 slots)",
+          "kind": "spell",
+          "count": 1,
+          "spellListId": "srd:spell-list:wizard",
+          "spellLevelMinimum": 1,
+          "spellLevelMaximum": 8,
+          "duplicatePolicy": "exclude",
+          "selectionMode": "book",
+          "school": "Evocation",
+          "optionIds": [
+            "srd:spell:acid-arrow",
+            "srd:spell:arcane-hand",
+            "srd:spell:arcane-sword",
+            "srd:spell:burning-hands",
+            "srd:spell:chain-lightning",
+            "srd:spell:chromatic-orb",
+            "srd:spell:cone-of-cold",
+            "srd:spell:continual-flame",
+            "srd:spell:darkness",
+            "srd:spell:delayed-blast-fireball",
+            "srd:spell:fireball",
+            "srd:spell:fire-shield",
+            "srd:spell:forcecage",
+            "srd:spell:freezing-sphere",
+            "srd:spell:gust-of-wind",
+            "srd:spell:ice-storm",
+            "srd:spell:lightning-bolt",
+            "srd:spell:magic-missile",
+            "srd:spell:prismatic-spray",
+            "srd:spell:scorching-ray",
+            "srd:spell:shatter",
+            "srd:spell:sunbeam",
+            "srd:spell:sunburst",
+            "srd:spell:thunderwave",
+            "srd:spell:tiny-hut",
+            "srd:spell:vitriolic-sphere",
+            "srd:spell:wall-of-fire",
+            "srd:spell:wall-of-force",
+            "srd:spell:wall-of-ice",
+            "srd:spell:wall-of-stone"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 17,
+      "features": [],
+      "choices": [
+        {
+          "id": "srd:choice:evoker-17-evocation-savant",
+          "label": "Evocation Savant (new level 9 slots)",
+          "kind": "spell",
+          "count": 1,
+          "spellListId": "srd:spell-list:wizard",
+          "spellLevelMinimum": 1,
+          "spellLevelMaximum": 9,
+          "duplicatePolicy": "exclude",
+          "selectionMode": "book",
+          "school": "Evocation",
+          "optionIds": [
+            "srd:spell:acid-arrow",
+            "srd:spell:arcane-hand",
+            "srd:spell:arcane-sword",
+            "srd:spell:burning-hands",
+            "srd:spell:chain-lightning",
+            "srd:spell:chromatic-orb",
+            "srd:spell:cone-of-cold",
+            "srd:spell:continual-flame",
+            "srd:spell:darkness",
+            "srd:spell:delayed-blast-fireball",
+            "srd:spell:fireball",
+            "srd:spell:fire-shield",
+            "srd:spell:forcecage",
+            "srd:spell:freezing-sphere",
+            "srd:spell:gust-of-wind",
+            "srd:spell:ice-storm",
+            "srd:spell:lightning-bolt",
+            "srd:spell:magic-missile",
+            "srd:spell:meteor-swarm",
+            "srd:spell:prismatic-spray",
+            "srd:spell:scorching-ray",
+            "srd:spell:shatter",
+            "srd:spell:sunbeam",
+            "srd:spell:sunburst",
+            "srd:spell:thunderwave",
+            "srd:spell:tiny-hut",
+            "srd:spell:vitriolic-sphere",
+            "srd:spell:wall-of-fire",
+            "srd:spell:wall-of-force",
+            "srd:spell:wall-of-ice",
+            "srd:spell:wall-of-stone"
+          ]
+        }
+      ]
     }
-  ],
-  "bookRules": {
-    "freeSpellOnNewSlotLevel": {
-      "count": 1,
-      "school": "Evocation"
-    }
-  }
+  ]
 };

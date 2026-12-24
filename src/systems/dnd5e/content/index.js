@@ -4,7 +4,8 @@ const base = { ...metadata, classes: require('./srd/classes'), subclasses: requi
     backgrounds: require('./srd/backgrounds'), feats: require('./srd/feats'),
     spells: require('./srd/spells'), options: require('./srd/options') };
 const grantKinds = new Set('skill save armor weapon tool language expertise mastery feature feat spell size speed abilityIncrease spellcasting'.split(' '));
-const predicateKinds = new Set('level class abilityMinimum proficiency feat option all any'.split(' '));
+const predicateKinds = new Set('level class abilityMinimum proficiency feat option knowsSpell all any'.split(' '));
+const statKeys = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
 // Spell slots per row: standard slots, or Pact Magic (a slot count at one slot level).
 function slotsValid(spellcasting, row) {
     if (spellcasting.type === 'pactMagic') {
@@ -38,6 +39,9 @@ function validatePack(pack) {
             if (!Array.isArray(p.predicates) || !p.predicates.length) throw new Error('Empty predicate group');
             p.predicates.forEach(predicate);
         }
+        // knowsSpell: the character knows at least one of the listed spells (IDs resolve via the walk).
+        if (p.kind === 'knowsSpell' && (!Array.isArray(p.spellIds) || !p.spellIds.length ||
+            p.spellIds.some(id => !pack.spells.some(s => s.id === id)))) throw new Error('Invalid knowsSpell predicate');
     }
     function walk(value) {
         if (!value || typeof value !== 'object') return;
@@ -66,7 +70,14 @@ function validatePack(pack) {
                         s.level >= choice.spellLevelMinimum && s.level <= choice.spellLevelMaximum &&
                         (!choice.school || s.school === choice.school) &&
                         (!choice.castingTime || s.castingTime.split(' or Ritual')[0] === choice.castingTime) &&
+                        (!choice.ritualOnly || s.ritual) &&
                         s.spellListIds.some(list => lists.includes(list))))) throw new Error('Invalid spell choice');
+            }
+            if (choice.selectedSpellGrant) {
+                const g = choice.selectedSpellGrant;
+                if (choice.kind !== 'spell' || !statKeys.includes(g.castingAbility) ||
+                    typeof g.alwaysPrepared !== 'boolean' || typeof g.countsAgainstPreparedSpells !== 'boolean' ||
+                    typeof g.canUseSpellSlots !== 'boolean') throw new Error('Invalid selected spell grant');
             }
         });
         if (value.grants) value.grants.forEach(g => {
@@ -116,7 +127,7 @@ function validatePack(pack) {
             !Number.isInteger(entry.subclassLevel) || entry.subclassLevel < 1 || entry.subclassLevel > 20 ||
             !Array.isArray(entry.subclassIds)) throw new Error('Invalid class traits');
         if (entry.spellcasting) {
-            if (!['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'].includes(entry.spellcasting.ability) ||
+            if (!statKeys.includes(entry.spellcasting.ability) ||
                 !entry.spellcasting.focus || !entry.spellcasting.preparation ||
                 !pack.options.some(o => o.kind === 'spell-list' && o.id === entry.spellcasting.spellListId) ||
                 entry.progression.some(row => !('preparedSpells' in row) || !slotsValid(entry.spellcasting, row))) throw new Error('Invalid class spellcasting');
