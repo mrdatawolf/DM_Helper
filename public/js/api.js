@@ -26,6 +26,7 @@ async function apiFetch(url, options) {
         const message = (data && data.error) || `Request failed (${response.status})`;
         const err = new Error(message);
         err.status = response.status;
+        err.body = data; // keeps code/field/choiceId for routing (CONTRACT-005)
         throw err;
     }
 

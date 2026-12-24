@@ -1,6 +1,7 @@
 const { AMBER_CHARACTER_COLUMNS } = require('../../database/migrations/015-amber-universe-extension-data');
 const { mutateDocument, readDocument, writeDocument } = require('../../systems/extension-data');
 const path = require('path');
+const amberBuild = require('./build');
 
 const ATTRIBUTE_DEFAULTS = Object.freeze({
     shadow_origin_id: null,
@@ -61,6 +62,11 @@ module.exports = Object.freeze({
         writeDocument: (db, characterId, document) => writeDocument(db, characterId, module.exports, document)
     }),
     shadows: Object.freeze({ patternInfluences: PATTERN_INFLUENCES, validate: validateShadow }),
+    // Structured creation field (CONTRACT-005): the Amber choices that the flat
+    // fields cannot reconstruct. Stored as document.build on creation.
+    submission: Object.freeze({
+        [amberBuild.FIELD]: Object.freeze({ resolve: amberBuild.resolve })
+    }),
     seed: require('./seed').seed,
     content: Object.freeze({
         guidePath: path.join(__dirname, 'content', 'PLAYER_GUIDE.md'),

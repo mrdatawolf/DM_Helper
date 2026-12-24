@@ -103,6 +103,34 @@ production-grade SaaS tenant hardening are outside this architecture's scope.
    and re-renders the affected DOM sections via HTML-string templating
    functions.
 
+### Character creation from a build (CONTRACT-004, CONTRACT-005; TASK-053)
+
+The character wizard sends `POST /api/characters` with flat fields (name,
+backstory, the flat Amber fields) plus structured fields: `dnd5e_build` (the
+player's class, background, species, standard-array assignment, background
+increases and choice selections, as content IDs) and, in an Amber campaign,
+`amber_build` (the no-imprint bonus and Logrus penalty shift).
+
+- Plugins declare structured fields in their manifest's `submission` key, with
+  a `resolve(context, value)` function and the flat fields the field replaces
+  (`src/systems/submission.js` checks and dispatches them). The content
+  endpoints report the names, so the browser passes them through without a
+  per-system list.
+- The server resolves the universe field first (Amber modifiers, in
+  `src/universes/amber/build.js`), then the system field
+  (`src/systems/dnd5e/build.js`), and writes every result in one transaction:
+  character columns, the canonical ability profile, the D&D sheet, feat rows
+  and a `build` record with grant provenance and history. Nothing the browser
+  computes is trusted; a failure writes nothing and returns
+  `{ error, code, field, choiceId }`, which the wizard host routes to the step
+  that owns the choice.
+- The rules live in two browser-and-Node files so the wizard's preview and the
+  server's result cannot drift: `public/js/dnd5e-build-rules.js` (the level-1
+  build evaluator) and `public/js/amber-ability-modifiers.js`. The wizard
+  fetches the campaign's content pack from `GET /api/system/content/build-pack`.
+- Requests with no structured field still take the original flat-field path.
+  `PUT /api/characters/:id` rejects structured fields.
+
 ## Public player guides
 
 `GET /api/public/guides` lists `{ kind, id, name }` for system and universe

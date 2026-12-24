@@ -5,12 +5,15 @@ const dnd5eContent = require('../src/systems/dnd5e/content/player-wizard-data');
 const amberContent = require('../src/universes/amber/content/player-wizard-data');
 const { shadows: seededShadows } = require('../src/universes/amber/seed');
 const { AMBER_CHARACTER_COLUMNS } = require('../src/database/migrations/015-amber-universe-extension-data');
+const { wizardPack } = require('../src/systems/dnd5e/build');
+const amberBuild = require('../src/universes/amber/build');
 const hostModule = import('../public/js/player/player-wizard-host.js');
 global.fetch = async url => ({
     ok: true, status: 200,
     async json() {
         if (url === '/api/system/content/wizard') return dnd5eContent;
         if (url === '/api/universe/content/wizard') return amberContent;
+        if (url === '/api/system/content/build-pack') return wizardPack();
         throw new Error(`Unexpected fetch: ${url}`);
     }
 });
@@ -31,16 +34,18 @@ test('Amber exposes all host-compatible steps with real class attachment', async
         'universe:amber:trump-artist'
     ]);
     const advisory = amber.steps.find(step => step.id === 'universe:amber:class-advisory');
-    assert.deepStrictEqual(advisory.relativeTo, { step: 'system:dnd5e:class-selection', position: 'before' });
+    // CONTRACT-005: the advisory reads assigned scores, so it attaches to class options (50).
+    assert.deepStrictEqual(advisory.relativeTo, { step: 'system:dnd5e:class-options', position: 'before' });
     const { assembleWizardSteps } = await hostModule;
     const { steps, advisoriesByStep } = assembleWizardSteps(dnd5e.steps, amber.steps);
     assert.deepStrictEqual(steps.map(step => step.id), [
         'system:dnd5e:identity', 'universe:amber:shadow-origin', 'universe:amber:attributes',
+        'system:dnd5e:class-selection', 'system:dnd5e:background', 'system:dnd5e:species',
         'system:dnd5e:ability-scores', 'universe:amber:flaws-traits',
-        'system:dnd5e:class-selection', 'universe:amber:trump-artist'
+        'system:dnd5e:class-options', 'universe:amber:trump-artist'
     ]);
     assert.deepStrictEqual(
-        advisoriesByStep.get('system:dnd5e:class-selection').before.map(step => step.id),
+        advisoriesByStep.get('system:dnd5e:class-options').before.map(step => step.id),
         ['universe:amber:class-advisory']
     );
 });
@@ -129,9 +134,48 @@ test('attributes collect publishes the exact shared modifier shape and owned fie
     assert.deepStrictEqual(state.abilityScoreModifiers, { STR: 0, DEX: 0, CON: 1, INT: 1, WIS: 4, CHA: 0 });
     assert.deepStrictEqual(fields, {
         order_chaos_value: 75, blood_purity: 'Pure', pattern_imprint: 1,
-        pattern_type: 'Pattern', logrus_imprint: null, broken_imprint: 0
+        pattern_type: 'Pattern', logrus_imprint: null, broken_imprint: 0,
+        amber_build: { version: 1, noImprintBonus: null, penaltyShift: null, penaltyJustification: null }
     });
-    assert.ok(Object.keys(fields).every(field => AMBER_CHARACTER_COLUMNS.includes(field)));
+    assert.ok(Object.keys(fields).every(field => field === 'amber_build' || AMBER_CHARACTER_COLUMNS.includes(field)));
+});
+
+function pick(window, container, name, value) {
+    const radio = container.querySelector(`[name="${name}"][value="${value}"]`);
+    radio.checked = true;
+    radio.dispatchEvent(new window.Event('change', { bubbles: true }));
+}
+
+test('amber_build carries the private choices, and the server computes the same modifiers', async () => {
+    const amber = await amberModule;
+    const step = amber.steps.find(candidate => candidate.id === 'universe:amber:attributes');
+    const cases = [
+        { imprint: 'None', noneBonus: 'INT', expectBuild: { noImprintBonus: 'INT', penaltyShift: null, penaltyJustification: null } },
+        { imprint: 'LogrusAdvanced', shift: 'CHA', justification: ' Courts upbringing ',
+            expectBuild: { noImprintBonus: null, penaltyShift: 'CHA', penaltyJustification: 'Courts upbringing' } },
+        { imprint: 'FirstPattern', noneBonus: 'DEX', shift: 'STR',
+            expectBuild: { noImprintBonus: null, penaltyShift: null, penaltyJustification: null } }
+    ];
+    for (const testCase of cases) {
+        const dom = new JSDOM('<!doctype html><main></main>');
+        const container = dom.window.document.querySelector('main');
+        const state = {};
+        step.render(container, state);
+        pick(dom.window, container, 'imprint', testCase.imprint);
+        if (testCase.noneBonus) pick(dom.window, container, 'none_bonus', testCase.noneBonus);
+        if (testCase.shift) pick(dom.window, container, 'penalty_shift', testCase.shift);
+        if (testCase.justification) {
+            const box = container.querySelector('[name="penalty_justification"]');
+            box.value = testCase.justification;
+            box.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+        }
+        const fields = step.collect(state);
+        assert.deepStrictEqual(fields.amber_build, { version: 1, ...testCase.expectBuild }, testCase.imprint);
+        const server = amberBuild.resolve({ body: fields }, fields.amber_build);
+        assert.deepStrictEqual(server.abilityScoreModifiers, state.abilityScoreModifiers, `${testCase.imprint}: preview equals server`);
+    }
+    assert.strictEqual(step.ownsSubmissionError({ field: 'amber_build', error: 'x' }), true);
+    assert.strictEqual(step.ownsSubmissionError({ field: 'dnd5e_build', error: 'x' }), false);
 });
 
 test('recommendations match legacy logic for Pattern, Refrain, and Logrus inputs', async () => {

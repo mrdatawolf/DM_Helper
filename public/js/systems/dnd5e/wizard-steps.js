@@ -1,21 +1,61 @@
-const systemContentResponse = await fetch('/api/system/content/wizard');
-if (!systemContentResponse.ok) throw new Error(`Failed to load system wizard content (${systemContentResponse.status}).`);
-const { STAT_KEYS, STAT_FULL, CLASSES_5E } = await systemContentResponse.json();
+import '../../dnd5e-build-rules.js';
 
-const STANDARD_ARRAY = Object.freeze([15, 14, 13, 12, 10, 8]);
+// D&D 5e character-wizard steps (CONTRACT-004 step orders, CONTRACT-005 shape).
+// Every step returns the complete current `dnd5e_build` from collect(), plus
+// flat preview values (names, final scores, HP) that the review shows and the
+// Amber steps read. The server recomputes everything from the build.
+
+const Rules = globalThis.Dnd5eBuildRules;
+const [systemContentResponse, packResponse] = await Promise.all([
+    fetch('/api/system/content/wizard'),
+    fetch('/api/system/content/build-pack')
+]);
+if (!systemContentResponse.ok) throw new Error(`Failed to load system wizard content (${systemContentResponse.status}).`);
+if (!packResponse.ok) throw new Error(`Failed to load character options (${packResponse.status}).`);
+const { STAT_KEYS, STAT_FULL } = await systemContentResponse.json();
+const PACK = await packResponse.json();
+
+const STANDARD_ARRAY = Rules.STANDARD_ARRAY;
+const FIELD = 'dnd5e_build';
 const drafts = new WeakMap();
+const byId = new Map(['classes', 'species', 'backgrounds', 'feats', 'options']
+    .flatMap(key => (PACK[key] || []).map(entry => [entry.id, entry])));
 
 function draftFor(state) {
     if (!drafts.has(state)) {
         drafts.set(state, {
-            identity: {
-                name: state.name || '', species: state.species || '', backstory: state.backstory || ''
-            },
+            identity: { name: state.name || '', backstory: state.backstory || '' },
+            classId: '', backgroundId: '', speciesId: '',
+            increasePattern: null, increases: {},
             assignment: Object.fromEntries(STAT_KEYS.map(stat => [stat, null])),
-            classSelection: { class_type: state.class_type || '', level: state.level || 1 }
+            selections: {}
         });
     }
     return drafts.get(state);
+}
+
+function universeModifiers(state) {
+    return state.abilityScoreModifiers || {};
+}
+
+function currentBuild(draft) {
+    const baseScores = Object.fromEntries(STAT_KEYS.filter(stat => draft.assignment[stat] !== null)
+        .map(stat => [stat, draft.assignment[stat]]));
+    return {
+        version: 1, contentRevision: PACK.contentRevision,
+        classId: draft.classId, backgroundId: draft.backgroundId, speciesId: draft.speciesId,
+        baseScores, backgroundIncreases: { ...draft.increases }, selections: draft.selections
+    };
+}
+
+function evaluate(state) {
+    return Rules.evaluateBuild(PACK, currentBuild(draftFor(state)), { universeModifiers: universeModifiers(state) });
+}
+
+/** Drops selections an upstream change made stale, before rendering or collecting. */
+function prune(state) {
+    const draft = draftFor(state);
+    draft.selections = Rules.pruneSelections(PACK, currentBuild(draft), { universeModifiers: universeModifiers(state) });
 }
 
 function element(container, tag, attributes = {}, text = '') {
@@ -34,20 +74,157 @@ function labeledControl(container, labelText, control) {
     container.appendChild(label);
 }
 
-function effectiveScores(state, assignment) {
-    const modifiers = state.abilityScoreModifiers || {};
-    return Object.fromEntries(STAT_KEYS.map(stat => [stat, assignment[stat] + (Number(modifiers[stat]) || 0)]));
+function names(ids) {
+    return ids.map(id => byId.get(id)?.name || id).join(', ');
 }
 
-function classGateStatus(cls, scores) {
-    if (cls.id === 'Fighter') {
-        const pass = scores.STR >= 13 || scores.DEX >= 13;
-        return { pass, warnings: pass ? [] : [`STR or DEX 13 (you have STR ${scores.STR}, DEX ${scores.DEX})`] };
+// Which step owns an error, by its choiceId: the build's own keys, or the step
+// whose choice instance it names.
+const STEP_KEYS = Object.freeze({
+    class: ['classId'],
+    background: ['backgroundId', 'backgroundIncreases'],
+    species: ['speciesId'],
+    abilities: ['baseScores']
+});
+
+function ownedErrors(state, step) {
+    const evaluation = evaluate(state);
+    const instanceStep = new Map(evaluation.instances.map(instance => [instance.instanceId, instance.step]));
+    const owned = evaluation.errors.filter(error => {
+        if (error.code === 'score_cap') return step === 'abilities';
+        if (STEP_KEYS[step].includes(error.choiceId)) return true;
+        return instanceStep.get(error.choiceId) === step;
+    });
+    // Page order: the step's own fields (top of the page) before its choices.
+    const rank = error => (STEP_KEYS[step].includes(error.choiceId) ? STEP_KEYS[step].indexOf(error.choiceId) : STEP_KEYS[step].length);
+    return owned.map((error, index) => ({ error, index }))
+        .sort((a, b) => rank(a.error) - rank(b.error) || a.index - b.index)
+        .map(({ error }) => error);
+}
+
+function ownsChoice(step) {
+    return (errorBody, state) => {
+        if (errorBody?.field !== FIELD || !errorBody.choiceId) return false;
+        if (errorBody.code === 'score_cap') return step === 'abilities';
+        if (STEP_KEYS[step].includes(errorBody.choiceId)) return true;
+        return evaluate(state).instances.some(instance => instance.instanceId === errorBody.choiceId && instance.step === step);
+    };
+}
+
+function previewFields(state) {
+    const draft = draftFor(state);
+    const evaluation = evaluate(state);
+    const cls = byId.get(draft.classId);
+    const fields = { level: 1 };
+    if (cls) fields.class_type = cls.name;
+    if (byId.get(draft.backgroundId)) fields.background = byId.get(draft.backgroundId).name;
+    if (byId.get(draft.speciesId)) fields.species = byId.get(draft.speciesId).name;
+    if (STAT_KEYS.every(stat => evaluation.scores[stat] !== null)) {
+        for (const stat of STAT_KEYS) fields[Rules.FULL_NAMES[stat]] = evaluation.scores[stat];
+        if (cls) {
+            const hp = Math.max(1, cls.hitDie + Rules.modifier(evaluation.scores.CON));
+            fields.max_hp = hp;
+            fields.current_hp = hp;
+        }
     }
-    const warnings = Object.entries(cls.minStats || {})
-        .filter(([stat, minimum]) => stat !== '_or_' && scores[stat] < minimum)
-        .map(([stat, minimum]) => `${stat} ${minimum} (you have ${scores[stat]})`);
-    return { pass: warnings.length === 0, warnings };
+    if (evaluation.result) {
+        fields.size = evaluation.result.size;
+        fields.languages = names(evaluation.result.languages);
+    }
+    return fields;
+}
+
+function collectBuild(state) {
+    prune(state);
+    return { [FIELD]: JSON.parse(JSON.stringify(currentBuild(draftFor(state)))), ...previewFields(state) };
+}
+
+function firstMessage(errors) {
+    return errors.length ? errors[0].message : null;
+}
+
+/** A card grid for picking one content entry. */
+function entryCards(root, entries, selectedId, attribute, describe, onPick) {
+    const grid = element(root, 'div', { className: 'class-card-grid' });
+    for (const entry of entries) {
+        const selected = entry.id === selectedId;
+        const button = element(root, 'button', {
+            type: 'button', className: `class-card${selected ? ' selected' : ''}`,
+            [attribute]: entry.id, 'aria-pressed': String(selected)
+        });
+        button.appendChild(element(root, 'strong', {}, entry.name));
+        for (const line of describe(entry)) button.appendChild(element(root, 'small', { className: 'card-detail' }, line));
+        button.addEventListener('click', () => onPick(entry));
+        grid.appendChild(button);
+    }
+    root.appendChild(grid);
+}
+
+/** Renders the choice instances that belong to one step. */
+function renderChoices(root, state, step, rerender) {
+    const draft = draftFor(state);
+    const evaluation = evaluate(state);
+    const instances = evaluation.instances.filter(instance => instance.step === step);
+    for (const instance of instances.filter(i => !i.deferred)) {
+        const fieldset = element(root, 'fieldset', { className: 'build-choice', 'data-choice': instance.instanceId });
+        const countText = instance.fixed ? '' : ` — choose ${instance.count}`;
+        fieldset.appendChild(element(root, 'legend', {}, `${instance.label}${countText} (${instance.sourceLabel})`));
+        if (instance.note) fieldset.appendChild(element(root, 'p', { className: 'panel-note house-rule' }, instance.note));
+        if (instance.fixed) {
+            fieldset.appendChild(element(root, 'p', { className: 'build-fixed' },
+                `${names(instance.selected)} (set by ${instance.sourceLabel})`));
+            root.appendChild(fieldset);
+            continue;
+        }
+        const chosen = draft.selections[instance.instanceId] || [];
+        for (const option of instance.options) {
+            const control = element(root, 'input', {
+                type: instance.count === 1 ? 'radio' : 'checkbox',
+                name: instance.instanceId, value: option.id
+            });
+            control.checked = chosen.includes(option.id);
+            control.disabled = !option.available && !control.checked;
+            control.addEventListener('change', () => {
+                const current = draft.selections[instance.instanceId] || [];
+                let next;
+                if (instance.count === 1) next = control.checked ? [option.id] : [];
+                else if (control.checked) next = current.length < instance.count ? [...current, option.id] : current;
+                else next = current.filter(id => id !== option.id);
+                if (next.length) draft.selections[instance.instanceId] = next;
+                else delete draft.selections[instance.instanceId];
+                prune(state);
+                rerender();
+            });
+            const label = element(root, 'label', { className: `build-option${option.available ? '' : ' unavailable'}` });
+            label.append(control, element(root, 'span', {}, option.name));
+            if (option.reason) label.appendChild(element(root, 'small', { className: 'option-reason' }, option.reason));
+            fieldset.appendChild(label);
+        }
+        root.appendChild(fieldset);
+    }
+    const deferred = instances.filter(i => i.deferred);
+    if (deferred.length) {
+        root.appendChild(element(root, 'p', { className: 'panel-note build-deferred' },
+            `Chosen later (not yet in the wizard): ${deferred.map(i => `${i.label} (${i.sourceLabel})`).join('; ')}.`));
+    }
+}
+
+function stepRoot(container) {
+    const root = element(container, 'div', { className: 'dnd-build-step' });
+    container.appendChild(root);
+    return root;
+}
+
+function grantSummary(entity) {
+    const groups = {};
+    for (const grant of entity.grants || []) {
+        if (['skill', 'tool', 'feat'].includes(grant.kind)) (groups[grant.kind] ||= []).push(grant.targetId);
+    }
+    const lines = [];
+    if (groups.skill) lines.push(`Skills: ${names(groups.skill)}`);
+    if (groups.tool) lines.push(`Tool: ${names(groups.tool)}`);
+    if (groups.feat) lines.push(`Feat: ${names(groups.feat)}`);
+    return lines;
 }
 
 const identityStep = Object.freeze({
@@ -58,38 +235,143 @@ const identityStep = Object.freeze({
         name.value = draft.name;
         name.addEventListener('input', () => { draft.name = name.value; });
         labeledControl(container, 'Character Name', name);
-        const species = element(container, 'input', { type: 'text', name: 'species', required: 'required' });
-        species.value = draft.species;
-        species.addEventListener('input', () => { draft.species = species.value; });
-        labeledControl(container, 'Race / Species', species);
         const backstory = element(container, 'textarea', { name: 'backstory', rows: '5' });
         backstory.value = draft.backstory;
         backstory.addEventListener('input', () => { draft.backstory = backstory.value; });
         labeledControl(container, 'Backstory', backstory);
     },
     validate(state) {
-        const draft = draftFor(state).identity;
-        if (!draft.name.trim()) return 'Character name is required.';
-        if (!draft.species.trim()) return 'Race / Species is required.';
-        return null;
+        return draftFor(state).identity.name.trim() ? null : 'Character name is required.';
     },
     collect(state) {
         const draft = draftFor(state).identity;
-        return { name: draft.name.trim(), species: draft.species.trim(), backstory: draft.backstory.trim() };
+        return { name: draft.name.trim(), backstory: draft.backstory.trim(), ...collectBuild(state) };
     }
+});
+
+const classSelectionStep = Object.freeze({
+    id: 'system:dnd5e:class-selection', title: 'Class', order: 21,
+    render(container, state) {
+        const draft = draftFor(state);
+        const root = stepRoot(container);
+        const rerender = () => { root.replaceChildren(); draw(); };
+        function draw() {
+            entryCards(root, PACK.classes, draft.classId, 'data-class',
+                cls => [`Hit die d${cls.hitDie} · Saves ${cls.saves.join(', ')}`, `Primary: ${cls.primary.join(', ')}`],
+                cls => { draft.classId = cls.id; prune(state); rerender(); });
+        }
+        draw();
+    },
+    validate(state) { return firstMessage(ownedErrors(state, 'class')); },
+    collect(state) { return collectBuild(state); },
+    ownsSubmissionError: ownsChoice('class')
+});
+
+const backgroundStep = Object.freeze({
+    id: 'system:dnd5e:background', title: 'Background', order: 22,
+    render(container, state) {
+        const draft = draftFor(state);
+        const root = stepRoot(container);
+        const rerender = () => { root.replaceChildren(); draw(); };
+        function setIncreases(values) {
+            draft.increases = values;
+            prune(state);
+            rerender();
+        }
+        function draw() {
+            entryCards(root, PACK.backgrounds, draft.backgroundId, 'data-background',
+                background => [`Abilities: ${background.abilities.join(', ')}`, ...grantSummary(background)],
+                background => {
+                    draft.backgroundId = background.id;
+                    draft.increasePattern = null;
+                    draft.increases = {};
+                    prune(state);
+                    rerender();
+                });
+            const background = byId.get(draft.backgroundId);
+            if (!background) return;
+            const increases = element(root, 'fieldset', { className: 'build-choice', 'data-choice': 'backgroundIncreases' });
+            increases.appendChild(element(root, 'legend', {}, `Ability score increases (${background.name})`));
+            for (const pattern of background.increasePatterns) {
+                const key = pattern.join('-');
+                const radio = element(root, 'input', { type: 'radio', name: 'increase_pattern', value: key });
+                radio.checked = draft.increasePattern === key;
+                radio.addEventListener('change', () => {
+                    draft.increasePattern = key;
+                    setIncreases(key === '1-1-1' ? Object.fromEntries(background.abilities.map(stat => [stat, 1])) : {});
+                });
+                const label = element(root, 'label', { className: 'build-option' });
+                label.append(radio, element(root, 'span', {}, pattern.map(value => `+${value}`).join(' / ')));
+                increases.appendChild(label);
+            }
+            if (draft.increasePattern === '2-1') {
+                const plusTwo = Object.keys(draft.increases).find(stat => draft.increases[stat] === 2) || '';
+                const plusOne = Object.keys(draft.increases).find(stat => draft.increases[stat] === 1) || '';
+                for (const [amount, current, other] of [[2, plusTwo, plusOne], [1, plusOne, plusTwo]]) {
+                    const select = element(root, 'select', { name: `increase_${amount}` });
+                    select.appendChild(element(root, 'option', { value: '' }, 'Choose…'));
+                    for (const stat of background.abilities) {
+                        const option = element(root, 'option', { value: stat }, STAT_FULL[stat] || stat);
+                        option.disabled = stat === other;
+                        select.appendChild(option);
+                    }
+                    select.value = current;
+                    select.addEventListener('change', () => {
+                        const values = {};
+                        const two = amount === 2 ? select.value : plusTwo;
+                        const one = amount === 1 ? select.value : plusOne;
+                        if (two) values[two] = 2;
+                        if (one && one !== two) values[one] = 1;
+                        setIncreases(values);
+                    });
+                    labeledControl(increases, `+${amount} to`, select);
+                }
+            }
+            root.appendChild(increases);
+            renderChoices(root, state, 'background', rerender);
+        }
+        draw();
+    },
+    validate(state) { return firstMessage(ownedErrors(state, 'background').filter(e => e.code !== 'score_cap')); },
+    collect(state) { return collectBuild(state); },
+    ownsSubmissionError: ownsChoice('background')
+});
+
+const speciesStep = Object.freeze({
+    id: 'system:dnd5e:species', title: 'Species', order: 23,
+    render(container, state) {
+        const draft = draftFor(state);
+        const root = stepRoot(container);
+        const rerender = () => { root.replaceChildren(); draw(); };
+        function draw() {
+            entryCards(root, PACK.species, draft.speciesId, 'data-species',
+                species => [`Size: ${species.sizeOptions.join(' or ')} · Speed ${species.speed} ft`, `Traits: ${species.traits.join(', ')}`],
+                species => { draft.speciesId = species.id; prune(state); rerender(); });
+            if (byId.get(draft.speciesId)) renderChoices(root, state, 'species', rerender);
+        }
+        draw();
+    },
+    validate(state) { return firstMessage(ownedErrors(state, 'species')); },
+    collect(state) { return collectBuild(state); },
+    ownsSubmissionError: ownsChoice('species')
 });
 
 const abilityScoresStep = Object.freeze({
     id: 'system:dnd5e:ability-scores', title: 'Assign Stats', order: 30,
     render(container, state) {
-        const assignment = draftFor(state).assignment;
+        const draft = draftFor(state);
+        const assignment = draft.assignment;
         let selectedScore = null;
-        const modifiers = state.abilityScoreModifiers || {};
+        const modifiers = universeModifiers(state);
         const intro = element(container, 'p', {}, 'Choose a value, then choose a stat. Select an assigned stat to return its value.');
         const chips = element(container, 'div', { className: 'array-chips' });
         const grid = element(container, 'div', { className: 'stat-assignment-grid' });
         const chipButtons = new Map();
         const statCards = new Map();
+
+        function signed(value) {
+            return value === 0 ? '' : (value > 0 ? `+${value}` : String(value));
+        }
 
         function refresh() {
             const usedScores = new Set(Object.values(assignment).filter(score => score !== null));
@@ -102,12 +384,14 @@ const abilityScoresStep = Object.freeze({
             }
             for (const [stat, card] of statCards) {
                 const base = assignment[stat];
-                const modifier = Number(modifiers[stat]) || 0;
+                const background = Number(draft.increases[stat]) || 0;
+                const universe = Number(modifiers[stat]) || 0;
                 card.querySelector('.ssc-base').textContent = base === null ? '—' : String(base);
-                const modifierNode = card.querySelector('.ssc-amber-mod');
-                modifierNode.textContent = modifier === 0 ? '' : (modifier > 0 ? `+${modifier}` : String(modifier));
-                modifierNode.classList.toggle('neg', modifier < 0);
-                card.querySelector('.ssc-final').textContent = base === null ? '' : `Final: ${base + modifier}`;
+                card.querySelector('.ssc-bg-mod').textContent = background ? `${signed(background)} background` : '';
+                const universeNode = card.querySelector('.ssc-amber-mod');
+                universeNode.textContent = signed(universe);
+                universeNode.classList.toggle('neg', universe < 0);
+                card.querySelector('.ssc-final').textContent = base === null ? '' : `Final: ${base + background + universe}`;
                 card.classList.toggle('has-value', base !== null);
                 card.classList.toggle('targeted', selectedScore !== null && base === null);
             }
@@ -138,6 +422,7 @@ const abilityScoresStep = Object.freeze({
                 element(container, 'span', { className: 'ssc-mod-row' })
             );
             card.querySelector('.ssc-mod-row').append(
+                element(container, 'span', { className: 'ssc-bg-mod' }),
                 element(container, 'span', { className: 'ssc-amber-mod' }),
                 element(container, 'span', { className: 'ssc-final' })
             );
@@ -160,62 +445,56 @@ const abilityScoresStep = Object.freeze({
         const assignment = draftFor(state).assignment;
         const missing = STAT_KEYS.filter(stat => assignment[stat] === null);
         if (missing.length) return `Assign a value to all six stats. Missing: ${missing.join(', ')}.`;
-        const values = Object.values(assignment);
-        if (new Set(values).size !== STANDARD_ARRAY.length || values.some(value => !STANDARD_ARRAY.includes(value))) {
-            return 'Use each standard-array value exactly once.';
-        }
-        return null;
+        return firstMessage(ownedErrors(state, 'abilities'));
     },
-    collect(state) {
-        const scores = effectiveScores(state, draftFor(state).assignment);
-        return {
-            strength: scores.STR, dexterity: scores.DEX, constitution: scores.CON,
-            intelligence: scores.INT, wisdom: scores.WIS, charisma: scores.CHA
-        };
-    }
+    collect(state) { return collectBuild(state); },
+    ownsSubmissionError: ownsChoice('abilities')
 });
 
-const classSelectionStep = Object.freeze({
-    id: 'system:dnd5e:class-selection', title: 'Class', order: 50,
+function classGateStatus(cls, scores) {
+    if (cls.id === 'Fighter' || cls.id === 'srd:class:fighter') {
+        const pass = scores.STR >= 13 || scores.DEX >= 13;
+        return { pass, warnings: pass ? [] : [`STR or DEX 13 (you have STR ${scores.STR}, DEX ${scores.DEX})`] };
+    }
+    const warnings = Object.entries(cls.minStats || {})
+        .filter(([stat, minimum]) => stat !== '_or_' && scores[stat] < minimum)
+        .map(([stat, minimum]) => `${stat} ${minimum} (you have ${scores[stat]})`);
+    return { pass: warnings.length === 0, warnings };
+}
+
+// Class options (50). TASK-053 shows the chosen class and its suggested
+// minimums against the final scores; TASK-054 adds the class's own choices.
+const classOptionsStep = Object.freeze({
+    id: 'system:dnd5e:class-options', title: 'Class Options', order: 50,
     render(container, state) {
-        const draft = draftFor(state).classSelection;
-        const scores = {
-            STR: state.strength, DEX: state.dexterity, CON: state.constitution,
-            INT: state.intelligence, WIS: state.wisdom, CHA: state.charisma
-        };
-        const grid = element(container, 'div', { className: 'class-card-grid' });
-        for (const cls of CLASSES_5E) {
-            const gate = classGateStatus(cls, scores);
-            const button = element(container, 'button', {
-                type: 'button', className: `class-card${draft.class_type === cls.id ? ' selected' : ''}${gate.pass ? '' : ' soft-warn'}`,
-                'data-class': cls.id
-            });
-            button.appendChild(element(container, 'strong', {}, cls.name));
-            if (!gate.pass) button.appendChild(element(container, 'small', { className: 'cls-warn-msg' }, `Suggested: ${gate.warnings.join(', ')}`));
-            button.addEventListener('click', () => {
-                draft.class_type = cls.id;
-                for (const card of grid.querySelectorAll('.class-card')) card.classList.toggle('selected', card === button);
-            });
-            grid.appendChild(button);
-        }
-        container.appendChild(grid);
-        const level = element(container, 'input', { type: 'number', name: 'level', min: '1', max: '20' });
-        level.value = String(draft.level);
-        level.addEventListener('input', () => { draft.level = Number(level.value); });
-        labeledControl(container, 'Level', level);
+        const draft = draftFor(state);
+        const cls = byId.get(draft.classId);
+        if (!cls) return;
+        const { scores } = evaluate(state);
+        const gate = classGateStatus(cls, scores);
+        const summary = element(container, 'div', { className: `class-card selected${gate.pass ? '' : ' soft-warn'}`, 'data-class': cls.id });
+        summary.appendChild(element(container, 'strong', {}, cls.name));
+        summary.appendChild(element(container, 'small', { className: 'card-detail' }, cls.desc || ''));
+        if (!gate.pass) summary.appendChild(element(container, 'small', { className: 'cls-warn-msg' }, `Suggested: ${gate.warnings.join(', ')}`));
+        container.appendChild(summary);
+        container.appendChild(element(container, 'p', { className: 'panel-note' },
+            'Suggested minimums are advice only. Go Back to choose a different class. Class skills and features are not yet chosen in the wizard.'));
     },
-    validate(state) {
-        const draft = draftFor(state).classSelection;
-        if (!draft.class_type) return 'Please select a class.';
-        if (!Number.isInteger(draft.level) || draft.level < 1 || draft.level > 20) return 'Level must be between 1 and 20.';
-        return null;
-    },
-    collect(state) {
-        const draft = draftFor(state).classSelection;
-        return { class_type: draft.class_type, level: draft.level };
-    }
+    validate() { return null; },
+    collect(state) { return collectBuild(state); }
 });
 
-const steps = Object.freeze([identityStep, abilityScoresStep, classSelectionStep]);
+function deferredFootnote(state) {
+    const evaluation = evaluate(state);
+    const spells = evaluation.instances.filter(instance => instance.deferred).map(instance => instance.label);
+    const parts = ['class skills and features'];
+    if (spells.length) parts.push(`spells (${spells.join('; ')})`);
+    return `Not yet chosen in the wizard: ${parts.join(', and ')}. Add them on the character sheet for now.`;
+}
 
-export { steps, classGateStatus };
+const steps = Object.freeze([
+    identityStep, classSelectionStep, backgroundStep, speciesStep, abilityScoresStep,
+    Object.freeze({ ...classOptionsStep, footnote: deferredFootnote })
+]);
+
+export { steps, classGateStatus, PACK };

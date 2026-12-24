@@ -7,6 +7,7 @@ import { filterWizardPayload, loadWizardModules } from './player-wizard-integrat
 let activeHost = null;
 let activeCampaign = null;
 let activeSystemContent = null;
+let activeUniverseContent = null;
 
 async function currentCampaign() {
     const token = localStorage.getItem('token');
@@ -46,12 +47,14 @@ async function openCreateCharacter() {
     document.getElementById('create-character-modal').classList.add('show');
     try {
         activeCampaign = await currentCampaign();
-        const [{ systemSteps, universeSteps }, shadows, systemContent] = await Promise.all([
+        const [{ systemSteps, universeSteps }, shadows, systemContent, universeContent] = await Promise.all([
             loadWizardModules(activeCampaign),
             activeCampaign.universe_id ? apiFetch('/api/shadows?startingOnly=true') : Promise.resolve([]),
-            apiFetch('/api/system/content/wizard')
+            apiFetch('/api/system/content/wizard'),
+            activeCampaign.universe_id ? apiFetch('/api/universe/content/wizard') : Promise.resolve({})
         ]);
         activeSystemContent = systemContent;
+        activeUniverseContent = universeContent;
         const progress = document.getElementById('wizard-steps');
         const body = document.querySelector('#create-character-modal .wizard-body');
         progress.replaceChildren();
@@ -63,7 +66,8 @@ async function openCreateCharacter() {
             submitButtons: [document.getElementById('wizard-submit-btn'), document.getElementById('wizard-submit-edit-btn')],
             infoPanel: document.getElementById('wizard-info-panel'),
             wizardState: { shadows },
-            filterForReview: wizardState => filterWizardPayload(wizardState, activeCampaign, activeSystemContent),
+            filterForReview: wizardState => filterWizardPayload(wizardState, activeCampaign, activeSystemContent,
+                activeUniverseContent, { forReview: true }),
             onValidationError: message => showToast(message)
         });
         for (const [index, step] of activeHost.steps.entries()) {
@@ -92,7 +96,7 @@ async function wizardSubmit(continueToEdit = false) {
     const buttons = [document.getElementById('wizard-submit-btn'), document.getElementById('wizard-submit-edit-btn')];
     buttons.forEach(button => { button.disabled = true; });
     try {
-        const payload = filterWizardPayload(activeHost.wizardState, activeCampaign, activeSystemContent);
+        const payload = filterWizardPayload(activeHost.wizardState, activeCampaign, activeSystemContent, activeUniverseContent);
         const character = await apiFetch('/api/characters', {
             method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('token')}` },
             body: JSON.stringify(payload)
@@ -101,7 +105,9 @@ async function wizardSubmit(continueToEdit = false) {
         await loadCharacters();
         if (continueToEdit) openEditCharacter(character.id);
     } catch (error) {
-        showToast(`Error: ${error.message}`);
+        // The host returns the player to the step that owns the error and shows it there.
+        if (error.body && activeHost) activeHost.showSubmissionError(error.body);
+        else showToast(`Error: ${error.message}`);
     } finally {
         buttons.forEach(button => { button.disabled = false; });
     }

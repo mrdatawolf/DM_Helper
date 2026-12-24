@@ -20,7 +20,7 @@ Our table plays the 2024 rules of D&D (sometimes called 5.5e), and the character
 1. **Who you are.** A name and a backstory.
 2. **Class.** Your calling and the core of what you can do: fighting, sneaking, healing, casting.
 3. **Background.** What you did before adventuring. It gives your ability score increases, a feat, two skills and a tool.
-4. **Species.** Human, Elf, Dwarf and the rest. It sets your size and speed and gives a few special traits.
+4. **Species.** Human, Elf, Dwarf and the rest. It sets your size and speed and gives a few special traits. You also choose two languages here; everyone knows Common as well.
 5. **Ability scores.** You place the standard array (15, 14, 13, 12, 10, 8) on your six abilities, then your background's increases are added.
 6. **Class choices.** The skills your class lets you pick, plus any level-1 options such as a Fighting Style.
 7. **Spells.** Only if your class or a feat gives you spells.

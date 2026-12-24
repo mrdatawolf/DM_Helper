@@ -10,6 +10,7 @@
  * @property {(container: Element, wizardState: Object) => void} render
  * @property {(wizardState: Object) => (string|null|undefined)} validate
  * @property {(wizardState: Object) => Object} collect
+ * @property {(errorBody: Object, wizardState: Object) => boolean} [ownsSubmissionError]
  */
 
 function assertStep(step) {
@@ -33,7 +34,7 @@ function assertStep(step) {
     )) {
         throw new TypeError(`Wizard step "${step.id}" has an invalid relativeTo declaration.`);
     }
-    for (const method of ['shouldSkip', 'footnote']) {
+    for (const method of ['shouldSkip', 'footnote', 'ownsSubmissionError']) {
         if (step[method] !== undefined && typeof step[method] !== 'function') {
             throw new TypeError(`Wizard step "${step.id}" ${method} must be a function when provided.`);
         }
@@ -269,12 +270,33 @@ function createWizardHost({
         return steps[currentIndex];
     }
 
+    /**
+     * Moves to the first step, in navigation order, that claims a failed
+     * submission's error body (CONTRACT-005), keeping every collected value.
+     * Falls back to the review step when no step claims it.
+     */
+    function showSubmissionError(errorBody) {
+        const body = errorBody && typeof errorBody === 'object' ? errorBody : { error: String(errorBody || '') };
+        let target = steps.length - 1;
+        for (let index = 0; index < steps.length - 1; index += 1) {
+            if (pageSteps(steps[index]).some(pageStep => pageStep.ownsSubmissionError?.(body, wizardState))) {
+                target = index;
+                break;
+            }
+        }
+        currentIndex = target;
+        render();
+        if (body.error) onValidationError(body.error);
+        return steps[currentIndex];
+    }
+
     return {
         steps,
         wizardState,
         render,
         next,
         back,
+        showSubmissionError,
         get currentIndex() { return currentIndex; },
         get currentStep() { return steps[currentIndex]; },
     };

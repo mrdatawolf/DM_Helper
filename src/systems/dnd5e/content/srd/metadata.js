@@ -1,6 +1,6 @@
 module.exports = {
   "id": "srd:pack:5.2.1",
-  "revision": "5.2.1-slice4",
+  "revision": "5.2.1-task053",
   "rulesEdition": "2024",
   "source": {
     "kind": "srd",
@@ -20,6 +20,44 @@ module.exports = {
       ],
       "trigger": "duplicateFixedGrant",
       "choicePolicy": "exclude"
+    },
+    "origin": {
+      "name": "Character Origin",
+      "source": {
+        "kind": "srd",
+        "label": "SRD 5.2.1",
+        "reference": "p. 20 (Choose Languages)"
+      },
+      "grants": [
+        {
+          "id": "srd:grant:origin-language-common",
+          "kind": "language",
+          "targetId": "srd:language:common",
+          "value": null
+        }
+      ],
+      "choices": [
+        {
+          "id": "srd:choice:origin-languages",
+          "label": "Languages",
+          "kind": "language",
+          "count": 2,
+          "optionIds": [
+            "srd:language:common-sign-language",
+            "srd:language:draconic",
+            "srd:language:dwarvish",
+            "srd:language:elvish",
+            "srd:language:giant",
+            "srd:language:gnomish",
+            "srd:language:goblin",
+            "srd:language:halfling",
+            "srd:language:orc"
+          ],
+          "prerequisites": [],
+          "duplicatePolicy": "exclude",
+          "replacementPoolIds": []
+        }
+      ]
     }
   }
 };

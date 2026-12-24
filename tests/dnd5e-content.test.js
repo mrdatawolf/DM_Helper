@@ -542,7 +542,7 @@ test('Evocation Savant and Spell Mastery restrict their resolved spell pools',()
 
 test('slice 4 inventories and every mastery choice resolve without equipment grants', () => {
  const p=assemblePack(), weapons=p.options.filter(o=>o.kind==='weapon');
- assert.equal(p.revision,'5.2.1-slice4'); assert.deepEqual(p.incompleteSlices,[]);
+ assert.equal(p.revision,'5.2.1-task053'); assert.deepEqual(p.incompleteSlices,[]);
  assert.equal(weapons.length,38);
  assert.deepEqual(['Simple','Martial'].flatMap(category=>['Melee','Ranged'].map(weaponType=>
   weapons.filter(w=>w.category===category && w.weaponType===weaponType).length)),[10,4,18,6]);

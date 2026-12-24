@@ -1,0 +1,495 @@
+(function exposeDnd5eBuildRules(root, factory) {
+    const rules = factory();
+    root.Dnd5eBuildRules = rules;
+    if (typeof module === 'object' && module.exports) {
+        module.exports = rules;
+    }
+}(typeof globalThis !== 'undefined' ? globalThis : this, function createDnd5eBuildRules() {
+    // One evaluator for a level-1 D&D build (CONTRACT-004, CONTRACT-005). The
+    // browser wizard runs it to render choices and preview results; the server
+    // runs the same code to validate a submitted `dnd5e_build` and compute
+    // everything it stores. Server results are authoritative.
+    //
+    // TASK-053 scope: class identity and hit points, background, species,
+    // character-origin languages, and the non-spell choices of Origin feats.
+    // Class choices arrive in TASK-054 and every spell choice in TASK-055; until
+    // then those are reported in `deferred`, never silently treated as done.
+
+    const STAT_KEYS = Object.freeze(['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA']);
+    const STANDARD_ARRAY = Object.freeze([15, 14, 13, 12, 10, 8]);
+    const BUILD_KEYS = Object.freeze(['version', 'contentRevision', 'classId', 'backgroundId', 'speciesId',
+        'baseScores', 'backgroundIncreases', 'selections']);
+    const FULL_NAMES = Object.freeze({ STR: 'strength', DEX: 'dexterity', CON: 'constitution',
+        INT: 'intelligence', WIS: 'wisdom', CHA: 'charisma' });
+    const PROFICIENCY_KINDS = new Set(['skill', 'tool']);
+    const DEFERRED_CHOICE_KINDS = new Set(['spell']);
+    const DEFERRED_LATER = Object.freeze([
+        { area: 'class-choices', task: 'TASK-054', note: 'Class skills, features and options are chosen in a later update.' },
+        { area: 'spells', task: 'TASK-055', note: 'Cantrips and spells, including feat and species spells, are chosen in a later update.' }
+    ]);
+
+    const indexes = new WeakMap();
+    function indexFor(pack) {
+        if (!indexes.has(pack)) {
+            const byId = new Map();
+            for (const key of ['classes', 'species', 'backgrounds', 'feats', 'options', 'spells']) {
+                for (const entry of pack[key] || []) byId.set(entry.id, entry);
+            }
+            indexes.set(pack, byId);
+        }
+        return indexes.get(pack);
+    }
+
+    function revisionOf(pack) {
+        const contributions = (pack.contributions || []).map(c => `${c.id}@${c.revision}`);
+        return contributions.length ? `${pack.revision}+${contributions.join('+')}` : pack.revision;
+    }
+
+    function modifier(score) {
+        return Math.floor((score - 10) / 2);
+    }
+
+    function isPlainObject(value) {
+        return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+    }
+
+    function featureText(value) {
+        if (typeof value === 'string') return value;
+        if (isPlainObject(value) && value.feature) {
+            const name = value.feature.charAt(0).toUpperCase() + value.feature.slice(1);
+            return value.range ? `${name} ${value.range} ${value.unit || 'feet'}` : name;
+        }
+        return null;
+    }
+
+    function sheetSkillField(skillId) {
+        return `skill_${skillId.split(':').pop().replace(/-/g, '_')}`;
+    }
+
+    /**
+     * Walks a draft or submitted build. Never throws for player mistakes:
+     * every problem is returned in `errors` as {code, choiceId, message}. A
+     * broken content pack is reported with code `content_error`.
+     */
+    function evaluateBuild(pack, build, { universeModifiers = {} } = {}) {
+        const byId = indexFor(pack);
+        const errors = [];
+        const fail = (code, choiceId, message) => errors.push({ code, choiceId, message });
+        const nameOf = id => byId.get(id)?.name || id;
+
+        const cls = pack.classes.find(entry => entry.id === build.classId);
+        const background = pack.backgrounds.find(entry => entry.id === build.backgroundId);
+        const species = pack.species.find(entry => entry.id === build.speciesId);
+        if (!cls) fail(build.classId ? 'unknown_id' : 'missing_choice', 'classId',
+            build.classId ? `${build.classId} is not a class in this campaign's content.` : 'Choose a class before continuing.');
+        if (!background) fail(build.backgroundId ? 'unknown_id' : 'missing_choice', 'backgroundId',
+            build.backgroundId ? `${build.backgroundId} is not a background in this campaign's content.` : 'Choose a background before continuing.');
+        if (!species) fail(build.speciesId ? 'unknown_id' : 'missing_choice', 'speciesId',
+            build.speciesId ? `${build.speciesId} is not a species in this campaign's content.` : 'Choose a species before continuing.');
+
+        const selections = isPlainObject(build.selections) ? build.selections : {};
+        const consumed = new Set();
+        const owned = { skill: new Map(), tool: new Map(), language: new Map() };
+        const feats = [];
+        const grants = [];
+        const features = [];
+        const instances = [];
+        const pendingGrants = [];
+        let size = null;
+        let speed = null;
+        let speciesCastingAbilityId = null;
+
+        function record(grant, source) {
+            grants.push({ id: grant.id, kind: grant.kind, targetId: grant.targetId ?? null, value: grant.value ?? null, source });
+        }
+
+        function featOwnedBy(featId) {
+            return feats.find(feat => feat.featId === featId);
+        }
+
+        // Applies one fixed grant. Returns a synthesized replacement choice when
+        // a fixed skill/tool duplicates one already owned (house rule, Q4).
+        function applyFixedGrant(grant, source, step, parentKey) {
+            record(grant, source);
+            if (PROFICIENCY_KINDS.has(grant.kind) || grant.kind === 'language') {
+                const map = owned[grant.kind];
+                if (map.has(grant.targetId)) {
+                    const policy = pack.rules?.duplicateProficiency;
+                    if (PROFICIENCY_KINDS.has(grant.kind) && policy?.appliesTo?.includes(grant.kind)) {
+                        return {
+                            id: `replace:${grant.id}`,
+                            label: `Replacement for ${nameOf(grant.targetId)} (house rule)`,
+                            kind: grant.kind, count: 1, houseRule: true,
+                            optionIds: pack.options.filter(o => o.kind === grant.kind).map(o => o.id),
+                            prerequisites: [], duplicatePolicy: 'exclude', replacementPoolIds: [],
+                            note: `${map.get(grant.targetId)} already gives ${nameOf(grant.targetId)}. House rule: choose any other ${grant.kind} instead.`
+                        };
+                    }
+                    return null;
+                }
+                map.set(grant.targetId, source.label);
+            } else if (grant.kind === 'feat') {
+                const feat = byId.get(grant.targetId);
+                if (!feat) { fail('content_error', parentKey, `Content references a missing feat: ${grant.targetId}.`); return null; }
+                const presets = grant.value && grant.value.spellListId ? [grant.value.spellListId] : [];
+                pendingGrants.push({ feat, key: `${parentKey}/${grant.id}`, step, source: { ...source, label: `${source.label} (${feat.name})` }, presets, viaLabel: source.label });
+            } else if (grant.kind === 'feature') {
+                const text = featureText(grant.value);
+                if (text) features.push({ text, source: source.label });
+            } else if (grant.kind === 'speed') {
+                if (Number.isFinite(grant.value)) speed = grant.value;
+            } else if (grant.kind === 'size') {
+                if (typeof grant.value === 'string') size = grant.value;
+            }
+            return null;
+        }
+
+        function addFeat(feat, key, step, source, presets, viaLabel) {
+            const existing = featOwnedBy(feat.id);
+            if (existing && !feat.repeatable) {
+                fail('duplicate', key, `${feat.name} is already granted by ${existing.viaLabel}; choose another option.`);
+                return;
+            }
+            const entry = { featId: feat.id, name: feat.name, description: feat.description || '', viaLabel, key, spellListId: null, castingAbilityId: null };
+            feats.push(entry);
+            const replacements = [];
+            for (const grant of feat.grants || []) {
+                const replacement = applyFixedGrant(grant, source, step, key);
+                if (replacement) replacements.push(replacement);
+            }
+            const context = { feat: entry, presets, localSelected: new Set() };
+            for (const choice of [...replacements, ...(feat.choices || [])]) {
+                processChoice(choice, key, step, source, context);
+            }
+        }
+
+        function evaluatePredicate(predicate, ownedOptionIds) {
+            switch (predicate.kind) {
+                case 'option': return ownedOptionIds.has(predicate.targetId);
+                case 'feat': return Boolean(featOwnedBy(predicate.targetId));
+                case 'level': return 1 >= (predicate.minimum ?? predicate.level ?? 1);
+                case 'proficiency': return owned.skill.has(predicate.targetId) || owned.tool.has(predicate.targetId);
+                case 'all': return predicate.predicates.every(p => evaluatePredicate(p, ownedOptionIds));
+                case 'any': return predicate.predicates.some(p => evaluatePredicate(p, ownedOptionIds));
+                default: return false; // Unsupported at level 1: never treated as satisfied.
+            }
+        }
+
+        const selectedOptionIds = new Set();
+
+        function optionAvailability(choice, optionId, context) {
+            const option = byId.get(optionId);
+            if (!option) return { option: null, available: false, reason: 'Missing from content' };
+            const kind = PROFICIENCY_KINDS.has(choice.kind) || choice.kind === 'language' ? choice.kind
+                : choice.kind === 'proficiency' ? option.kind : null;
+            if (kind && owned[kind]?.has(optionId)) {
+                return { option, available: false, reason: `Already granted by ${owned[kind].get(optionId)}` };
+            }
+            if (choice.kind === 'feat') {
+                const existing = featOwnedBy(optionId);
+                if (existing && !option.repeatable) return { option, available: false, reason: `Already granted by ${existing.viaLabel}` };
+                if ((option.prerequisites || []).some(p => !evaluatePredicate(p, selectedOptionIds))) {
+                    return { option, available: false, reason: 'Prerequisite not met' };
+                }
+            }
+            if (option.kind === 'spell-list' && context.feat) {
+                const feat = byId.get(context.feat.featId);
+                if (feat?.repeatability?.distinctBy === 'spellList') {
+                    const other = feats.find(f => f !== context.feat && f.featId === context.feat.featId && f.spellListId === optionId);
+                    if (other) return { option, available: false, reason: `Already granted by ${other.viaLabel}` };
+                }
+            }
+            return { option, available: true, reason: null };
+        }
+
+        function processChoice(choice, parentKey, step, source, context = {}) {
+            const instanceId = `${parentKey}/${choice.id}`;
+            const label = choice.label || choice.id;
+            const instance = {
+                instanceId, label, kind: choice.kind, count: choice.count, step,
+                sourceLabel: source.label, houseRule: Boolean(choice.houseRule), note: choice.note || null,
+                options: [], selected: [], fixed: false, deferred: false
+            };
+            // Prerequisites inside a feat refer to that feat's own selections
+            // (for example Magic Initiate's spell list), not the whole build's.
+            const scope = context.localSelected || selectedOptionIds;
+            if ((choice.prerequisites || []).some(p => !evaluatePredicate(p, scope))) return;
+            instances.push(instance);
+            if (DEFERRED_CHOICE_KINDS.has(choice.kind)) {
+                instance.deferred = true;
+                return;
+            }
+
+            instance.options = choice.optionIds.map(optionId => {
+                const { option, available, reason } = optionAvailability(choice, optionId, context);
+                return { id: optionId, name: option?.name || optionId, description: option?.description || '', available, reason };
+            });
+            if (instance.options.some(o => o.reason === 'Missing from content')) {
+                fail('content_error', instanceId, `Content for ${label} references options that do not exist; ask the DM to review the content pack.`);
+                return;
+            }
+            const presets = (context.presets || []).filter(id => choice.optionIds.includes(id));
+            let selected;
+            if (presets.length === choice.count) {
+                instance.fixed = true;
+                selected = presets;
+            } else {
+                const available = instance.options.filter(o => o.available);
+                if (available.length < choice.count) {
+                    fail('content_unsatisfiable', instanceId, `Content cannot satisfy ${label}; ask the DM to review the content pack.`);
+                    return;
+                }
+                if (!Object.prototype.hasOwnProperty.call(selections, instanceId)) {
+                    fail('missing_choice', instanceId, `Complete ${label} before continuing.`);
+                    return;
+                }
+                consumed.add(instanceId);
+                selected = selections[instanceId];
+                if (!Array.isArray(selected) || selected.some(id => typeof id !== 'string') ||
+                    new Set(selected).size !== selected.length || selected.length !== choice.count) {
+                    fail('choice_count', instanceId, `Choose exactly ${choice.count} distinct option${choice.count === 1 ? '' : 's'} for ${label}.`);
+                    return;
+                }
+                for (const id of selected) {
+                    const option = instance.options.find(o => o.id === id);
+                    if (!option) { fail('ineligible_option', instanceId, `${nameOf(id)} is not available for ${label}.`); return; }
+                    if (!option.available) {
+                        const code = /^Already granted by/.test(option.reason) ? 'duplicate' : 'ineligible_option';
+                        fail(code, instanceId, code === 'duplicate'
+                            ? `${option.reason}; choose another option.` : `${option.name} is not available for ${label}.`);
+                        return;
+                    }
+                }
+            }
+            instance.selected = [...selected];
+            for (const optionId of selected) {
+                selectedOptionIds.add(optionId);
+                if (context.localSelected) context.localSelected.add(optionId);
+                applySelection(choice, optionId, instanceId, step, source, context);
+            }
+        }
+
+        function applySelection(choice, optionId, instanceId, step, source, context) {
+            const option = byId.get(optionId);
+            const via = { ...source, choiceInstanceId: instanceId };
+            if (option.kind === 'skill' || option.kind === 'tool' || option.kind === 'language') {
+                record({ id: `${instanceId}=${optionId}`, kind: option.kind, targetId: optionId }, via);
+                owned[option.kind].set(optionId, source.label);
+                return;
+            }
+            if (choice.kind === 'feat' && byId.get(optionId) && pack.feats.includes(option)) {
+                record({ id: `${instanceId}=${optionId}`, kind: 'feat', targetId: optionId }, via);
+                addFeat(option, `${instanceId}=${optionId}`, step, { ...source, label: `${source.label} (${option.name})` }, [], `${source.label} (${choice.label || 'choice'})`);
+                return;
+            }
+            if (option.kind === 'size') {
+                size = option.name;
+                record({ id: `${instanceId}=${optionId}`, kind: 'size', targetId: optionId, value: option.name }, via);
+                return;
+            }
+            if (option.kind === 'spell-list' || option.kind === 'ability') {
+                record({ id: `${instanceId}=${optionId}`, kind: 'spellcasting', targetId: optionId }, via);
+                if (context.feat) {
+                    if (option.kind === 'spell-list') context.feat.spellListId = optionId;
+                    else context.feat.castingAbilityId = optionId;
+                } else if (option.kind === 'ability') {
+                    speciesCastingAbilityId = optionId;
+                }
+                return;
+            }
+            // Feature options such as an Elven Lineage or Draconic Ancestry.
+            record({ id: `${instanceId}=${optionId}`, kind: 'feature', targetId: optionId, value: option.name }, via);
+            features.push({ text: `${choice.label}: ${option.name}`, source: source.label });
+            const nestedKey = `${instanceId}=${optionId}`;
+            const replacements = [];
+            for (const grant of option.grants || []) {
+                const replacement = applyFixedGrant(grant, { ...source, label: `${source.label} (${option.name})` }, step, nestedKey);
+                if (replacement) replacements.push(replacement);
+            }
+            for (const nested of [...replacements, ...(option.choices || [])]) processChoice(nested, nestedKey, step, source, context);
+        }
+
+        // Fixed grants first (background, species, origin), then choices in
+        // order, so a choice can exclude anything already owned (Q4).
+        const queue = [];
+        function addSource(entity, key, step, label) {
+            const source = { entityId: entity.id || key, label, step };
+            const replacements = [];
+            for (const grant of entity.grants || []) {
+                const replacement = applyFixedGrant(grant, source, step, key);
+                if (replacement) replacements.push(replacement);
+            }
+            queue.push({ choices: [...replacements, ...(entity.choices || [])], key, step, source });
+        }
+        if (background) addSource(background, background.id, 'background', background.name);
+        if (species) addSource(species, species.id, 'species', species.name);
+        const origin = pack.rules?.origin;
+        if (origin && background && species) addSource({ id: 'srd:rules:origin', ...origin }, 'origin', 'species', origin.name || 'Character Origin');
+
+        // Feats from fixed grants resolve before the species choices that could
+        // otherwise pick the same feat.
+        const fixedFeats = pendingGrants.splice(0);
+        const backgroundQueue = queue.filter(item => item.step === 'background');
+        const speciesQueue = queue.filter(item => item.step === 'species');
+        for (const item of backgroundQueue) item.choices.forEach(choice => processChoice(choice, item.key, item.step, item.source));
+        for (const pending of fixedFeats) addFeat(pending.feat, pending.key, pending.step, pending.source, pending.presets, pending.viaLabel);
+        for (const item of speciesQueue) item.choices.forEach(choice => processChoice(choice, item.key, item.step, item.source));
+        for (const pending of pendingGrants.splice(0)) addFeat(pending.feat, pending.key, pending.step, pending.source, pending.presets, pending.viaLabel);
+
+        for (const key of Object.keys(selections)) {
+            if (!consumed.has(key)) fail('unknown_choice', key, `${key} is not a choice this build offers.`);
+        }
+
+        // Ability scores: base (standard array) + background increases (cap 20,
+        // SRD p. 83), then universe modifiers, which are never clipped (Q2).
+        const base = isPlainObject(build.baseScores) ? build.baseScores : {};
+        const increases = isPlainObject(build.backgroundIncreases) ? build.backgroundIncreases : {};
+        const baseKeys = Object.keys(base);
+        const baseValues = STAT_KEYS.map(stat => base[stat]);
+        const sortedBase = [...baseValues].sort((a, b) => b - a);
+        const scoresAssigned = baseKeys.length === STAT_KEYS.length && STAT_KEYS.every(stat => Number.isInteger(base[stat]));
+        if (!scoresAssigned || sortedBase.some((value, index) => value !== STANDARD_ARRAY[index])) {
+            fail(scoresAssigned ? 'invalid_scores' : 'missing_choice', 'baseScores', 'Use each standard-array value (15, 14, 13, 12, 10, 8) exactly once.');
+        }
+        if (background) {
+            const keys = Object.keys(increases);
+            const pattern = keys.map(stat => increases[stat]).sort((a, b) => b - a);
+            const patternLabel = (background.increasePatterns || []).map(p => p.map(v => `+${v}`).join('/')).join(' or ');
+            if (!keys.length) {
+                fail('missing_choice', 'backgroundIncreases', `Choose ${background.name}'s ability score increases (${patternLabel}).`);
+            } else if (keys.some(stat => !(background.abilities || []).includes(stat)) ||
+                pattern.some(value => !Number.isInteger(value) || value < 1) ||
+                !(background.increasePatterns || []).some(p => p.length === pattern.length && p.every((v, i) => v === pattern[i]))) {
+                fail('invalid_increase', 'backgroundIncreases',
+                    `${background.name}'s increases must be ${patternLabel} among ${(background.abilities || []).join(', ')}.`);
+            } else if (scoresAssigned) {
+                const maximum = background.maximum ?? 20;
+                const over = keys.find(stat => base[stat] + increases[stat] > maximum);
+                if (over) fail('score_cap', 'backgroundIncreases', `A background increase cannot raise ${over} above ${maximum}.`);
+            }
+        }
+
+        const components = {
+            base: Object.fromEntries(STAT_KEYS.map(stat => [stat, Number.isInteger(base[stat]) ? base[stat] : null])),
+            background: Object.fromEntries(STAT_KEYS.map(stat => [stat, Number(increases[stat]) || 0])),
+            universe: Object.fromEntries(STAT_KEYS.map(stat => [stat, Number(universeModifiers[stat]) || 0]))
+        };
+        const scores = Object.fromEntries(STAT_KEYS.map(stat => [stat, components.base[stat] === null ? null
+            : components.base[stat] + components.background[stat] + components.universe[stat]]));
+        if (scoresAssigned) {
+            const outOfRange = STAT_KEYS.find(stat => scores[stat] < 1 || scores[stat] > 30);
+            if (outOfRange) fail('score_range', 'baseScores', `${outOfRange} would be ${scores[outOfRange]}; scores must stay between 1 and 30.`);
+        }
+
+        const deferred = instances.filter(i => i.deferred).map(i => ({ instanceId: i.instanceId, label: i.label, sourceLabel: i.sourceLabel, task: 'TASK-055' }));
+        const result = errors.length ? null : buildResult();
+
+        function buildResult() {
+            const conMod = modifier(scores.CON);
+            const maxHp = Math.max(1, cls.hitDie + conMod);
+            return {
+                contentRevision: revisionOf(pack),
+                classId: cls.id, className: cls.name, hitDie: cls.hitDie,
+                backgroundId: background.id, backgroundName: background.name,
+                speciesId: species.id, speciesName: species.name,
+                size, speed: speed ?? species.speed ?? null,
+                scores, components,
+                skills: [...owned.skill.keys()], tools: [...owned.tool.keys()], languages: [...owned.language.keys()],
+                feats: feats.map(feat => ({ ...feat })),
+                features, grants, speciesCastingAbilityId,
+                selections: Object.fromEntries(instances.filter(i => !i.fixed && !i.deferred && i.selected.length)
+                    .map(i => [i.instanceId, [...i.selected]])),
+                maxHp, hitDice: `1d${cls.hitDie}`, proficiencyBonus: 2,
+                deferred, pendingLater: DEFERRED_LATER
+            };
+        }
+
+        return { instances, errors, result, components, scores, deferred, contentRevision: revisionOf(pack) };
+    }
+
+    /**
+     * Turns a valid evaluation result into the records the server writes.
+     * Names come from content; IDs and provenance go in the build record.
+     */
+    function persistenceFor(pack, result, { actorUserId = null, at = null } = {}) {
+        const byId = indexFor(pack);
+        const names = ids => ids.map(id => byId.get(id)?.name || id);
+        const sheet = {
+            max_hp: result.maxHp, current_hp: result.maxHp,
+            hit_dice_total: result.hitDice, hit_dice_current: result.hitDice,
+            proficiency_bonus: result.proficiencyBonus,
+            tools_proficiency: names(result.tools).join(', ') || null,
+            species_traits: result.features.map(f => f.text).join('\n') || null,
+            feats: result.feats.map(f => f.name).join(', ') || null
+        };
+        if (result.speed !== null) sheet.speed = result.speed;
+        for (const skillId of result.skills) sheet[sheetSkillField(skillId)] = 1;
+        const featRows = result.feats.map(feat => ({
+            feat_name: feat.name,
+            feat_description: feat.description,
+            source: feat.viaLabel,
+            acquired_at_level: 1,
+            content_id: feat.featId,
+            grant_key: feat.key,
+            spell_list_id: feat.spellListId,
+            casting_ability_id: feat.castingAbilityId
+        }));
+        const build = {
+            version: 1,
+            packId: pack.id,
+            contentRevision: result.contentRevision,
+            classId: result.classId, backgroundId: result.backgroundId, speciesId: result.speciesId,
+            baseScores: result.components.base,
+            backgroundIncreases: Object.fromEntries(Object.entries(result.components.background).filter(([, v]) => v)),
+            universeModifiers: result.components.universe,
+            selections: result.selections,
+            size: result.size,
+            languages: result.languages,
+            grants: result.grants,
+            speciesCastingAbilityId: result.speciesCastingAbilityId,
+            deferredChoices: result.deferred,
+            pendingLater: result.pendingLater,
+            history: [{
+                level: 1, event: 'create', classId: result.classId, contentRevision: result.contentRevision,
+                selections: result.selections, hp: { method: 'level1-full-die', result: result.maxHp },
+                actorUserId, at
+            }]
+        };
+        const characterFields = {
+            species: result.speciesName, class_type: result.className, level: 1,
+            background: result.backgroundName, size: result.size,
+            languages: names(result.languages).join(', ') || null
+        };
+        const abilityScores = Object.fromEntries(STAT_KEYS.map(stat => [FULL_NAMES[stat], result.scores[stat]]));
+        return { characterFields, abilityScores, sheet, featRows, build };
+    }
+
+    /**
+     * Drops selections the current build no longer offers, or no longer allows
+     * (for example after the player changes species), so an upstream change
+     * never leaves stale grants behind (CONTRACT-004). Returns a new object.
+     */
+    function pruneSelections(pack, build, options) {
+        let selections = { ...(build.selections || {}) };
+        for (let pass = 0; pass < 10; pass += 1) {
+            const { instances } = evaluateBuild(pack, { ...build, selections }, options);
+            const offered = new Map(instances.filter(i => !i.fixed && !i.deferred).map(i => [i.instanceId, i]));
+            const next = {};
+            for (const [key, value] of Object.entries(selections)) {
+                const instance = offered.get(key);
+                if (!instance || !Array.isArray(value)) continue;
+                const kept = value.filter(id => instance.options.some(o => o.id === id && (o.available || instance.selected.includes(id))));
+                if (kept.length) next[key] = kept;
+            }
+            if (JSON.stringify(next) === JSON.stringify(selections)) return next;
+            selections = next;
+        }
+        return selections;
+    }
+
+    return {
+        pruneSelections,
+        STAT_KEYS, FULL_NAMES, STANDARD_ARRAY, BUILD_KEYS, DEFERRED_LATER,
+        evaluateBuild, persistenceFor, revisionOf, modifier, sheetSkillField
+    };
+}));

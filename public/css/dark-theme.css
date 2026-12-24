@@ -879,6 +879,30 @@ select option {
     color: #7f8c8d !important;
 }
 
+/* D&D build choices (background, species, origin feats) */
+.build-choice {
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.build-choice legend {
+    color: #c9a84c !important;
+}
+
+.dnd-build-step .card-detail,
+.build-deferred {
+    color: #9aabbf !important;
+}
+
+.build-option.unavailable,
+.option-reason {
+    color: #6c7a89 !important;
+}
+
+.ssc-bg-mod {
+    color: #3498db !important;
+}
+
 /* Stat slot cards */
 .stat-slot-card {
     border-color: rgba(255, 255, 255, 0.15) !important;

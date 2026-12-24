@@ -191,6 +191,17 @@ function validatePack(pack) {
             Object.entries(option.speeds).some(([k, v]) => !['walk', 'fly', 'swim', 'climb', 'burrow'].includes(k) ||
                 !Number.isFinite(v) || v < 0))) throw new Error('Invalid beast entry');
     });
+    // Character-origin rules (SRD p. 20): fixed and chosen languages must name language options.
+    const origin = pack.rules?.origin;
+    if (origin) {
+        const isLanguage = id => pack.options.some(o => o.id === id && o.kind === 'language');
+        if (!Array.isArray(origin.grants) || !Array.isArray(origin.choices) ||
+            origin.grants.some(g => g.kind !== 'language' || !isLanguage(g.targetId)) ||
+            origin.choices.some(c => c.kind !== 'language' || !Number.isInteger(c.count) || c.count < 0 ||
+                !Array.isArray(c.optionIds) || c.optionIds.length < c.count || !c.optionIds.every(isLanguage))) {
+            throw new Error('Invalid origin rules');
+        }
+    }
     return pack;
 }
 function assemblePack(contribution = {}) {

@@ -12,6 +12,9 @@ const { getSystemForCampaign } = require('../../systems/registry');
 const { getUniverseForCampaign, hydrateCharacterForCampaign } = require('../../universes/registry');
 const { writeProfile, readProfile } = require('../../capabilities/profile');
 const { profileFromScores, editPercentile, DND_ABILITY_KEYS } = require('../../systems/dnd5e/capability-projection');
+const {
+    SubmissionError, checkStructuredFields, rejectStructuredFields, resolveStructuredFields
+} = require('../../systems/submission');
 
 router.use(authenticate, requireCampaignMembership);
 router.use('/:id', requireCampaignCharacter);
@@ -84,9 +87,100 @@ router.get('/:id', asyncHandler((req, res) => {
     });
 }));
 
+function sendSubmissionError(res, error) {
+    if (!(error instanceof SubmissionError)) throw error;
+    return res.status(error.status).json(error.toBody());
+}
+
+// Flat universe fields as the universe's extension document stores them.
+function universeAttributesFromBody(body) {
+    const {
+        order_chaos_value = 50, pattern_imprint = null, pattern_type = null,
+        logrus_imprint = null, blood_purity = 'None', trump_artist = 0, broken_imprint = 0,
+        amber_flaws = null, amber_traits = null, shadow_origin_id = null
+    } = body;
+    return {
+        shadow_origin_id: shadow_origin_id || null,
+        blood_purity, order_chaos_value,
+        pattern_imprint: pattern_imprint ? 1 : 0, pattern_type,
+        logrus_imprint: logrus_imprint ? 1 : 0,
+        logrus_mastery_level: { Basic: 1, Advanced: 2, Master: 3 }[logrus_imprint] ?? 0,
+        trump_artist: trump_artist ? 1 : 0, broken_imprint: broken_imprint ? 1 : 0,
+        amber_flaws: amber_flaws ? JSON.stringify(amber_flaws) : null,
+        amber_traits: amber_traits ? JSON.stringify(amber_traits) : null
+    };
+}
+
+// Creation from structured fields (CONTRACT-005): the server resolves the
+// build, computes every derived value and writes it all in one transaction.
+function createFromStructuredFields(req, res, db, system, universe, found) {
+    const body = req.body;
+    if (typeof body.name !== 'string' || !body.name.trim()) {
+        return res.status(400).json({ error: 'Name is required', code: 'missing_field', field: 'name' });
+    }
+    let resolved;
+    try {
+        resolved = resolveStructuredFields(found, {
+            db, body, system, universe, userId: req.user.userId, at: new Date().toISOString()
+        });
+    } catch (error) {
+        return sendSubmissionError(res, error);
+    }
+    const [systemResult] = Object.values(resolved.systemResults);
+    const { characterFields, abilityScores, sheet, featRows, build } = systemResult;
+
+    const characterId = db.transaction(() => {
+        const result = db.prepare(`
+            INSERT INTO characters (
+                name, player_name, species, class_type, level, background, size, languages,
+                strength, dexterity, constitution, intelligence, wisdom, charisma,
+                backstory, character_notes, user_id
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `).run(
+            body.name.trim(), body.player_name ?? null, characterFields.species, characterFields.class_type,
+            characterFields.level, characterFields.background, characterFields.size, characterFields.languages,
+            ...DND_ABILITY_KEYS.map(key => percentileFromScore(abilityScores[key])),
+            body.backstory ?? null, body.character_notes ?? null, req.user.userId
+        );
+        const id = result.lastInsertRowid;
+        writeProfile(db, id, profileFromScores(abilityScores));
+        db.prepare('INSERT INTO campaign_characters (campaign_id, character_id) VALUES (?, ?)').run(req.campaign.id, id);
+        db.prepare('INSERT INTO claim_point_pools (character_id, total_points, spent_points, campaign_id) VALUES (?, 10, 0, ?)')
+            .run(id, req.campaign.id);
+        const document = system.sheet.createDocument(sheet);
+        document.feats = featRows.map((row, index) => ({ id: index + 1, character_id: Number(id), ...row }));
+        document.build = build;
+        system.sheet.writeDocument(db, id, document);
+        if (universe) {
+            const universeDocument = universe.character.createDocument(universeAttributesFromBody(body));
+            const universeResult = Object.values(resolved.universeResults)[0];
+            if (universeResult?.documentBuild) universeDocument.build = universeResult.documentBuild;
+            universe.character.writeDocument(db, id, universeDocument);
+        }
+        return id;
+    })();
+
+    const created = hydrateCharacterForCampaign(db, req.campaign.id, system.sheet.hydrateSheet(
+        db, db.prepare('SELECT * FROM characters WHERE id = ?').get(characterId), system));
+    return res.status(201).json(created);
+}
+
 // Create new character
 router.post('/', asyncHandler((req, res) => {
     const db = getDatabase();
+    const activeSystem = getSystemForCampaign(db, req.campaign.id);
+    const activeUniverse = getUniverseForCampaign(db, req.campaign.id);
+    let structured;
+    try {
+        structured = checkStructuredFields(req.body, activeSystem, activeUniverse);
+    } catch (error) {
+        return sendSubmissionError(res, error);
+    }
+    if (structured.system.length || structured.universe.length) {
+        return createFromStructuredFields(req, res, db, activeSystem, activeUniverse, structured);
+    }
+
+    // Flat-field creation, unchanged from before CONTRACT-005.
     const {
         name, player_name = null, race, species, class_type, level = 1,
         strength = 10, dexterity = 10, constitution = 10,
@@ -178,6 +272,11 @@ router.put('/:id', asyncHandler((req, res) => {
         return res.status(403).json({ error: 'You do not have permission to edit this character' });
     }
 
+    try {
+        rejectStructuredFields(req.body);
+    } catch (error) {
+        return sendSubmissionError(res, error);
+    }
     const system = getSystemForCampaign(db, req.campaign.id);
     const universe = getUniverseForCampaign(db, req.campaign.id);
     const systemUpdates = Object.fromEntries(Object.entries(req.body)

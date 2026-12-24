@@ -4,6 +4,7 @@ const { DND5E_CHARACTER_COLUMNS } = require('../../database/migrations/014-chara
 const { mutateDocument, readDocument, writeDocument } = require('../extension-data');
 const { readProfile } = require('../../capabilities/profile');
 const { projectPercentiles } = require('./capability-projection');
+const build = require('./build');
 
 const ZERO_FIELDS = DND5E_CHARACTER_COLUMNS.filter(field =>
     field.startsWith('skill_') || field.startsWith('save_') ||
@@ -59,7 +60,13 @@ module.exports = Object.freeze({
     namespace: 'system:dnd5e',
     content: Object.freeze({
         wizard: require('./content/player-wizard-data'),
+        wizardPack: build.wizardPack,
         guidePath: path.join(__dirname, 'content', 'PLAYER_GUIDE.md')
+    }),
+    // Structured creation fields (CONTRACT-005). The build's rules live in
+    // CONTRACT-004; build.js resolves it against the campaign's content pack.
+    submission: Object.freeze({
+        [build.FIELD]: Object.freeze({ resolve: build.resolve, derivedFields: build.DERIVED_FIELDS })
     }),
     sheet: Object.freeze({
         read: 'character_extension_data',

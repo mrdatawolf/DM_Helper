@@ -23,7 +23,10 @@ router.get('/guide', (req, res) => {
 
 router.get('/wizard', (req, res) => {
     const universe = activeUniverse(req, res);
-    if (universe) res.json(universe.content.wizard);
+    if (universe) {
+        const fields = Object.keys(universe.submission || {});
+        res.json({ ...universe.content.wizard, submission: { fields, derivedFields: [] } });
+    }
 });
 
 module.exports = router;

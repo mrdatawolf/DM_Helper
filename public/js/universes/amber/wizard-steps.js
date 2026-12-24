@@ -1,3 +1,9 @@
+import '../../amber-ability-modifiers.js';
+
+// The modifier rules are shared with the server's amber_build resolver
+// (CONTRACT-005), so the preview and the stored result cannot differ.
+const { calculateAbilityScoreModifiers, SHIFTABLE_IMPRINTS } = globalThis.AmberAbilityModifiers;
+
 const [systemContentResponse, universeContentResponse] = await Promise.all([
     fetch('/api/system/content/wizard'),
     fetch('/api/universe/content/wizard')
@@ -61,34 +67,6 @@ function radioGroup(container, name, choices, selected, onChange) {
     }
     container.appendChild(group);
     return group;
-}
-
-function calculateAbilityScoreModifiers(attributes) {
-    const modifiers = Object.fromEntries(STAT_KEYS.map(stat => [stat, 0]));
-    if (attributes.orderChaos >= 75) { modifiers.INT += 1; modifiers.WIS += 1; }
-    else if (attributes.orderChaos <= 25) { modifiers.STR += 1; modifiers.DEX += 1; }
-
-    switch (attributes.imprint) {
-        case 'None':
-            if (attributes.noneBonus) modifiers[attributes.noneBonus] += 1;
-            break;
-        case 'FirstPattern': modifiers.WIS += 2; modifiers.CON += 1; break;
-        case 'CorwinPattern': modifiers.INT += 2; modifiers.CHA += 1; break;
-        case 'LogrusBasic': modifiers.CON += 1; break;
-        case 'LogrusAdvanced':
-            modifiers.CON += 1; modifiers.STR += 1; modifiers.INT -= 1; modifiers.WIS -= 1;
-            if (attributes.penaltyShift) { modifiers.INT += 1; modifiers[attributes.penaltyShift] -= 1; }
-            break;
-        case 'LogrusMaster':
-            modifiers.CON += 1; modifiers.STR += 1; modifiers.CHA += 1;
-            modifiers.INT -= 2; modifiers.WIS -= 1;
-            if (attributes.penaltyShift) { modifiers.INT += 1; modifiers[attributes.penaltyShift] -= 1; }
-            break;
-    }
-    if (attributes.bloodPurity === 'None') modifiers.STR += 1;
-    else if (attributes.bloodPurity === 'Half') modifiers.CHA += 1;
-    else if (attributes.bloodPurity === 'Pure') modifiers.WIS += 1;
-    return modifiers;
 }
 
 function effectiveScores(state) {
@@ -272,13 +250,23 @@ const amberAttributesStep = Object.freeze({
         const draft = draftFor(state).attributes;
         const logrus = { LogrusBasic: 'Basic', LogrusAdvanced: 'Advanced', LogrusMaster: 'Master' }[draft.imprint] || null;
         const pattern = ['FirstPattern', 'CorwinPattern'].includes(draft.imprint);
-        state.abilityScoreModifiers = calculateAbilityScoreModifiers(draft);
+        const shift = SHIFTABLE_IMPRINTS.includes(draft.imprint) && draft.penaltyShift ? draft.penaltyShift : null;
+        const noImprintBonus = draft.imprint === 'None' ? draft.noneBonus : null;
+        state.abilityScoreModifiers = calculateAbilityScoreModifiers({ ...draft, noneBonus: noImprintBonus, penaltyShift: shift });
         return {
             order_chaos_value: draft.orderChaos, blood_purity: draft.bloodPurity,
             pattern_imprint: pattern ? 1 : 0,
             pattern_type: pattern ? (draft.imprint === 'FirstPattern' ? 'Pattern' : 'Argent Refrain') : null,
-            logrus_imprint: logrus, broken_imprint: draft.brokenImprint ? 1 : 0
+            logrus_imprint: logrus, broken_imprint: draft.brokenImprint ? 1 : 0,
+            // The private choices the flat fields cannot carry, validated by the server.
+            amber_build: {
+                version: 1, noImprintBonus, penaltyShift: shift,
+                penaltyJustification: shift ? draft.penaltyJustification.trim() : null
+            }
         };
+    },
+    ownsSubmissionError(errorBody) {
+        return errorBody?.field === 'amber_build';
     }
 });
 
@@ -339,7 +327,7 @@ const flawsTraitsStep = Object.freeze({
 
 const classAdvisoryStep = Object.freeze({
     id: 'universe:amber:class-advisory', title: 'Amber Class Guidance', order: 49,
-    relativeTo: Object.freeze({ step: 'system:dnd5e:class-selection', position: 'before' }),
+    relativeTo: Object.freeze({ step: 'system:dnd5e:class-options', position: 'before' }),
     info: Object.freeze({
         title: 'Guidance Only',
         flavor: 'This read-only step offers class guidance based on the choices you have already made. There are no controls to complete here.'

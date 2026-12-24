@@ -53,7 +53,8 @@ test('a route error with no status set still defaults to 500', async () => {
     // any shadow returns a clean 404 via an explicit route check, not a
     // thrown error, so instead confirm the default via a route that throws
     // from a genuine unhandled condition: an unbindable SQL parameter type
-    // on a real authenticated write.
+    // on a real authenticated write. (An array, not an object: since
+    // CONTRACT-005 an undeclared object field is a clean 400 before any write.)
     const reg = await fetch(`${base}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -64,7 +65,7 @@ test('a route error with no status set still defaults to 500', async () => {
     const res = await fetch(`${base}/api/characters`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ name: 'X', species: 'Y', class_type: 'Z', level: { bad: 'type' } })
+        body: JSON.stringify({ name: 'X', species: 'Y', class_type: 'Z', level: ['bad', 'type'] })
     });
     const body = await res.json();
 
