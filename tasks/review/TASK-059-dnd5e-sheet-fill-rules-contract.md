@@ -1,7 +1,7 @@
 # TASK-059: Rules for filling the D&D 5E character sheet (contract)
 
 Owner role: Contract Designer
-Assigned agent:
+Assigned agent: Claude
 Proposed by: Claude with Patrick
 Proposed date: 2026-12-23
 Approved by: Patrick
@@ -86,12 +86,12 @@ generic later. The current D&D sheet code is in `public/js/dnd-full-sheet.js`,
 
 ## Acceptance criteria
 
-- Every form field in the PDF is in the contract, with a source and format.
-- Each computed field has its formula, checked against the filled Shorven
+- [x] Every form field in the PDF is in the contract, with a source and format.
+- [x] Each computed field has its formula, checked against the filled Shorven
   sample (for example WIS 17 gives +3, Perception +5 with proficiency +2,
   passive Perception 15).
-- System and universe fields are clearly separated.
-- Patrick approves the contract.
+- [x] System and universe fields are clearly separated.
+- [ ] Patrick approves the contract.
 
 ## Validation requirements
 
@@ -112,4 +112,10 @@ None.
 
 ## Implementation handoff
 
-Not started.
+Drafted `docs/contracts/CONTRACT-006-dnd5e-character-sheet.md` (Status: Proposed).
+
+- I read the field list from the PDF's own form objects: 199 named fields (190 text, 9 checkboxes). I also used the printed text and the field positions. The positions show that `checkbox_68` is Inspiration, 69/71/73 are death-save successes and 70/72/74 are failures.
+- Each field is mapped to stored character, sheet, content or universe data, or marked as computed or hand-entered, with format rules F1–F6, rules R1–R5 and hand-entry rules O1–O3.
+- The computed fields are checked against the Shorven sample. They all match, except four disagreements listed as D1–D4: three masteries where the Ranger gets two, no prepared spells, skills no SRD background explains, and "Short Sword".
+- Open questions Q1–Q12 need Patrick's answers. Several (conditions, ammo, free casts used, Argent Refrain) would need a new stored field.
+
