@@ -29,6 +29,7 @@ const sessionNoteRoutes = require('./routes/session-notes');
 const combatRoutes = require('./routes/combats');
 const universeContentRoutes = require('./routes/universe-content');
 const systemContentRoutes = require('./routes/system-content');
+const publicGuideRoutes = require('./routes/public-guides');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -82,6 +83,7 @@ app.use('/api/session-notes', sessionNoteRoutes);
 app.use('/api/combats', combatRoutes);
 app.use('/api/universe/content', universeContentRoutes);
 app.use('/api/system/content', systemContentRoutes);
+app.use('/api/public/guides', publicGuideRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

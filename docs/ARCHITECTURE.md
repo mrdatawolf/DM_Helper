@@ -103,6 +103,15 @@ production-grade SaaS tenant hardening are outside this architecture's scope.
    and re-renders the affected DOM sections via HTML-string templating
    functions.
 
+## Public player guides
+
+`GET /api/public/guides` lists `{ kind, id, name }` for system and universe
+plugins with `content.guidePath`. `GET /api/public/guides/:kind/:id` serves
+that registered file as markdown, returning 404 for unknown guides. These
+read-only routes require no authentication and never resolve request values
+as file paths. The guide page uses this picker when campaign guide requests
+return 401 or 403; successful campaign guide rendering remains system first.
+
 ## Trust boundaries
 
 - The browser is untrusted; all authorization decisions are enforced
