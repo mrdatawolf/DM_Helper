@@ -31,7 +31,7 @@ function checkEnvelope(value, pack) {
         if (!rules.BUILD_KEYS.includes(key)) throw invalid(`${FIELD}.${key} is not a recognised field.`, 'unknown_key', key);
     }
     for (const key of rules.BUILD_KEYS) {
-        if (!Object.hasOwn(value, key)) throw invalid(`${FIELD}.${key} is required.`, 'invalid_shape', key);
+        if (key !== 'skillAdjustments' && !Object.hasOwn(value, key)) throw invalid(`${FIELD}.${key} is required.`, 'invalid_shape', key);
     }
     if (value.version !== 1) throw invalid(`${FIELD}.version must be 1.`, 'invalid_shape', 'version');
     if (value.contentRevision !== rules.revisionOf(pack)) {

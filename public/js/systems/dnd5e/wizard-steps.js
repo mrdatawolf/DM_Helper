@@ -28,7 +28,9 @@ function draftFor(state) {
             classId: '', backgroundId: '', speciesId: '',
             increasePattern: null, increases: {},
             assignment: Object.fromEntries(STAT_KEYS.map(stat => [stat, null])),
-            selections: {}
+            selections: {},
+            skillAdjustments: { add: [], remove: [] },
+            adjustmentNotice: null
         });
     }
     return drafts.get(state);
@@ -44,7 +46,9 @@ function currentBuild(draft) {
     return {
         version: 1, contentRevision: PACK.contentRevision,
         classId: draft.classId, backgroundId: draft.backgroundId, speciesId: draft.speciesId,
-        baseScores, backgroundIncreases: { ...draft.increases }, selections: draft.selections
+        baseScores, backgroundIncreases: { ...draft.increases }, selections: draft.selections,
+        ...(draft.skillAdjustments.add.length || draft.skillAdjustments.remove.length
+            ? { skillAdjustments: draft.skillAdjustments } : {})
     };
 }
 
@@ -85,7 +89,7 @@ const STEP_KEYS = Object.freeze({
     background: ['backgroundId', 'backgroundIncreases'],
     species: ['speciesId'],
     abilities: ['baseScores'],
-    'class-options': [],
+    'class-options': ['skillAdjustments'],
     spells: []
 });
 
@@ -205,12 +209,55 @@ function renderChoices(root, state, step, rerender) {
             fieldset.appendChild(label);
         }
         root.appendChild(fieldset);
+        if (step === 'class-options' && instance.kind === 'skill') renderAdjustSkills(root, state, rerender);
     }
     const deferred = instances.filter(i => i.deferred);
     if (deferred.length) {
         root.appendChild(element(root, 'p', { className: 'panel-note build-deferred' },
             `Chosen later (not yet in the wizard): ${deferred.map(i => `${i.label} (${i.sourceLabel})`).join('; ')}.`));
     }
+}
+
+/** Native checkboxes keep the house rule usable with keyboard and touch. */
+function renderAdjustSkills(root, state, rerender) {
+    const draft = draftFor(state);
+    const evaluation = evaluate(state);
+    const suggested = new Set(evaluation.suggestedSkills);
+    const adjusted = new Set(evaluation.adjustedSkills);
+    const fieldset = element(root, 'fieldset', { className: 'build-choice skill-adjustments' });
+    fieldset.appendChild(element(root, 'legend', {}, 'Adjust skills (house rule)'));
+    fieldset.appendChild(element(root, 'p', { className: 'panel-note' },
+        'Choose your normal skills first, then tick any skills to add or untick any to drop. There is no limit. Expertise needs a ticked skill.'));
+    fieldset.appendChild(element(root, 'p', { className: 'panel-note', 'data-suggested-skills': '' },
+        `Rules suggested: ${names([...suggested]) || 'none yet'}.`));
+    if (draft.adjustmentNotice) fieldset.appendChild(element(root, 'p', { role: 'status' }, draft.adjustmentNotice));
+    const grid = element(root, 'div', { className: 'skill-adjustments-grid' });
+    for (const skill of PACK.options.filter(option => option.kind === 'skill')) {
+        const control = element(root, 'input', { type: 'checkbox', name: 'skillAdjustments', value: skill.id });
+        control.checked = adjusted.has(skill.id);
+        const marker = draft.skillAdjustments.add.includes(skill.id) ? ' (added by hand)'
+            : draft.skillAdjustments.remove.includes(skill.id) ? ' (dropped by hand)' : '';
+        const label = element(root, 'label', { className: 'skill-adjustment-option' });
+        label.append(control, element(root, 'span', {}, skill.name + marker));
+        control.addEventListener('change', () => {
+            const before = evaluate(state).instances.filter(i => i.kind === 'expertise');
+            draft.skillAdjustments.add = draft.skillAdjustments.add.filter(id => id !== skill.id);
+            draft.skillAdjustments.remove = draft.skillAdjustments.remove.filter(id => id !== skill.id);
+            if (control.checked !== suggested.has(skill.id)) {
+                draft.skillAdjustments[control.checked ? 'add' : 'remove'].push(skill.id);
+            }
+            prune(state);
+            const cleared = before.some(i => i.selected.some(id => !(draft.selections[i.instanceId] || []).includes(id)));
+            draft.adjustmentNotice = cleared
+                ? 'An Expertise selection was cleared because its skill was dropped. Choose another proficient skill for Expertise.' : null;
+            rerender();
+            // Re-rendering must not lose the keyboard user's place.
+            [...root.querySelectorAll('input[name="skillAdjustments"]')].find(input => input.value === skill.id)?.focus();
+        });
+        grid.appendChild(label);
+    }
+    fieldset.appendChild(grid);
+    root.appendChild(fieldset);
 }
 
 function stepRoot(container) {
@@ -496,7 +543,13 @@ const classOptionsStep = Object.freeze({
     },
     validate(state) { return firstMessage(ownedErrors(state, 'class-options')); },
     collect(state) { return collectBuild(state); },
-    ownsSubmissionError: ownsChoice('class-options')
+    ownsSubmissionError: ownsChoice('class-options'),
+    footnote(state) {
+        const evaluation = evaluate(state);
+        const adjustments = draftFor(state).skillAdjustments;
+        return `Final skills: ${names(evaluation.result?.skills || evaluation.adjustedSkills) || 'none'}. ` +
+            `Skill adjustments (house rule) — added: ${names(adjustments.add) || 'none'}; dropped: ${names(adjustments.remove) || 'none'}.`;
+    }
 });
 
 function hasSpellChoices(state) {

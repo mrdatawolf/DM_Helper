@@ -28,6 +28,7 @@ function envelopeOf(build) {
         classId: build.classId, backgroundId: build.backgroundId, speciesId: build.speciesId,
         baseScores: build.baseScores, backgroundIncreases: build.backgroundIncreases || {},
         selections: build.selections || {},
+        ...(Object.hasOwn(build, 'skillAdjustments') ? { skillAdjustments: build.skillAdjustments } : {}),
         levels: (build.levels || []).map(level => ({ selections: level.selections }))
     };
 }

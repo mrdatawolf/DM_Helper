@@ -301,3 +301,33 @@ test('flat-field creation without a build still works as before', async () => {
     assert.strictEqual(res.body.max_hp, 12);
     assert.strictEqual(extension(res.body.id, 'system:dnd5e').build, undefined);
 });
+
+// TASK-066: these requests use the same resolved campaign build as creation above.
+test('player and DM creation store freely adjusted skills, including species and feat skills', async () => {
+    const skillAdjustments = { add: ['srd:skill:survival'], remove: ['srd:skill:arcana', 'srd:skill:perception', 'srd:skill:stealth'] };
+    for (const [token, extra] of [[homebrew.token, {}], [player.token, { ...amberFlat, amber_build: { version: 1, noImprintBonus: 'INT', penaltyShift: null, penaltyJustification: null } }]]) {
+        const created = await api('POST', '/api/characters', {
+            token, body: { name: 'Adjusted skills', ...extra, dnd5e_build: build({ skillAdjustments }) }
+        });
+        assert.equal(created.status, 201, JSON.stringify(created.body));
+        const stored = extension(created.body.id, 'system:dnd5e');
+        assert.deepEqual(stored.build.skillAdjustments, skillAdjustments);
+        assert.equal(stored.sheet.skill_survival, 1);
+        for (const field of ['skill_arcana', 'skill_perception', 'skill_stealth']) assert.equal(Number(stored.sheet[field]) || 0, 0);
+    }
+});
+
+test('invalid skill adjustments return 400 without writing character, extension or campaign records', async () => {
+    const snapshot = () => ['characters', 'character_extension_data', 'campaign_characters', 'claim_point_pools']
+        .map(table => db.prepare(`SELECT * FROM ${table}`).all());
+    const before = snapshot();
+    for (const skillAdjustments of [null, [], {}, { add: [], remove: 'stealth' },
+        { add: ['srd:tool:dice'], remove: [] }, { add: ['srd:skill:unknown'], remove: [] },
+        { add: ['srd:skill:survival', 'srd:skill:survival'], remove: [] },
+        { add: [], remove: ['srd:skill:stealth', 'srd:skill:stealth'] },
+        { add: ['srd:skill:survival'], remove: ['srd:skill:survival'] }]) {
+        await rejected(homebrew.token, { name: 'Invalid adjustments', dnd5e_build: build({ skillAdjustments }) },
+            { field: 'dnd5e_build', choiceId: 'skillAdjustments' });
+        assert.deepEqual(snapshot(), before);
+    }
+});

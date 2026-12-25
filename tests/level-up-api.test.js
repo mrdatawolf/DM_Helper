@@ -510,3 +510,73 @@ test('conditions CRUD, validation, isolation and owner/DM permissions', async ()
     assert.equal((await api('POST', route, { token: dm.token, body: { name: 'DM effect' } })).status, 201);
     assert.equal((await api('PUT', `${route}/${own.body.id}`, { token: dm.token, body: { condition_id: 'srd:condition:blinded' } })).status, 200);
 });
+
+// TASK-066: Save & Level Up uses these same create/context/advance requests.
+test('player-owned adjusted Rogue survives creation and advancement by owner and DM', async () => {
+    const registered = await api('POST', '/api/auth/register', { body: { username: 'skill-owner', password: 'testpass123' } });
+    assert.equal(registered.status, 201);
+    const campaignId = dm.campaign?.id ?? dm.id;
+    db.prepare('INSERT INTO campaign_members (campaign_id, user_id, role) VALUES (?, ?, ?)').run(campaignId, registered.body.user.id, 'player');
+    const switched = await api('POST', '/api/auth/campaigns/switch', {
+        token: registered.body.token, body: { campaign_id: campaignId }
+    });
+    assert.equal(switched.status, 200);
+    const token = switched.body.token;
+    const build = { ...fighterBuild(), classId: 'srd:class:rogue', selections: {},
+        skillAdjustments: { add: ['srd:skill:arcana'], remove: ['srd:skill:athletics'] } };
+    build.selections['srd:class:rogue/srd:choice:rogue-1-expertise'] = ['srd:expertise:arcana', 'srd:expertise:intimidation'];
+    for (let pass = 0; pass < 30; pass++) {
+        const evaluated = rules.evaluateBuild(pack, build);
+        const missing = evaluated.errors.find(e => e.code === 'missing_choice');
+        if (!missing) { assert.deepEqual(evaluated.errors, []); break; }
+        const choice = evaluated.instances.find(i => i.instanceId === missing.choiceId);
+        build.selections[choice.instanceId] = choice.options.filter(o => o.available).slice(0, choice.count).map(o => o.id);
+    }
+    const beforeInvalidCreate = db.prepare('SELECT * FROM character_extension_data').all();
+    const characterCount = db.prepare('SELECT COUNT(*) AS n FROM characters').get().n;
+    const droppedExpertise = structuredClone(build);
+    droppedExpertise.skillAdjustments.remove.push('srd:skill:intimidation');
+    const invalidCreate = await api('POST', '/api/characters', { token, body: { name: 'Invalid Expertise', dnd5e_build: droppedExpertise } });
+    assert.equal(invalidCreate.status, 400, JSON.stringify(invalidCreate.body));
+    assert.equal(invalidCreate.body.choiceId, 'srd:class:rogue/srd:choice:rogue-1-expertise');
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM characters').get().n, characterCount);
+    assert.deepEqual(db.prepare('SELECT * FROM character_extension_data').all(), beforeInvalidCreate);
+    const created = await api('POST', '/api/characters', { token, body: { name: 'Adjusted Rogue', dnd5e_build: build } });
+    assert.equal(created.status, 201, JSON.stringify(created.body));
+    const id = created.body.id;
+    assert.equal(document(id).sheet.skill_arcana, 2);
+    assert.equal(Number(document(id).sheet.skill_athletics) || 0, 0);
+    const beforeInvalid = document(id);
+    const invalid = await api('POST', `/api/characters/${id}/level-up`, { token, body: {
+        version: 1, expectedLevel: 1, contentRevision: revision, selections: {},
+        skillAdjustments: { add: ['srd:skill:athletics'], remove: [] }
+    } });
+    assert.equal(invalid.status, 400, 'level-up cannot redefine level-1 adjustments');
+    assert.deepEqual(document(id), beforeInvalid);
+    const levels = [];
+    for (const actor of [token, dm.token]) {
+        const context = await api('GET', `/api/characters/${id}/level-up`, { token: actor });
+        assert.equal(context.status, 200);
+        assert.deepEqual(context.body.build.skillAdjustments, build.skillAdjustments);
+        const advanced = await levelUpOnce(actor, id);
+        levels.push({ selections: advanced.selections });
+        assert.equal(document(id).sheet.skill_arcana, 2);
+        assert.equal(Number(document(id).sheet.skill_athletics) || 0, 0);
+        assert.deepEqual(document(id).build.skillAdjustments, build.skillAdjustments);
+    }
+    const replay = rules.persistenceFor(pack, rules.evaluateBuild(pack, { ...build, levels }).result);
+    assert.deepEqual(document(id).build.expertise, replay.build.expertise);
+    assert.equal(document(id).sheet.max_hp, replay.sheet.max_hp);
+});
+
+test('a recorded build predating skillAdjustments still levels up', async () => {
+    const created = await api('POST', '/api/characters', { token: dm.token, body: { name: 'Old recorded build', dnd5e_build: fighterBuild() } });
+    assert.equal(created.status, 201);
+    const id = created.body.id;
+    const stored = document(id);
+    delete stored.build.skillAdjustments;
+    db.prepare("UPDATE character_extension_data SET data = ? WHERE character_id = ? AND namespace = 'system:dnd5e'").run(JSON.stringify(stored), id);
+    const advanced = await levelUpOnce(dm.token, id);
+    assert.equal(advanced.character.level, 2);
+    assert.equal(document(id).sheet.skill_athletics, 1);
+});

@@ -19,7 +19,7 @@
     const STAT_KEYS = Object.freeze(['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA']);
     const STANDARD_ARRAY = Object.freeze([15, 14, 13, 12, 10, 8]);
     const BUILD_KEYS = Object.freeze(['version', 'contentRevision', 'classId', 'backgroundId', 'speciesId',
-        'baseScores', 'backgroundIncreases', 'selections']);
+        'baseScores', 'backgroundIncreases', 'selections', 'skillAdjustments']);
     const FULL_NAMES = Object.freeze({ STR: 'strength', DEX: 'dexterity', CON: 'constitution',
         INT: 'intelligence', WIS: 'wisdom', CHA: 'charisma' });
     const PROFICIENCY_KINDS = new Set(['skill', 'tool']);
@@ -86,6 +86,24 @@
         // level-1 choices: its class, level and what its sheet already has,
         // confirmed once by the player or DM (CONTRACT-004 Q5).
         const seed = isPlainObject(build.seed) ? build.seed : null;
+        const skillAdjustments = { add: [], remove: [] };
+        if (Object.hasOwn(build, 'skillAdjustments')) {
+            const value = build.skillAdjustments;
+            if (!isPlainObject(value) || Object.keys(value).some(key => !['add', 'remove'].includes(key)) ||
+                !Array.isArray(value.add) || !Array.isArray(value.remove)) {
+                fail('invalid_shape', 'skillAdjustments', 'Skill adjustments must contain add and remove lists of skill IDs.');
+            } else {
+                const ids = [...value.add, ...value.remove];
+                if (ids.some(id => typeof id !== 'string' || byId.get(id)?.kind !== 'skill')) {
+                    fail('unknown_id', 'skillAdjustments', 'Skill adjustments may contain only skill option IDs.');
+                } else if (new Set(ids).size !== ids.length) {
+                    fail('duplicate', 'skillAdjustments', 'Each skill may appear only once, in either add or remove.');
+                } else {
+                    skillAdjustments.add = [...value.add];
+                    skillAdjustments.remove = [...value.remove];
+                }
+            }
+        }
         const cls = pack.classes.find(entry => entry.id === build.classId);
         const background = seed ? null : pack.backgrounds.find(entry => entry.id === build.backgroundId);
         const species = seed ? null : pack.species.find(entry => entry.id === build.speciesId);
@@ -131,6 +149,34 @@
         // grants keep their source identity) but not within one.
         const knownSpells = [];
         const spellQueue = [];
+        const afterSkills = [];
+        let skillsAdjusted = Boolean(seed);
+        let suggestedSkills = [];
+        let adjustedSkills = [];
+
+        function skillPredicate(predicate) {
+            return (predicate.kind === 'proficiency' && byId.get(predicate.targetId)?.kind === 'skill') ||
+                (predicate.predicates || []).some(skillPredicate);
+        }
+
+        function adjustSkills() {
+            suggestedSkills = [...owned.skill.keys()];
+            // Seeds already represent a confirmed sheet, not a level-1 result.
+            if (!seed) {
+                for (const id of skillAdjustments.remove) {
+                    owned.skill.delete(id);
+                    expertise.delete(id);
+                }
+                for (const id of skillAdjustments.add) {
+                    if (owned.skill.has(id)) continue;
+                    owned.skill.set(id, 'Adjusted by hand');
+                    record({ id: `skillAdjustments/add/${id}`, kind: 'skill', targetId: id },
+                        { entityId: 'skillAdjustments', label: 'Adjusted by hand', step: 'class-options' });
+                }
+            }
+            adjustedSkills = [...owned.skill.keys()];
+            skillsAdjusted = true;
+        }
 
         function record(grant, source) {
             grants.push({ id: grant.id, kind: grant.kind, targetId: grant.targetId ?? null, value: grant.value ?? null, source });
@@ -387,6 +433,15 @@
         }
 
         function processChoice(choice, parentKey, step, source, context = {}) {
+            // Normal proficiency choices keep their original order and pools.
+            // Skill-dependent choices wait for every level-1 source, including feats.
+            const needsSkills = choice.kind === 'expertise' ||
+                (choice.prerequisites || []).some(skillPredicate) ||
+                (choice.optionIds || []).some(id => (byId.get(id)?.prerequisites || []).some(skillPredicate));
+            if (!skillsAdjusted && needsSkills) {
+                afterSkills.push({ choice, parentKey, step, source, context });
+                return;
+            }
             const instanceId = `${parentKey}/${choice.id}`;
             const label = choice.label || choice.id;
             // A "total" choice states how many you have at this level; only the
@@ -436,9 +491,9 @@
                 selected = presets;
             } else {
                 const available = instance.options.filter(o => o.available);
-                // Picks from the spellbook or known cantrips depend on an
-                // earlier choice, so too few options means "choose that first".
-                const dependent = choice.fromSpellbook || choice.fromKnownSpells;
+                // These pools depend on earlier choices or skill adjustments,
+                // so too few options is player input, not broken content.
+                const dependent = choice.fromSpellbook || choice.fromKnownSpells || needsSkills;
                 if (available.length < choice.count && !dependent) {
                     fail('content_unsatisfiable', instanceId, `Content cannot satisfy ${label}; ask the DM to review the content pack.`);
                     return;
@@ -694,6 +749,9 @@
         }
         for (const pending of pendingGrants.splice(0)) addFeat(pending.feat, pending.key, pending.step, pending.source, pending.presets, pending.viaLabel);
 
+        adjustSkills();
+        for (const item of afterSkills) processChoice(item.choice, item.parentKey, item.step, item.source, item.context);
+
         // Spells last: the class's own choices first (spellbook, then prepared,
         // then cantrips), then class options, feats and species in the order met.
         processSpellQueue();
@@ -809,6 +867,7 @@
                 speciesId: species?.id ?? null, speciesName: species?.name ?? null,
                 size, speed: speed ?? species?.speed ?? null,
                 seeded: Boolean(seed),
+                skillAdjustments,
                 scores, components,
                 skills: [...owned.skill.keys()], tools: [...owned.tool.keys()], languages: [...owned.language.keys()],
                 saves: [...owned.save], armor: [...owned.armor], weapons: [...weaponProficiencies],
@@ -825,7 +884,7 @@
             };
         }
 
-        return { instances, errors, result, components, scores, deferred, contentRevision: revisionOf(pack) };
+        return { instances, errors, result, components, scores, deferred, suggestedSkills, adjustedSkills, contentRevision: revisionOf(pack) };
     }
 
     /**
@@ -911,6 +970,7 @@
             backgroundIncreases: Object.fromEntries(Object.entries(result.components.background).filter(([, v]) => v)),
             universeModifiers: result.components.universe,
             selections: result.selections,
+            skillAdjustments: result.skillAdjustments,
             size: result.size,
             languages: result.languages,
             masteries: result.masteries || [],

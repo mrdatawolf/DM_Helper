@@ -3,7 +3,8 @@
 Status: Approved
 Approved by: Patrick
 Approved date: 2026-12-19
-Related tasks: TASK-051; TASK-052 through TASK-056
+Amended: 2026-12-24, Patrick approved skill adjustments (TASK-066)
+Related tasks: TASK-051; TASK-052 through TASK-056; TASK-066
 Related decisions: ADR-008 (Accepted), ADR-005, ADR-006
 Related contracts: CONTRACT-005 (supersedes CONTRACT-002, retired 2026-12-23), CONTRACT-003
 
@@ -166,6 +167,8 @@ background or species. Back navigation cannot apply a modifier twice.
 
 ### Generic choices and duplicates (Q4)
 
+After normal choices, apply [Skill adjustments (house rule)](#skill-adjustments-house-rule).
+
 A choice is `{id, label, kind, count, optionIds, prerequisites,
 duplicatePolicy, replacementPoolIds}`. Count is an exact nonnegative integer;
 resolved content supplies any level-dependent count. Select exactly N distinct
@@ -182,6 +185,30 @@ skill or feat for a duplicate. Q4 must resolve unsatisfiable duplicate cases.
 For repeatable feats validate each instance's prerequisites and distinctness
 constraints. Spell grants retain source identity when the same spell is granted
 by multiple sources with different abilities or uses.
+
+### Skill adjustments (house rule)
+
+The class, background, species and feats suggest a character's skills. The player
+or DM may then adjust them freely, under a **house rule** labelled as such in the
+UI.
+
+- The build envelope may carry `skillAdjustments: {add: [], remove: []}`, two
+  lists of skill option IDs. It is optional; a missing value means no adjustments,
+  so builds stored before this change stay valid.
+- The normal choices are made first, unchanged. The adjustments then apply to the
+  level-1 result: `remove` takes away proficiency, whatever granted it, and `add`
+  gives it. There is no limit on either.
+- An added skill the character already has, or a removed one they do not have,
+  has no effect and is not an error. The same skill in both lists, a repeated ID,
+  or an ID that is not a skill is rejected with status 400.
+- Added skills count as proficiencies for later choices, such as Expertise and
+  prerequisites. A removed skill cannot take Expertise.
+- Adjustments never create, remove or refill another choice. In particular,
+  dropping a skill does not offer a replacement, and adding one does not make a
+  class choice unavailable.
+- The build record stores the adjustments, and level-up replays them.
+  Provenance for an added skill is "Adjusted by hand".
+- The review page lists the final skills and says which were added or dropped.
 
 ### Persistence mapping
 

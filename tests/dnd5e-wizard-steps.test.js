@@ -272,3 +272,71 @@ test('a server error on a choice routes the player to the step that owns it', as
     assert.strictEqual(host.showSubmissionError({ error: 'Server error' }).id, 'host:review');
     assert.ok(host.wizardState.dnd5e_build.selections[`${HUMAN}/srd:choice:human-skillful`], 'collected values are kept');
 });
+
+// TASK-066: exercise the actual controls, draft pruning, collection and review.
+test('Adjust skills preserves normal Rogue choices, restores focus, and repairs dropped Expertise', async () => {
+    const { steps } = await dnd5eModule;
+    const dom = new JSDOM('<main></main>');
+    const { window } = dom;
+    const document = window.document;
+    const mount = document.querySelector('main');
+    const state = {};
+    const step = suffix => steps.find(s => s.id === `system:dnd5e:${suffix}`);
+    const render = suffix => { mount.replaceChildren(); step(suffix).render(mount, state); };
+    render('class-selection'); click(window, document.querySelector('[data-class="srd:class:rogue"]'));
+    render('background'); click(window, document.querySelector('[data-background="srd:background:criminal"]'));
+    render('species'); click(window, document.querySelector('[data-species="srd:species:dwarf"]'));
+    render('class-options');
+    const skills = 'srd:class:rogue/srd:choice:rogue-skill-proficiencies';
+    for (const id of ['acrobatics', 'deception', 'insight', 'investigation']) choose(window, document, skills, `srd:skill:${id}`);
+    const adjustment = id => [...document.querySelectorAll('input[name="skillAdjustments"]')].find(c => c.value === `srd:skill:${id}`);
+    assert.equal(document.querySelectorAll('input[name="skillAdjustments"]').length, 18);
+    assert.equal(adjustment('stealth').checked, true);
+    assert.equal(adjustment('arcana').checked, false);
+    adjustment('arcana').click();
+    assert.equal(document.activeElement, adjustment('arcana'), 'focus survives rerender for keyboard use');
+    const expertise = 'srd:class:rogue/srd:choice:rogue-1-expertise';
+    choose(window, document, expertise, 'srd:expertise:arcana');
+    choose(window, document, expertise, 'srd:expertise:stealth');
+    adjustment('stealth').click();
+    assert.match(document.querySelector('[role="status"]').textContent, /Expertise selection was cleared.*Choose another/);
+    const collected = step('class-options').collect(state).dnd5e_build;
+    assert.deepEqual(collected.skillAdjustments, { add: ['srd:skill:arcana'], remove: ['srd:skill:stealth'] });
+    assert.deepEqual(collected.selections[expertise], ['srd:expertise:arcana']);
+    assert.equal(collected.selections[skills].length, 4, 'dropping skills does not change the class count');
+    assert.equal([...document.querySelectorAll('input')].find(c => c.name === expertise && c.value === 'srd:expertise:stealth').disabled, true);
+    choose(window, document, expertise, 'srd:expertise:acrobatics');
+    assert.equal(step('class-options').collect(state).dnd5e_build.selections[expertise].length, 2);
+    assert.match(step('class-options').footnote(state), /Final skills:.*Arcana.*added: Arcana; dropped: Stealth/s);
+    // Every upstream identity change keeps the person's adjustments.
+    for (const [suffix, selector] of [
+        ['class-selection', '[data-class="srd:class:ranger"]'],
+        ['background', '[data-background="srd:background:soldier"]'],
+        ['species', '[data-species="srd:species:orc"]']
+    ]) {
+        render(suffix); click(window, document.querySelector(selector));
+        assert.deepEqual(step(suffix).collect(state).dnd5e_build.skillAdjustments, collected.skillAdjustments);
+    }
+});
+
+test('review shows final skills and adjustments as escaped text', async () => {
+    const { createWizardHost } = await hostModule;
+    const dnd5e = await dnd5eModule;
+    const dom = new JSDOM('<main></main>');
+    const host = createWizardHost({ systemSteps: dnd5e.steps, container: dom.window.document.querySelector('main') });
+    humanSageWizardRun(dom.window, dom.window.document, host);
+    host.back(); host.back();
+    const adjustment = [...dom.window.document.querySelectorAll('input[name="skillAdjustments"]')].find(c => c.value === 'srd:skill:survival');
+    adjustment.click();
+    assert.equal(host.next().advanced, true);
+    assert.equal(host.next().advanced, true);
+    assert.match(dom.window.document.querySelector('.wizard-review-notes').textContent, /Final skills:.*Survival.*added: Survival/s);
+    const option = pack.options.find(o => o.id === 'srd:skill:survival');
+    const oldName = option.name;
+    try {
+        option.name = '<img src=x onerror=alert(1)>';
+        host.back(); host.back();
+        assert.ok(dom.window.document.querySelector('.skill-adjustments').textContent.includes(option.name));
+        assert.equal(dom.window.document.querySelector('.skill-adjustments img'), null);
+    } finally { option.name = oldName; }
+});

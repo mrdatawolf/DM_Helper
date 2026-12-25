@@ -2190,3 +2190,12 @@ header {
     }
 }
 
+
+/* TASK-066: wrap between skill labels, never squeeze labels into letter columns. */
+.skill-adjustments { min-inline-size: 0; max-width: 100%; box-sizing: border-box; }
+.skill-adjustments legend { max-width: 100%; white-space: normal; }
+.skill-adjustments-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 8px 16px; }
+.skill-adjustment-option { display: flex; align-items: baseline; gap: 8px; min-width: 0; cursor: pointer; }
+.skill-adjustment-option input { flex: 0 0 auto; width: auto; margin: 0; accent-color: var(--accent); }
+.skill-adjustment-option span { white-space: normal; word-break: normal; overflow-wrap: normal; }
+.skill-adjustment-option:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }

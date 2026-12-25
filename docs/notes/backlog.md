@@ -15,9 +15,7 @@ character's home world (`shadow_origin_id`) is **not** automatically appearing
 as a known world — it should be visible to the player without needing a
 session visit entry.
 
-Check: `loadVisitedShadows()` in `public/js/player/player-shadows.js`, the
-`/api/shadows/character/:id/visited` route in `src/routes/shadows.js`, and how
-`shadow_origin_id` is handled vs. `current_shadow_id`.
+Investigated 2026-12-24; scoped as TASK-067 (Known Shadows tab).
 
 ## Lore / character notes to potentially build out
 

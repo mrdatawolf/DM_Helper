@@ -196,6 +196,7 @@ These are our table's choices, not official rules.
 
 - **Standard array only.** For now everyone uses 15, 14, 13, 12, 10, 8. Point buy and rolling may come later.
 - **Fixed hit points.** Everyone takes the fixed value per level; no rolling.
+- **Adjust skills.** On Class Options, finish the normal skill choices, then use **Adjust skills (house rule)** to add any skill or drop any suggested skill, with no limit or approval step. Players and DMs both have the last word. Expertise can use an added skill; dropping a skill clears its Expertise pick so you can choose another. Review shows the final skills and adjustments, which are kept when leveling up. A skill gained at a later level can still be gained even if you dropped it at level 1.
 - **Duplicate skills.** If your background or species gives you a skill or tool you already have, pick any other skill (or tool) instead. Class skill picks skip ones you already have. The official rules don't say what happens here.
 - **Leveling is on the honor system.** You can level your own character when you've earned it, and the DM can too. No approval step.
 - **Setting bonuses can exceed 20.** D&D's own increases stop at 20, but a campaign setting's bonuses (such as Amber's) are added on top and can take a score higher.
