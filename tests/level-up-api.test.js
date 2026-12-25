@@ -281,10 +281,11 @@ test('only the owner or a DM can level a character up', async () => {
     const id = created.body.id;
     db.prepare('INSERT INTO campaign_members (campaign_id, user_id, role) VALUES (?, ?, ?)').run(dm.campaign?.id ?? dm.id, other.user.id, 'player');
     const login = await api('POST', '/api/auth/login', { body: { username: 'bystander', password: 'testpass123' } });
-    const switched = await api('POST', '/api/auth/switch-campaign', { token: login.body.token, body: { campaign_id: dm.campaign?.id ?? dm.id } });
-    const token = switched.body?.token || login.body.token;
+    const switched = await api('POST', '/api/auth/campaigns/switch', { token: login.body.token, body: { campaign_id: dm.campaign?.id ?? dm.id } });
+    assert.strictEqual(switched.status, 200);
+    const token = switched.body.token;
     const res = await api('GET', `/api/characters/${id}/level-up`, { token });
-    assert.ok([403, 404].includes(res.status), `blocked (${res.status})`);
+    assert.strictEqual(res.status, 403);
 });
 
 // The browser panel (public/js/systems/dnd5e/level-up-panel.js), against the
@@ -433,4 +434,79 @@ test('equipping armor changes AC; a typed AC wins until it is cleared (TASK-061)
     assert.strictEqual(listed.body.find(row => row.id === id).ac.value, base, 'lists show the same AC as the sheet');
     assert.strictEqual((await api('PUT', `/api/characters/${id}`, { token, body: { armor_class: 'high' } })).status, 400);
     assert.strictEqual((await api('PUT', `/api/characters/${id}/gear/${mail.body.id}`, { token, body: { ac_bonus: 1.5 } })).status, 400);
+});
+
+// TASK-065: conditions persist in the D&D document without affecting play values.
+test('conditions CRUD, validation, isolation and owner/DM permissions', async () => {
+    const campaignId = dm.campaign?.id ?? dm.id;
+    const login = await api('POST', '/api/auth/login', { body: { username: 'bystander', password: 'testpass123' } });
+    const switched = await api('POST', '/api/auth/campaigns/switch', { token: login.body.token, body: { campaign_id: campaignId } });
+    assert.equal(switched.status, 200);
+    const ownerToken = switched.body.token;
+    const created = await api('POST', '/api/characters', { token: ownerToken, body: { name: 'Conditions owner', dnd5e_build: fighterBuild() } });
+    assert.equal(created.status, 201);
+    const id = created.body.id;
+    const route = `/api/characters/${id}/conditions`;
+    // Simulate an existing pre-TASK-065 document with no conditions key.
+    const old = document(id); delete old.conditions;
+    db.prepare("UPDATE character_extension_data SET data = ? WHERE character_id = ? AND namespace = 'system:dnd5e'").run(JSON.stringify(old), id);
+    const snapshot = document(id);
+    const combatants = db.prepare('SELECT * FROM combatants').all();
+    const core = db.prepare('SELECT * FROM characters WHERE id = ?').get(id);
+    const before = await api('GET', `/api/characters/${id}/sheet`, { token: ownerToken });
+    assert.deepEqual(before.body.lists.conditions, []);
+    assert.deepEqual((await api('GET', `/api/characters/${id}`, { token: ownerToken })).body.conditions, []);
+    const post = body => api('POST', route, { token: ownerToken, body });
+    for (const body of [
+        {}, { name: '  ' }, { name: 7 }, { condition_id: 'not-in-pack' },
+        { condition_id: 'srd:weapon:longsword' }, { name: 'Other', level: 1 },
+        { name: 'Other', effect: {} }, { name: 'Other', until: [] },
+        ...[undefined, null, 0, 7, 1.5, '2', true].map(level => ({ condition_id: 'srd:condition:exhaustion', level }))
+    ]) {
+        assert.equal((await post(body)).status, 400, JSON.stringify(body));
+        assert.deepEqual(document(id), snapshot, 'invalid input writes nothing');
+    }
+    const poisoned = await post({ condition_id: 'srd:condition:poisoned', name: 'forged name', until: 'Save ends (CON 13)' });
+    assert.equal(poisoned.status, 201); assert.equal(poisoned.body.name, 'Poisoned');
+    assert.equal((await post({ condition_id: 'srd:condition:poisoned', until: 'Another source' })).status, 201);
+    const own = await post({ name: '<Blessing>', effect: '<effect>', until: '<until>' });
+    assert.equal(own.status, 201);
+    const exhausted = await post({ condition_id: 'srd:condition:exhaustion', level: 1 });
+    assert.equal(exhausted.status, 201);
+    assert.equal((await post({ condition_id: 'srd:condition:exhaustion', level: 2 })).status, 400);
+    assert.equal((await api('PUT', `${route}/${own.body.id}`, { token: ownerToken, body: { condition_id: 'srd:condition:exhaustion', level: 3 } })).status, 400);
+    const raised = await api('PUT', `${route}/${exhausted.body.id}`, { token: dm.token, body: { level: 6 } });
+    assert.equal(raised.status, 200); assert.equal(raised.body.level, 6);
+    assert.equal((await api('PUT', `${route}/${exhausted.body.id}`, { token: dm.token, body: { level: 7 } })).status, 400);
+    const patched = await api('PUT', `${route}/${own.body.id}`, { token: ownerToken, body: { effect: 'Changed effect' } });
+    assert.equal(patched.status, 200); assert.equal(patched.body.until, '<until>');
+    const after = await api('GET', `/api/characters/${id}/sheet`, { token: ownerToken });
+    assert.equal(after.body.lists.conditions.length, 4);
+    assert.equal(after.body.fields.condition_0_0, 'Poisoned');
+    assert.equal(after.body.fields.condition_0_1, pack.options.find(o => o.id === 'srd:condition:poisoned').summary);
+    assert.equal(after.body.fields.condition_1_2, 'Another source');
+    assert.equal(after.body.lists.conditions[3].name, 'Exhaustion 6');
+    assert.equal(after.body.conditionOptions.length, 15);
+    const exclude = fields => Object.fromEntries(Object.entries(fields).filter(([key]) => !key.startsWith('condition_')));
+    assert.deepEqual(exclude(after.body.fields), exclude(before.body.fields));
+    const saved = document(id); delete saved.conditions;
+    assert.deepEqual(saved, snapshot);
+    assert.deepEqual(db.prepare('SELECT * FROM combatants').all(), combatants);
+    assert.deepEqual(db.prepare('SELECT * FROM characters WHERE id = ?').get(id), core);
+    assert.equal((await api('GET', '/api/characters', { token: ownerToken })).body.find(c => c.id === id).conditions.length, 4);
+    // A different campaign member is forbidden on all three mutation routes.
+    const bystander = await api('POST', '/api/auth/register', { body: { username: 'condition-bystander', password: 'testpass123' } });
+    db.prepare('INSERT INTO campaign_members (campaign_id, user_id, role) VALUES (?, ?, ?)').run(campaignId, bystander.body.user.id, 'player');
+    const otherSession = await api('POST', '/api/auth/campaigns/switch', { token: bystander.body.token, body: { campaign_id: campaignId } });
+    assert.equal(otherSession.status, 200);
+    for (const [method, path] of [['POST', route], ['PUT', `${route}/${own.body.id}`], ['DELETE', `${route}/${own.body.id}`]]) {
+        assert.equal((await api(method, path, { token: otherSession.body.token, body: { name: 'No' } })).status, 403);
+    }
+    assert.equal((await api('POST', route, { body: { name: 'No auth' } })).status, 401);
+    for (const method of ['PUT', 'DELETE']) assert.equal((await api(method, `${route}/999999`, { token: ownerToken, body: { name: 'Missing' } })).status, 404);
+    assert.equal((await api('DELETE', `${route}/${poisoned.body.id}`, { token: dm.token })).status, 200);
+    assert.equal((await api('DELETE', `${route}/${exhausted.body.id}`, { token: ownerToken })).status, 200);
+    assert.equal((await post({ condition_id: 'srd:condition:exhaustion', level: 2 })).status, 201);
+    assert.equal((await api('POST', route, { token: dm.token, body: { name: 'DM effect' } })).status, 201);
+    assert.equal((await api('PUT', `${route}/${own.body.id}`, { token: dm.token, body: { condition_id: 'srd:condition:blinded' } })).status, 200);
 });

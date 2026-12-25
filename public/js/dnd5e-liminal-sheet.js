@@ -41,6 +41,16 @@
         .liminal-sheet .ls-manual { font-size: 11px; color: #9a5b00; }
         .liminal-sheet .ls-track { position: relative; height: 12px; border-radius: 6px; background: linear-gradient(90deg, #c0392b, #9b8ab4, #2e86c1); margin: 6px 0; }
         .liminal-sheet .ls-track span { position: absolute; top: -4px; width: 4px; height: 20px; background: #111; border-radius: 2px; }
+        .liminal-sheet .condition-form { margin-top: 10px; display: grid; gap: 8px; }
+        .liminal-sheet .condition-form label { display: grid; gap: 3px; }
+        .liminal-sheet .condition-form [hidden] { display: none; }
+        .liminal-sheet .condition-form input, .liminal-sheet .condition-form select,
+        .liminal-sheet .condition-form textarea { box-sizing: border-box; width: 100%; min-width: 0; }
+        .liminal-sheet [data-list="conditions"] table { table-layout: fixed; }
+        .liminal-sheet [data-list="conditions"] th,
+        .liminal-sheet [data-list="conditions"] td { overflow-wrap: break-word; }
+        .liminal-sheet .ls-condition-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+        .liminal-sheet .ls-condition-actions button { white-space: nowrap; }
         .liminal-sheet .ls-actions { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
     </style>`;
 
@@ -108,10 +118,15 @@
                 : `<div class="ls-field"><span class="ls-label">Death saves</span><span class="ls-value">✓ ${deathSaves} ✗ ${deathFails}</span></div>`}
             </div>${acNotes}</section>`;
 
-        const conditions = `<section class="ls-box"><h3>Conditions &amp; ongoing effects</h3>
-            <table><thead><tr><th>Condition</th><th>Effect</th><th>Interval / end</th></tr></thead>
-            <tbody><tr><td>&nbsp;</td><td></td><td></td></tr><tr><td>&nbsp;</td><td></td><td></td></tr></tbody></table>
-            <p class="ls-note">Conditions are not tracked in the app yet.</p></section>`;
+        const conditions = `<section class="ls-box" data-list="conditions"><h3>Conditions &amp; ongoing effects</h3>
+            <table><colgroup><col style="width: 7.5em"><col style="width: 30%"><col></colgroup>
+            <thead><tr><th>Condition</th><th>Effect</th><th>Interval / end</th></tr></thead>
+            <tbody>${(l.conditions || []).map(row => `<tr data-list-id="${escapeHtml(row.id)}">
+                <td>${escapeHtml(row.name)}${editable ? `<div class="ls-condition-actions">${rowButtons()}</div>` : ''}</td>
+                <td>${escapeHtml(row.effect)}</td><td>${escapeHtml(row.until)}</td></tr>`).join('')
+                || '<tr><td colspan="3" class="ls-note">No conditions.</td></tr>'}</tbody></table>
+            ${editable ? '<button type="button" data-list-action="add">Add condition</button><div data-condition-form></div>' : ''}
+            <p class="ls-note">Conditions are shown only; they do not change sheet values. Encounter tracker conditions are separate.</p></section>`;
 
         const weapons = `<section class="ls-box" data-list="weapons"><h3>Weapons &amp; attacks</h3>
             <table><thead><tr><th>Weapon</th><th>Hit</th><th>Damage</th><th>Mastery</th>${editable ? '<th></th>' : ''}</tr></thead><tbody>

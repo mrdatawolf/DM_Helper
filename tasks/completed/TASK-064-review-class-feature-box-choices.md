@@ -36,7 +36,7 @@ Open a level-1 character of each class on the new sheet and compare.
 ## Acceptance criteria
 
 - [ ] Each class's box has been looked at.
-- [ ] Keep or change is recorded for each.
+- [x] Keep or change is recorded for each.
 
 ## Validation requirements
 
@@ -52,4 +52,6 @@ None.
 
 ## Implementation handoff
 
-Not started.
+Patrick, 2026-12-24: keep all 12 choices for now. Patrick could not look at the
+sheets yet, so the first criterion stays open. Any class whose box turns out wrong
+becomes its own task.

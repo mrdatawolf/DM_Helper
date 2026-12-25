@@ -44,8 +44,11 @@ router.get('/:id/sheet', asyncHandler((req, res) => {
     const universe = getUniverseForCampaign(db, req.campaign.id);
     const character = hydrateCharacterForCampaign(db, req.campaign.id, system.sheet.hydrateCharacter(db, row, system));
     const document = system.sheet.readDocument(db, row.id);
-    const filled = fillSheet({ character, document, pack: packFor(universe), universe: universeData(db, universe, row.id) });
-    res.json({ character, ...filled });
+    const pack = packFor(universe);
+    const filled = fillSheet({ character, document, pack, universe: universeData(db, universe, row.id) });
+    res.json({ character, ...filled, conditionOptions: pack.options
+        .filter(option => option.kind === 'condition')
+        .map(({ id, name, summary }) => ({ id, name, summary })) });
 }));
 
 module.exports = router;

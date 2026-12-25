@@ -330,6 +330,7 @@ router.delete('/:id', asyncHandler((req, res) => {
 // patterns (e.g. `/:id/gear`) resolving exactly as they did when this was
 // one file.
 router.use(require('./gear'));
+router.use(require('./conditions'));
 router.use(require('./powers'));
 router.use(require('./familiars'));
 router.use(require('./weapons'));

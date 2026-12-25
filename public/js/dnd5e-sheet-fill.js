@@ -249,9 +249,21 @@
         ['checkbox_69', 'checkbox_71', 'checkbox_73'].forEach((name, index) => { fields[name] = index < successes; });
         ['checkbox_70', 'checkbox_72', 'checkbox_74'].forEach((name, index) => { fields[name] = index < failures; });
 
-        // Conditions: not stored yet (decision Q3).
-        lists.conditions = [];
-        for (let row = 0; row < 2; row += 1) for (let column = 0; column < 3; column += 1) fields[`condition_${row}_${column}`] = '';
+        // Stored conditions in insertion order (CONTRACT-006, TASK-065).
+        lists.conditions = (character.conditions || document?.conditions || []).map(row => {
+            const content = byId.get(row.condition_id);
+            const condition = content?.kind === 'condition' ? content : null;
+            const name = condition?.name || row.name || '';
+            return { id: row.id,
+                name: row.condition_id === 'srd:condition:exhaustion' && !isBlank(row.level) ? `${name} ${row.level}` : name,
+                effect: String(row.effect || '').trim() ? row.effect : condition?.summary || '',
+                until: row.until || '' };
+        });
+        for (let row = 0; row < 2; row += 1) {
+            ['name', 'effect', 'until'].forEach((key, column) => {
+                fields[`condition_${row}_${column}`] = lists.conditions[row]?.[key] || '';
+            });
+        }
 
         // Weapons.
         const proficiencies = [...(build?.weaponProficiencies || [])].map(String);

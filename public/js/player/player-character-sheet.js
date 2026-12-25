@@ -205,6 +205,75 @@ async function loadFilledSheet(characterId) {
     return apiFetch(`/api/characters/${characterId}/sheet`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
 }
 
+// A compact form keeps the condition, source notes and end note together.
+function bindConditions(container, character, options, refresh) {
+    const host = container.querySelector('[data-condition-form]');
+    const request = async (method, id, body) => apiFetch(`/api/characters/${character.id}/conditions${id == null ? '' : `/${encodeURIComponent(id)}`}`, {
+        method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('token')}` },
+        ...(body ? { body: JSON.stringify(body) } : {})
+    });
+    container.addEventListener('click', async event => {
+        const button = event.target.closest('[data-list-action]');
+        if (!button) return;
+        const action = button.dataset.listAction;
+        const id = button.closest('[data-list-id]')?.dataset.listId;
+        const existing = (character.conditions || []).find(row => String(row.id) === id);
+        if (action === 'delete') {
+            button.disabled = true;
+            try { await request('DELETE', id); await refresh(); }
+            catch (error) { showToast(error.message); button.disabled = false; }
+            return;
+        }
+        if (!['add', 'edit'].includes(action)) return;
+        const row = existing || {};
+        host.innerHTML = `<form class="condition-form">
+            <label>Condition <select name="condition_id"><option value="">Other</option>
+                ${options.map(option => `<option value="${escapeHtml(option.id)}">${escapeHtml(option.name)}</option>`).join('')}</select></label>
+            <label data-condition-name>Name <input name="name" type="text"></label>
+            <label data-condition-level hidden>Level <input name="level" type="number" min="1" max="6" step="1"></label>
+            <label>Effect <textarea name="effect" placeholder="Leave blank to use the condition summary"></textarea></label>
+            <p class="ls-note" data-condition-summary></p>
+            <label>Until <input name="until" type="text" placeholder="Save ends (CON 13), Long Rest…"></label>
+            <p role="alert" data-condition-error></p>
+            <button type="submit">Save condition</button> <button type="button" data-condition-cancel>Cancel</button>
+        </form>`;
+        const form = host.querySelector('form');
+        const input = name => form.elements.namedItem(name);
+        // Preserve an unavailable content ID for display rather than silently turning it into Other.
+        if (row.condition_id && !options.some(option => option.id === row.condition_id)) {
+            const missing = document.createElement('option');
+            missing.value = row.condition_id; missing.textContent = `${row.name} (unavailable)`;
+            input('condition_id').append(missing);
+        }
+        for (const name of ['condition_id', 'name', 'effect', 'until']) input(name).value = row[name] || '';
+        input('level').value = row.level ?? 1;
+        const change = () => {
+            const selected = input('condition_id').value;
+            const exhaustion = selected === 'srd:condition:exhaustion';
+            form.querySelector('[data-condition-name]').hidden = Boolean(selected);
+            input('name').required = !selected;
+            form.querySelector('[data-condition-level]').hidden = !exhaustion;
+            input('level').disabled = !exhaustion;
+            input('level').required = exhaustion;
+            form.querySelector('[data-condition-summary]').textContent = options.find(option => option.id === selected)?.summary || '';
+        };
+        change();
+        input('condition_id').addEventListener('change', change);
+        form.querySelector('[data-condition-cancel]').addEventListener('click', () => host.replaceChildren());
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const save = form.querySelector('[type="submit"]');
+            if (save.disabled) return;
+            save.disabled = true;
+            const body = Object.fromEntries(['condition_id', 'name', 'effect', 'until'].map(name => [name, input(name).value]));
+            body.level = input('level').disabled ? null : Number(input('level').value);
+            try { await request(existing ? 'PUT' : 'POST', existing?.id, body); await refresh(); }
+            catch (error) { form.querySelector('[data-condition-error]').textContent = error.message; save.disabled = false; }
+        });
+        input('condition_id').focus();
+    });
+}
+
 /** Feats spent on a session ledger row: hand-entered by the player (CONTRACT-006 Q10). */
 function bindLedger(container, character, refresh) {
     container.addEventListener('click', async event => {
@@ -265,6 +334,7 @@ async function bindDndCharacterSheet(container, character, refresh) {
     activateInlineEditing(mount, sheetCharacter, refresh);
     editableList(mount.querySelector('[data-list="weapons"]'), sheetCharacter, { resource: 'weapons', create: () => promptWeapon(), edit: promptWeapon }, refresh);
     editableList(mount.querySelector('[data-list="spells"]'), sheetCharacter, { resource: 'spells', create: () => promptSpell(), edit: promptSpell }, refresh);
+    bindConditions(mount.querySelector('[data-list="conditions"]'), sheetCharacter, filled.conditionOptions || [], refresh);
     bindLedger(mount, sheetCharacter, refresh);
 }
 
@@ -294,4 +364,4 @@ if (globalThis.CharacterSystemRegistry) {
     });
 }
 
-export { bindDndCharacterSheet, computedCharacter, downloadCharacterPdf, editableField, editableList, openLevelUpModal, renderDndCharacterSheet };
+export { bindConditions, bindDndCharacterSheet, computedCharacter, downloadCharacterPdf, editableField, editableList, openLevelUpModal, renderDndCharacterSheet };

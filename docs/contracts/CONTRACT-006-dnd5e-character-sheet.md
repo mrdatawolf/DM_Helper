@@ -3,8 +3,8 @@
 Status: Approved
 Approved by: Patrick
 Approved date: 2026-12-23
-Amended: 2026-12-24 by TASK-061 (computed AC; see "Armor class"). The amendment is accepted with that task.
-Related tasks: TASK-059 (this contract's deliverable); TASK-060 (implements it); TASK-061 (computed AC).
+Amended: 2026-12-24 by TASK-061 (computed AC; see "Armor class"). The amendment is accepted with that task. Amended: 2026-12-24 by TASK-065 (stored conditions; see "Conditions and ongoing effects").
+Related tasks: TASK-059 (this contract's deliverable); TASK-060 (implements it); TASK-061 (computed AC); TASK-065 (stored conditions).
 Related ADRs: ADR-008.
 Related contracts: CONTRACT-003 (capability profile), CONTRACT-004 (D&D build
 choices), CONTRACT-005 (character wizard).
@@ -170,8 +170,30 @@ Added by TASK-061 (decision Q2). Rules are from the SRD, "Armor" (p. 92) and
 #### Conditions and ongoing effects
 
 `condition_<row>_<column>`: 2 rows; columns 0 = condition, 1 = effect,
-2 = interval or end. Not stored today, so they are blank. Storing conditions
-is its own task, which needs more planning (decision Q3).
+2 = interval or end. They are filled from the sheet's `conditions` rows in the
+order they were added. Longer lists follow R2.
+
+| Stored value | Rule |
+| --- | --- |
+| `condition_id` | The content ID of an SRD condition, or blank for the user's own. |
+| `name` | For an SRD condition, the content name, set by the server. Otherwise the user's text, required. |
+| `effect` | Free text, optional. |
+| `until` | Free text, optional, for example `Save ends (CON 13)` or `Long Rest`. |
+| `level` | Exhaustion only: a whole number from 1 to 6. Blank for everything else. |
+
+| Field | Rule |
+| --- | --- |
+| Column 0 | The name; Exhaustion adds its level, for example `Exhaustion 2`. |
+| Column 1 | The stored `effect`; if it is blank, the content summary of the condition; if there is none, blank. |
+| Column 2 | The stored `until`. |
+
+- Anyone who can edit the character can add, edit and remove rows (O1).
+- The same condition may appear more than once, since separate sources can end
+  at different times. Exhaustion may appear only once; its level changes instead.
+- Conditions are shown, never applied: no other field changes because of one.
+- The encounter tracker's combatant conditions are separate and are not synced.
+- If the content for a stored `condition_id` is missing, the stored row is
+  shown as written.
 
 #### Weapons and attacks
 
@@ -381,7 +403,7 @@ contract.
 - **Q2:** AC stays hand-entered. Computing it from worn armor and shields is a
   later task. (Done by TASK-061; see "Armor class".)
 - **Q3:** conditions stay blank until a later task, which needs more planning,
-  decides how they are stored.
+  decides how they are stored. (Done by TASK-065; see "Conditions and ongoing effects".)
 - **Q4:** ammo comes from gear rows whose type is ammunition.
 - **Q5:** Claude decides the class feature table (as above); a later task has
   a human review it.

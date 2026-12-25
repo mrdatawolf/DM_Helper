@@ -1,7 +1,7 @@
 # TASK-063: Let D&D characters take skills outside their class and background lists
 
 Owner role: Architect
-Assigned agent:
+Assigned agent: Claude
 Proposed by: Claude with Patrick
 Proposed date: 2026-12-23
 Approved by: Patrick
@@ -35,9 +35,9 @@ Ask Patrick for the house rule, then draft the amendment.
 
 ## Acceptance criteria
 
-- [ ] The house rule is written down.
-- [ ] Shorven's seven skills can be built with it.
-- [ ] A contract amendment and implementation task are proposed.
+- [x] The house rule is written down.
+- [x] Shorven's seven skills can be built with it.
+- [x] A contract amendment and implementation task are proposed.
 
 ## Validation requirements
 
@@ -53,4 +53,21 @@ None.
 
 ## Implementation handoff
 
-Not started.
+Planned by Claude with Patrick, 2026-12-24.
+
+### House rule (Patrick, 2026-12-24)
+Players and DMs can override the builder: "we are giving them help, not hard and
+fast rules". For skills, anyone building a character can add or drop any skill,
+with no limit and no DM approval.
+
+### Deliverables
+- TASK-066 (`tasks/proposed/`): the implementation task, containing the proposed
+  CONTRACT-004 amendment. CONTRACT-004 is unchanged until it is approved.
+
+### Findings
+- The Edit Character form already sets any skill after creation, so only the
+  builder needs to change.
+- Shorven's seven skills work on paper: Ranger (Animal Handling, Insight,
+  Investigation) and Criminal (Sleight of Hand, Stealth), dropping Sleight of Hand
+  and adding Medicine, Perception and Survival. TASK-066 must prove it in a test.
+- The rule needs no content revision, and stored builds stay valid.

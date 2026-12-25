@@ -56,7 +56,7 @@ function createDocument(sheet = {}) {
     return {
         schema_version: 1,
         sheet: { ...SHEET_DEFAULTS, ...sheet },
-        gear: [], powers: [], spells: [], feats: [], weapons: []
+        gear: [], powers: [], spells: [], feats: [], weapons: [], conditions: []
     };
 }
 
@@ -68,7 +68,7 @@ function hydrateSheet(db, character, system = module.exports) {
     const hydrated = { ...character, ...data.sheet, ...projectPercentiles(profile) };
     // The AC to show wherever the full sheet fill is not run (lists, summaries,
     // edit forms). Uses the base pack: no universe contributes armor.
-    return { ...hydrated, ac: armorClass({ character: hydrated, document: data, pack: build.packFor(null) }) };
+    return { ...hydrated, conditions: data.conditions || [], ac: armorClass({ character: hydrated, document: data, pack: build.packFor(null) }) };
 }
 
 function hydrateCharacter(db, character, system = module.exports) {
