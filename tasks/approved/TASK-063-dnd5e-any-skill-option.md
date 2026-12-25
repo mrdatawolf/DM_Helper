@@ -4,8 +4,8 @@ Owner role: Architect
 Assigned agent:
 Proposed by: Claude with Patrick
 Proposed date: 2026-12-23
-Approved by:
-Approved date:
+Approved by: Patrick
+Approved date: 2026-12-24
 Related contracts: CONTRACT-004, CONTRACT-006 (decision D3)
 Related ADRs:
 Dependencies: None
