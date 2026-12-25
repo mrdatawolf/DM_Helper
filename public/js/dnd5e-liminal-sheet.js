@@ -90,15 +90,23 @@
 
         const deathSaves = ['checkbox_69', 'checkbox_71', 'checkbox_73'].map(name => check(f[name])).join('');
         const deathFails = ['checkbox_70', 'checkbox_72', 'checkbox_74'].map(name => check(f[name])).join('');
+        // AC is worked out; typing one overrides it. The slot shows the AC in use.
+        const ac = l.ac;
+        const acField = `<div class="ls-field"><span class="ls-label">AC</span><span class="ls-value">${editable
+            ? `<span data-edit-slot="armor_class" data-edit-type="number" data-edit-shown="${escapeHtml(ac.value)}"></span>`
+            : escapeHtml(ac.value)}${ac.manual ? ' <span class="ls-manual" title="Hand-entered AC">manual</span>' : ''}</span></div>`;
+        const acNotes = [ac.manual ? `Worked out: ${ac.computed ?? 'unknown'}${ac.source ? ` (${ac.source})` : ''}.${editable ? ' Clear the AC to use it.' : ''}`
+            : ac.source ? `AC: ${ac.source}.` : '', ...ac.notes].filter(Boolean)
+            .map(note => `<p class="ls-note" data-ac-note>${escapeHtml(note)}</p>`).join('');
         const combat = `<section class="ls-box"><h3>Combat &amp; health</h3><div class="ls-combat">
-            ${field('AC', f.ac, 'armor_class')}${field('Initiative', f.init)}${field('Speed (ft)', f.speed_ft, 'speed')}
+            ${acField}${field('Initiative', f.init)}${field('Speed (ft)', f.speed_ft, 'speed')}
             ${field('Proficiency', f.prof)}${field('Passive Perception', f.passive_perception)}
             ${field('Max HP', f.max_hp, 'max_hp')}${field('Current HP', f.current_hp, 'current_hp')}${field('Temp HP', f.temp_hp, 'temp_hit_points')}
             ${field('Hit dice', f.hit_dice)}${field('Hit dice left', f.hit_dice_current || f.hit_dice, 'hit_dice_current', 'text')}
             ${field('Inspiration', f.checkbox_68 ? '✓' : '', 'heroic_inspiration', 'checkbox')}
             ${editable ? `${field('Death successes', '', 'death_save_successes')}${field('Death failures', '', 'death_save_failures')}`
                 : `<div class="ls-field"><span class="ls-label">Death saves</span><span class="ls-value">✓ ${deathSaves} ✗ ${deathFails}</span></div>`}
-            </div></section>`;
+            </div>${acNotes}</section>`;
 
         const conditions = `<section class="ls-box"><h3>Conditions &amp; ongoing effects</h3>
             <table><thead><tr><th>Condition</th><th>Effect</th><th>Interval / end</th></tr></thead>

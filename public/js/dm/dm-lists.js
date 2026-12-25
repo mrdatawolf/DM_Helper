@@ -61,7 +61,7 @@ function renderCharacters() {
                 </div>
                 <div class="stat">
                     <div class="stat-label">AC</div>
-                    <div class="stat-value">${char.armor_class}</div>
+                    <div class="stat-value">${char.ac?.value ?? char.armor_class}</div>
                 </div>
                 <div class="stat">
                     <div class="stat-label">Feats</div>

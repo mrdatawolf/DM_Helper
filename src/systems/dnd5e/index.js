@@ -5,6 +5,7 @@ const { mutateDocument, readDocument, writeDocument } = require('../extension-da
 const { readProfile } = require('../../capabilities/profile');
 const { projectPercentiles } = require('./capability-projection');
 const build = require('./build');
+const { armorClass } = require('../../../public/js/dnd5e-sheet-fill');
 
 const ZERO_FIELDS = DND5E_CHARACTER_COLUMNS.filter(field =>
     field.startsWith('skill_') || field.startsWith('save_') ||
@@ -39,6 +40,18 @@ function checkHandEntered(updates) {
     }
 }
 
+// A typed AC overrides the computed one; clearing it goes back to computing
+// (CONTRACT-006, TASK-061). The flag is what tells a typed 10 from the default.
+function withArmorClassFlag(updates) {
+    if (!('armor_class' in updates)) return updates;
+    const blank = updates.armor_class === null || updates.armor_class === '';
+    const value = blank ? null : Number(updates.armor_class);
+    if (!blank && !Number.isInteger(value)) {
+        throw Object.assign(new Error('armor_class must be a whole number, or blank'), { status: 400 });
+    }
+    return { ...updates, armor_class: value, armor_class_manual: blank ? 0 : 1 };
+}
+
 function createDocument(sheet = {}) {
     return {
         schema_version: 1,
@@ -52,7 +65,10 @@ function hydrateSheet(db, character, system = module.exports) {
     const data = readDocument(db, character.id, system);
     if (!data) throw new Error(`Missing ${system.namespace} data for character ${character.id}`);
     const profile = readProfile(db, character.id);
-    return { ...character, ...data.sheet, ...projectPercentiles(profile) };
+    const hydrated = { ...character, ...data.sheet, ...projectPercentiles(profile) };
+    // The AC to show wherever the full sheet fill is not run (lists, summaries,
+    // edit forms). Uses the base pack: no universe contributes armor.
+    return { ...hydrated, ac: armorClass({ character: hydrated, document: data, pack: build.packFor(null) }) };
 }
 
 function hydrateCharacter(db, character, system = module.exports) {
@@ -66,7 +82,8 @@ function hydrateCharacter(db, character, system = module.exports) {
 
 function updateSheet(db, characterId, updates, system = module.exports) {
     checkHandEntered(updates);
-    return mutateDocument(db, characterId, system, data => Object.assign(data.sheet, updates));
+    const changes = withArmorClassFlag(updates);
+    return mutateDocument(db, characterId, system, data => Object.assign(data.sheet, changes));
 }
 
 function rollD20(random = Math.random) {

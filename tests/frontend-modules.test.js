@@ -123,6 +123,20 @@ test('D&D sheet shows the filled values and edits only hand-entered fields', asy
     input.dispatchEvent(new window.Event('blur'));
     await new Promise(resolve => setTimeout(resolve, 0));
     assert.deepStrictEqual(saved, [['/api/characters/1', { armor_class: 15 }]], 'players and the DM type AC (Q11)');
+
+    // With no typed AC the worked-out value shows, and editing starts blank (TASK-061).
+    saved.length = 0;
+    const automatic = document.createElement('div');
+    character.armor_class = 10;
+    automatic.innerHTML = renderDndCharacterSheet(character);
+    await bindDndCharacterSheet(automatic.querySelector('.dnd-sheet'), character, async () => {});
+    const autoAc = automatic.querySelector('[data-field="armor_class"]');
+    assert.strictEqual(autoAc.textContent, '12');
+    autoAc.click();
+    assert.strictEqual(autoAc.querySelector('input').value, '');
+    autoAc.querySelector('input').dispatchEvent(new window.Event('blur'));
+    await new Promise(resolve => setTimeout(resolve, 0));
+    assert.deepStrictEqual(saved, [['/api/characters/1', { armor_class: null }]], 'leaving it blank keeps AC worked out');
     delete globalThis.apiFetch;
 });
 

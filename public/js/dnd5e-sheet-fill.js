@@ -78,6 +78,109 @@
     }
 
     /**
+     * The hand-entered AC, or null when AC is worked out. Typing an AC sets
+     * armor_class_manual. Characters saved before that flag existed have only
+     * armor_class, where 10 is the old default and so not a typed value.
+     */
+    function manualArmorClass(sheet) {
+        const stored = num(sheet.armor_class);
+        if (stored === null) return null;
+        if (!isBlank(sheet.armor_class_manual)) return num(sheet.armor_class_manual) ? stored : null;
+        return stored === 10 ? null : stored;
+    }
+
+    // "+1 Leather Armor", "Leather armour" and "Leather" are all Leather Armor.
+    const armorKey = name => String(name || '').toLowerCase().replace(/\+\s*\d+/g, '').replace(/[^a-z]/g, '').replace(/armou?r$/, '');
+    const nameBonus = name => Number(String(name || '').match(/\+\s*(\d+)/)?.[1] || 0);
+
+    /**
+     * Armor Class from equipped gear, DEX and features (CONTRACT-006, TASK-061).
+     * Only one base AC applies, so the best one the character qualifies for is used.
+     * @returns {{value, computed, override, manual, source, notes}} computed is null when a needed score is missing
+     */
+    function armorClass({ character = {}, document = null, pack = null } = {}) {
+        const sheet = { ...(document?.sheet || {}), ...character };
+        const scores = scoresOf(character);
+        const mod = stat => modifier(scores[stat]);
+        const armors = (pack?.options || []).filter(option => option.kind === 'armor');
+        const equipped = (character.gear || document?.gear || []).filter(item => num(item.is_equipped));
+        const notes = [];
+        const worn = [];
+        const shields = [];
+        const others = [];
+        for (const item of equipped) {
+            const key = armorKey(item.item_name);
+            const content = key ? armors.find(armor => armorKey(armor.name) === key) : null;
+            const bonus = num(item.ac_bonus) ?? (content ? nameBonus(item.item_name) : 0);
+            const entry = { name: text(item.item_name), content, bonus };
+            if (content?.category === 'Shield') shields.push(entry);
+            else if (content) worn.push(entry);
+            else {
+                others.push(entry);
+                if (/^armou?r$/i.test(String(item.item_type || '').trim()) && !bonus) {
+                    notes.push(`${entry.name} is not in the rules content and has no AC bonus, so it is not counted.`);
+                }
+            }
+        }
+
+        const dex = mod('DEX');
+        const part = (label, value) => ({ label, value });
+        const total = parts => parts.reduce((sum, entry) => sum + entry.value, 0);
+        const best = options => options.reduce((top, option) => (!top || total(option.parts) > total(top.parts) ? option : top), null);
+
+        // A shield gives its AC only with training (SRD p. 92), but it is still wielded.
+        const trained = Boolean(num(sheet.armor_shields));
+        const shield = best(shields.map(entry => ({ entry, parts: [part(entry.name, entry.content.acBonus + entry.bonus)] })));
+        if (shield && !trained) notes.push(`No training with shields, so ${shield.entry.name} adds nothing.`);
+        if (worn.length > 1) notes.push('More than one suit of armor is equipped; only the best one counts.');
+        if (shields.length > 1) notes.push('More than one shield is equipped; only the best one counts.');
+
+        let base = null;
+        if (worn.length) {
+            base = best(worn.filter(entry => dex !== null || entry.content.dexCap === 0).map(entry => {
+                const cap = entry.content.dexCap;
+                const parts = [part(entry.name, entry.content.baseAc + entry.bonus)];
+                if (cap !== 0) parts.push(part('DEX', cap === null ? dex : Math.min(dex, cap)));
+                return { entry, parts };
+            }));
+            if (base) {
+                const { name, content } = base.entry;
+                if (!num(sheet[`armor_${content.category.toLowerCase()}`])) {
+                    notes.push(`No training with ${content.category} armor: Disadvantage on STR and DEX D20 Tests, and no spellcasting.`);
+                }
+                if (content.strengthRequirement && scores.STR !== null && scores.STR < content.strengthRequirement) {
+                    notes.push(`${name} needs STR ${content.strengthRequirement}: speed is 10 feet lower.`);
+                }
+                if (content.stealthDisadvantage) notes.push(`${name}: Disadvantage on Stealth.`);
+                const defense = (document?.feats || []).some(row => row.content_id === 'srd:feat:defense' || normalName(row.feat_name) === 'defense');
+                if (defense) base.parts.push(part('Defense', 1));
+            }
+        } else if (dex !== null) {
+            const cls = (pack?.classes || []).find(entry => entry.id === document?.build?.classId);
+            const className = normalName(cls?.name || character.class_type);
+            const options = [{ parts: [part('Base', 10), part('DEX', dex)] }];
+            const unarmored = (label, stat) => {
+                if (mod(stat) !== null) options.push({ parts: [part(label, 10), part('DEX', dex), part(stat, mod(stat))] });
+            };
+            if (className === 'barbarian') unarmored('Unarmored Defense', 'CON');
+            if (className === 'monk' && !shield) unarmored('Unarmored Defense', 'WIS');
+            if (className === 'sorcerer' && normalName(character.subclass) === 'draconicsorcery') unarmored('Draconic Resilience', 'CHA');
+            base = best(options);
+        }
+
+        let computed = null;
+        let source = '';
+        if (base) {
+            const parts = [...base.parts, ...(shield && trained ? shield.parts : []),
+                ...others.filter(entry => entry.bonus).map(entry => part(entry.name, entry.bonus))];
+            computed = total(parts);
+            source = parts.map((entry, index) => `${entry.label} ${index ? signed(entry.value) : entry.value}`).join(', ');
+        }
+        const override = manualArmorClass(sheet);
+        return { value: override ?? computed, computed, override, manual: override !== null && override !== computed, source, notes };
+    }
+
+    /**
      * @param {object} input
      * @param {object} input.character  hydrated character: columns, sheet fields, percentiles, arrays, universe attributes
      * @param {object} [input.document] the system:dnd5e document (sheet, feats, build)
@@ -127,7 +230,10 @@
         }
 
         // Combat and health.
-        fields.ac = text(sheet.armor_class);
+        // Without the content pack the browser cannot recognise armor, so it
+        // uses the AC the server worked out for the character, if it has one.
+        lists.ac = !pack && character.ac ? character.ac : armorClass({ character, document, pack });
+        fields.ac = text(lists.ac.value) + (lists.ac.manual ? ' (manual)' : '');
         fields.init = mod('DEX') === null ? '' : signed(mod('DEX') + (num(sheet.initiative_bonus) || 0));
         fields.speed_ft = text(sheet.speed);
         fields.prof = signed(prof);
@@ -372,5 +478,5 @@
         return { fields, lists, sections: { universe: amber }, contentRevision: pack?.revision || pack?.contentRevision || null };
     }
 
-    return Object.freeze({ fillSheet, SKILLS, STATS, CLASS_BOX, signed, modifier });
+    return Object.freeze({ fillSheet, armorClass, SKILLS, STATS, CLASS_BOX, signed, modifier });
 }));

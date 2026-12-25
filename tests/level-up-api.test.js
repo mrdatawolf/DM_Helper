@@ -408,3 +408,29 @@ test('GET /sheet fills the CONTRACT-006 fields from the build; hand-entered valu
     const again = await api('GET', `/api/characters/${id}/sheet`, { token: dm.token });
     assert.strictEqual(again.body.fields.field_notes, 'Owes the ferryman');
 });
+
+test('equipping armor changes AC; a typed AC wins until it is cleared (TASK-061)', async () => {
+    const token = dm.token;
+    const created = await api('POST', '/api/characters', { token, body: { name: 'Armored Fighter', dnd5e_build: fighterBuild() } });
+    const id = created.body.id;
+    const ac = async () => (await api('GET', `/api/characters/${id}/sheet`, { token })).body.lists.ac;
+    const unarmored = (await ac()).computed;
+    const mail = await api('POST', `/api/characters/${id}/gear`, { token, body: { item_name: 'Chain Mail', item_type: 'Armor' } });
+    assert.strictEqual((await ac()).computed, unarmored, 'carried armor does not count');
+    await api('PUT', `/api/characters/${id}/gear/${mail.body.id}`, { token, body: { is_equipped: 1 } });
+    await api('POST', `/api/characters/${id}/gear`, { token, body: { item_name: 'Shield', item_type: 'Armor', is_equipped: 1, ac_bonus: 1 } });
+    const base = (await ac()).computed;
+    const defense = document(id).feats.some(row => row.feat_name === 'Defense') ? 1 : 0;
+    assert.strictEqual(base, 16 + 3 + defense);
+
+    const typed = await api('PUT', `/api/characters/${id}`, { token, body: { armor_class: 10 } });
+    assert.deepStrictEqual([typed.body.ac.value, typed.body.ac.manual, typed.body.ac.computed], [10, true, base], 'even a typed 10 wins');
+    assert.strictEqual((await api('GET', `/api/characters/${id}/sheet`, { token })).body.fields.ac, '10 (manual)');
+    const cleared = await api('PUT', `/api/characters/${id}`, { token, body: { armor_class: '' } });
+    assert.deepStrictEqual([cleared.body.ac.value, cleared.body.ac.manual], [base, false]);
+
+    const listed = await api('GET', '/api/characters', { token });
+    assert.strictEqual(listed.body.find(row => row.id === id).ac.value, base, 'lists show the same AC as the sheet');
+    assert.strictEqual((await api('PUT', `/api/characters/${id}`, { token, body: { armor_class: 'high' } })).status, 400);
+    assert.strictEqual((await api('PUT', `/api/characters/${id}/gear/${mail.body.id}`, { token, body: { ac_bonus: 1.5 } })).status, 400);
+});

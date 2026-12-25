@@ -34,7 +34,8 @@ function generateCombatTab(char) {
             <div class="form-grid">
                 <div class="form-group">
                     <label for="edit-char-ac">Armor Class</label>
-                    <input type="number" id="edit-char-ac" min="0" value="${char.armor_class || 10}">
+                    <input type="number" id="edit-char-ac" min="0" value="${char.ac ? char.ac.override ?? '' : char.armor_class || 10}"
+                           ${char.ac ? `placeholder="Auto: ${char.ac.computed ?? '—'}" title="Leave blank to work AC out from equipped armor"` : ''}>
                 </div>
                 <div class="form-group">
                     <label for="edit-char-initiative">Initiative Bonus</label>

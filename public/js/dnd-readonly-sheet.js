@@ -62,7 +62,7 @@
                         ${abilitiesHtml}
                     </div>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:14px">
-                        <div style="background:#1c3f66;color:white;border-radius:8px;padding:10px;text-align:center"><strong>AC</strong><div style="font-size:1.3rem">${character.armor_class ?? '—'}</div></div>
+                        <div style="background:#1c3f66;color:white;border-radius:8px;padding:10px;text-align:center"><strong>AC</strong><div style="font-size:1.3rem">${character.ac?.value ?? character.armor_class ?? '—'}</div></div>
                         <div style="background:#1c3f66;color:white;border-radius:8px;padding:10px;text-align:center"><strong>Initiative</strong><div style="font-size:1.3rem">${signed(computed.initiative)}</div></div>
                         <div style="background:#1c3f66;color:white;border-radius:8px;padding:10px;text-align:center"><strong>Speed</strong><div style="font-size:1.3rem">${character.speed ?? '—'}</div></div>
                         <div style="background:#1c3f66;color:white;border-radius:8px;padding:10px;text-align:center"><strong>HP</strong><div style="font-size:1.3rem">${character.current_hp ?? '—'}/${character.max_hp ?? '—'}</div></div>

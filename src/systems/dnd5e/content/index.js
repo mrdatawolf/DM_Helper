@@ -167,7 +167,7 @@ function validatePack(pack) {
             list.spellIds.some(id => !pack.spells.some(s => s.id === id && s.spellListIds.includes(list.id) &&
                 s.classIds.includes(list.classId)))) throw new Error('Invalid spell list');
     });
-    pack.options.filter(o => ['weapon', 'beast', 'mastery-property'].includes(o.kind)).forEach(option => {
+    pack.options.filter(o => ['weapon', 'armor', 'beast', 'mastery-property'].includes(o.kind)).forEach(option => {
         if (!option.name || !option.description || !option.source?.reference ||
             !Number.isInteger(option.source.page) || !Array.isArray(option.grants) ||
             !Array.isArray(option.choices)) throw new Error('Invalid option entry');
@@ -184,6 +184,12 @@ function validatePack(pack) {
             !Number.isFinite(option.cost?.amount) || option.cost.amount < 0 || !['CP', 'SP', 'GP'].includes(option.cost.currency) ||
             !Number.isFinite(option.weight?.amount) || option.weight.amount < 0 || option.weight.unit !== 'lb' ||
             option.grants.some(g => g.kind !== 'mastery' || g.targetId !== option.id))) throw new Error('Invalid weapon entry');
+        if (option.kind === 'armor' && (!['Light', 'Medium', 'Heavy', 'Shield'].includes(option.category) ||
+            (option.category === 'Shield' ? !Number.isInteger(option.acBonus) || option.acBonus < 0
+                : !Number.isInteger(option.baseAc) || option.baseAc < 10 ||
+                    !(option.dexCap === null || (Number.isInteger(option.dexCap) && option.dexCap >= 0))) ||
+            !(option.strengthRequirement === null || Number.isInteger(option.strengthRequirement)) ||
+            typeof option.stealthDisadvantage !== 'boolean')) throw new Error('Invalid armor entry');
         if (option.kind === 'beast' && (option.creatureType !== 'Beast' ||
             !['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'].includes(option.size) ||
             !Number.isFinite(option.challengeRating) || option.challengeRating < 0 ||

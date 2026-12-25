@@ -60,7 +60,8 @@ function shorven(overrides = {}) {
 }
 
 test('the Shorven sample is reproduced', () => {
-    const { fields, lists } = fillSheet({ ...shorven(), pack });
+    // The sample wears no armor and has no typed AC, so its AC 12 is 10 + DEX (TASK-061).
+    const { fields, lists } = fillSheet({ ...shorven({ armor_class: 10, gear: [] }), pack });
     const pick = names => names.map(name => fields[name]);
     assert.deepStrictEqual(pick(['STR_score', 'DEX_score', 'CON_score', 'INT_score', 'WIS_score', 'CHA_score']), ['8', '15', '14', '10', '17', '12']);
     assert.deepStrictEqual(pick(['STR_modifier', 'DEX_modifier', 'CON_modifier', 'INT_modifier', 'WIS_modifier', 'CHA_modifier']),

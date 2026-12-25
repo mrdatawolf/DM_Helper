@@ -5334,4 +5334,4 @@ module.exports = [
     "choices": [],
     "kind": "feature"
   }
-].concat(require('./weapons'), require('./mastery-properties'), require('./beasts'));
+].concat(require('./weapons'), require('./armor'), require('./mastery-properties'), require('./beasts'));

@@ -6,6 +6,14 @@ const { asyncHandler } = require('../../middleware/errorHandler');
 const { canModifyCharacter } = require('./shared');
 const resource = require('./system-resource');
 
+// A magic item's bonus to AC, used while it is equipped (CONTRACT-006). Blank is none.
+function acBonusOf(value) {
+    if (value === null || value === undefined || value === '') return null;
+    const bonus = Number(value);
+    if (!Number.isInteger(bonus)) throw Object.assign(new Error('AC bonus must be a whole number'), { status: 400 });
+    return bonus;
+}
+
 // Add gear to character
 router.post('/:id/gear', authenticate, asyncHandler((req, res) => {
     const db = getDatabase();
@@ -26,6 +34,7 @@ router.post('/:id/gear', authenticate, asyncHandler((req, res) => {
     const newGear = resource.create(db, req, 'gear', {
         item_name, item_type: item_type ?? null, description: description ?? null, quantity,
         is_equipped: is_equipped ? 1 : 0, magical_properties: magical_properties ?? null,
+        ac_bonus: acBonusOf(req.body.ac_bonus),
         created_at: resource.sqlTimestamp()
     });
 
@@ -46,6 +55,7 @@ router.put('/:id/gear/:gearId', authenticate, asyncHandler((req, res) => {
     const allowed = new Set(['item_name', 'item_type', 'description', 'quantity', 'magical_properties']);
     const updates = Object.fromEntries(Object.entries(req.body).filter(([key]) => allowed.has(key)));
     if (Object.hasOwn(req.body, 'is_equipped')) updates.is_equipped = req.body.is_equipped ? 1 : 0;
+    if (Object.hasOwn(req.body, 'ac_bonus')) updates.ac_bonus = acBonusOf(req.body.ac_bonus);
     if (!Object.keys(updates).length) return res.status(400).json({ error: 'No valid fields to update' });
     res.json(resource.update(db, req, 'gear', req.params.gearId, updates));
 }));

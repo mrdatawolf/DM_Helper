@@ -3,7 +3,8 @@
 Status: Approved
 Approved by: Patrick
 Approved date: 2026-12-23
-Related tasks: TASK-059 (this contract's deliverable); TASK-060 (implements it).
+Amended: 2026-12-24 by TASK-061 (computed AC; see "Armor class"). The amendment is accepted with that task.
+Related tasks: TASK-059 (this contract's deliverable); TASK-060 (implements it); TASK-061 (computed AC).
 Related ADRs: ADR-008.
 Related contracts: CONTRACT-003 (capability profile), CONTRACT-004 (D&D build
 choices), CONTRACT-005 (character wizard).
@@ -110,7 +111,7 @@ column (DEX, WIS and so on) is fixed text.
 
 | Field | Source | Rule |
 | --- | --- | --- |
-| `ac` | Sheet armor_class | Hand-entered (O1). AC is not computed, because the app does not yet know what armor is worn; computing it is a later task (decision Q2). |
+| `ac` | Computed | See "Armor class" below. A hand-entered AC wins and is written with a "manual" marker (O2). |
 | `init` | Computed | DEX modifier + sheet initiative_bonus, written F1. |
 | `speed_ft` | Sheet speed | Number of feet, set from the species at creation (CONTRACT-004). |
 | `prof` | Computed | `2 + floor((level − 1) / 4)`, written F1. See R3 for the stored proficiency_bonus. |
@@ -125,6 +126,46 @@ column (DEX, WIS and so on) is fixed text.
 
 The checkbox meanings come from their positions on the page. The top row sits
 under "Success" and the bottom row under "Failure".
+
+#### Armor class
+
+Added by TASK-061 (decision Q2). Rules are from the SRD, "Armor" (p. 92) and
+"Calculating AC".
+
+- **Equipped gear.** Only `gear` rows marked equipped (`is_equipped`) count. A
+  row matches content armor by name, ignoring case, spaces, punctuation, a
+  `+N`, and a final "armor" ("Leather" and "+1 Leather Armor" both match
+  Leather Armor).
+- **Base AC.** Exactly one applies, the best the character qualifies for:
+
+  | Situation | Base AC |
+  | --- | --- |
+  | Light armor | Armor's AC + DEX modifier |
+  | Medium armor | Armor's AC + DEX modifier, at most +2 |
+  | Heavy armor | Armor's AC; DEX is ignored, bonus or penalty |
+  | No armor | 10 + DEX modifier |
+  | No armor, Barbarian (Unarmored Defense) | 10 + DEX + CON; a shield is allowed |
+  | No armor or shield, Monk (Unarmored Defense) | 10 + DEX + WIS |
+  | No armor, Sorcerer with Draconic Sorcery (Draconic Resilience) | 10 + DEX + CHA; a shield is allowed |
+
+- **Shield.** +2, only with shield training. An untrained character gets
+  nothing from it but is still wielding it.
+- **Defense** (Fighting Style feat): +1 while wearing Light, Medium or Heavy
+  armor.
+- **Stored bonus.** A gear row's `ac_bonus` (a whole number, stored with the
+  row) is added while the item is equipped, whatever the item is. Armor and
+  shields with no `ac_bonus` use a `+N` in their name.
+- **One at a time.** If several suits of armor or several shields are equipped,
+  only the best of each counts, with a note.
+- **Notes, not calculations.** The sheet states, but does not apply: missing
+  armor training, a Strength score below the armor's requirement (speed 10 feet
+  lower), and Disadvantage on Stealth. An equipped row of type Armor that
+  matches no content and has no bonus is named as not counted.
+- **Typed AC.** `armor_class` holds it and `armor_class_manual` records that it
+  was typed. Clearing it returns to the computed AC. For characters saved
+  before the flag existed, any stored AC other than 10 (the old default)
+  counts as typed. A typed AC equal to the computed one is not marked.
+- Spells that set AC (Mage Armor, Shield) are not applied; type the AC.
 
 #### Conditions and ongoing effects
 
@@ -261,9 +302,9 @@ Liminal rules. It is universe content, not D&D.
   The DM and players can both type AC, max HP and speed (decision Q11).
   Players also type the feats spent on each ledger row (decision Q10); it is
   stored with the sheet as a hand-entered value keyed by the progress row.
-- **O2:** a weapon's stored attack bonus is a hand-entered override. It wins
-  over the computed value and is marked "manual" so it is not mistaken for
-  the rules value.
+- **O2:** a weapon's stored attack bonus and a typed AC are hand-entered
+  overrides. Each wins over the computed value and is marked "manual" so it is
+  not mistaken for the rules value.
 - **O3:** everything else on the sheet comes from the build, content or
   universe data. It is changed by editing that data (for example the level-up
   flow, TASK-056), not by typing on the sheet.
@@ -295,7 +336,7 @@ each against the rules above:
 | Perception, Survival, Insight, Medicine, Animal Handling | +5, `1x` | WIS +3 + 2. ✓ |
 | Stealth `1x` / Investigation `1x` | +4 / +2 | DEX +2 + 2 / INT +0 + 2. ✓ |
 | Untrained skills | the ability modifier | ✓ |
-| AC | 12 | Hand-entered; it equals 10 + DEX, i.e. no armor (Q2). |
+| AC | 12 | 10 + DEX 2, no armor. ✓ |
 | Initiative / speed / proficiency | +2 / 30 / +2 | ✓ |
 | Passive Perception | 15 | 10 + 5. ✓ |
 | Max HP / hit dice | 12 / 1d10 | d10 + CON 2. ✓ |
@@ -338,7 +379,7 @@ contract.
 - **Q1:** the sheet gets a new Class field in the header; LEVEL holds the
   level number only.
 - **Q2:** AC stays hand-entered. Computing it from worn armor and shields is a
-  later task.
+  later task. (Done by TASK-061; see "Armor class".)
 - **Q3:** conditions stay blank until a later task, which needs more planning,
   decides how they are stored.
 - **Q4:** ammo comes from gear rows whose type is ammunition.

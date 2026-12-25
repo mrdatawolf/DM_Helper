@@ -70,7 +70,7 @@ function activateInlineEditing(container, character, refresh) {
     container.querySelectorAll('[data-edit-slot]').forEach(slot => {
         const type = slot.dataset.editType || 'text';
         const storedValue = character[slot.dataset.editSlot];
-        const displayValue = type === 'ability' ? scoreFromPercentile(number(storedValue, 31))
+        const displayValue = slot.dataset.editShown !== undefined ? (slot.dataset.editShown || null) : type === 'ability' ? scoreFromPercentile(number(storedValue, 31))
             : type === 'select' ? selectLabel(slot.dataset.editSlot, storedValue) : storedValue;
         editableField(slot, slot.dataset.editSlot, displayValue, type);
     });
@@ -232,7 +232,7 @@ async function downloadCharacterPdf(character) {
     setText('Character Name', character.name); setText('Class & Level', `${character.class_type || ''} ${character.subclass || ''} ${character.level || ''}`.trim());
     setText('Background', character.background); setText('Player Name', character.owner_username); setText('Race', character.species); setText('Alignment', character.alignment); setText('Experience Points', character.experience_points);
     for (const [key, , label] of ABILITIES) { setText(`${label} Ability Score`, computed.ability[key].score); setText(`${label} Bonus`, signed(computed.ability[key].modifier)); setText(`${label} Save Score`, signed(computed.ability[key].save)); }
-    setText('Inspiration', character.heroic_inspiration ? 'Yes' : ''); setText('Proficiency Bonus', signed(computed.proficiency)); setText('Passive Perception', computed.passivePerception); setText('Initiative', signed(computed.initiative)); setText('Speed', character.speed); setText('Armor Class', character.armor_class);
+    setText('Inspiration', character.heroic_inspiration ? 'Yes' : ''); setText('Proficiency Bonus', signed(computed.proficiency)); setText('Passive Perception', computed.passivePerception); setText('Initiative', signed(computed.initiative)); setText('Speed', character.speed); setText('Armor Class', character.ac?.value ?? character.armor_class);
     setText('Hit Point Maximum', character.max_hp); setText('Current Hit Points', character.current_hp); setText('Temporary Hit Points', character.temp_hit_points); setText('Hit Dice Total', character.hit_dice_total); setText('Hit Dice Tally', character.hit_dice_current);
     for (let i = 1; i <= 3; i++) { setCheck(`Death Success ${i}`, number(character.death_save_successes) >= i); setCheck(`Death Failure ${i}`, number(character.death_save_failures) >= i); }
     SKILLS.forEach(([key, label]) => { const rank = number(character[`skill_${key}`]); setText(`${label} Score`, signed(computed.skills[key])); setCheck(`${label} Proficiency`, rank >= 1); setCheck(`${label} Expertise`, rank >= 2); });
@@ -260,7 +260,8 @@ async function bindDndCharacterSheet(container, character, refresh) {
         return;
     }
     mount.innerHTML = DndLiminalSheet.renderLiminalSheet(filled, { editable: true });
-    const sheetCharacter = filled.character;
+    // Editing AC starts from the typed value, so it is blank while AC is worked out.
+    const sheetCharacter = { ...filled.character, armor_class: filled.lists.ac.override };
     activateInlineEditing(mount, sheetCharacter, refresh);
     editableList(mount.querySelector('[data-list="weapons"]'), sheetCharacter, { resource: 'weapons', create: () => promptWeapon(), edit: promptWeapon }, refresh);
     editableList(mount.querySelector('[data-list="spells"]'), sheetCharacter, { resource: 'spells', create: () => promptSpell(), edit: promptSpell }, refresh);

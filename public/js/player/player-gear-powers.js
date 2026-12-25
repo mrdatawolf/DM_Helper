@@ -22,6 +22,7 @@ function renderGearSection(character) {
             <div style="flex:1">
                 <strong>${escHtml(g.item_name)}</strong>
                 ${g.quantity > 1 ? ` <span style="color:#888">×${g.quantity}</span>` : ''}
+                ${g.ac_bonus ? ` <span style="color:#888;font-size:0.8rem">AC ${g.ac_bonus > 0 ? '+' : ''}${g.ac_bonus}</span>` : ''}
                 ${g.item_type ? ` <span class="badge" style="font-size:0.7rem">${escHtml(g.item_type)}</span>` : ''}
                 ${g.magical_properties ? ` <span style="color:#8e44ad;font-size:0.8rem">✦ ${escHtml(g.magical_properties)}</span>` : ''}
                 ${g.description ? `<div style="font-size:0.82rem;color:#888">${escHtml(g.description)}</div>` : ''}
@@ -63,6 +64,10 @@ function openGearForm(characterId, gearId = null) {
                     <label>Quantity</label>
                     <input type="number" id="gear-quantity" min="1" value="${g.quantity || 1}">
                 </div>
+                <div class="form-group">
+                    <label>AC Bonus (magic)</label>
+                    <input type="number" id="gear-ac-bonus" value="${g.ac_bonus ?? ''}" placeholder="e.g. 1">
+                </div>
             </div>
             <div class="form-group">
                 <label>Description</label>
@@ -75,6 +80,7 @@ function openGearForm(characterId, gearId = null) {
             <label style="display:flex;align-items:center;gap:6px;margin-bottom:10px">
                 <input type="checkbox" id="gear-equipped" ${g.is_equipped ? 'checked' : ''}> Currently equipped
             </label>
+            <p style="font-size:0.8rem;color:#888">Equipped armor and shields set a D&D character's AC when they use the rules' names, such as Leather Armor, Chain Mail or Shield.</p>
             <button class="btn-primary btn-sm" onclick="saveGearItem(${characterId})">${gearId ? 'Save Changes' : 'Add Item'}</button>
             <button class="btn-secondary btn-sm" onclick="document.getElementById('gear-form').style.display='none'">Cancel</button>
         </div>`;
@@ -89,6 +95,7 @@ async function saveGearItem(characterId) {
         item_type: document.getElementById('gear-type').value,
         quantity: parseInt(document.getElementById('gear-quantity').value, 10) || 1,
         description: document.getElementById('gear-description').value.trim() || null,
+        ac_bonus: document.getElementById('gear-ac-bonus').value === '' ? null : parseInt(document.getElementById('gear-ac-bonus').value, 10),
         magical_properties: document.getElementById('gear-magical').value.trim() || null,
         is_equipped: document.getElementById('gear-equipped').checked ? 1 : 0
     };
@@ -123,6 +130,7 @@ async function toggleGearEquipped(characterId, gearId, equipped) {
             },
             body: JSON.stringify({ is_equipped: equipped ? 1 : 0 })
         });
+        await viewCharacter(characterId); // equipped armor changes AC
     } catch (err) {
         showToast(`Failed to update item: ${err.message}`);
     }

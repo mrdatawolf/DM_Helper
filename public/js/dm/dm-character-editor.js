@@ -62,7 +62,7 @@ async function viewCharacter(id) {
                 <div class="card-row"><span class="card-label">Blood Purity:</span><span class="card-value">${escHtml(c.blood_purity || 'Unknown')}</span></div>
                 <div class="card-row"><span class="card-label">Order/Chaos:</span><span class="card-value">${c.order_chaos_value}/100</span></div>
                 <div class="card-row"><span class="card-label">HP:</span><span class="card-value">${c.current_hp} / ${c.max_hp}</span></div>
-                <div class="card-row"><span class="card-label">AC / Speed:</span><span class="card-value">${c.armor_class} / ${c.speed} ft</span></div>
+                <div class="card-row"><span class="card-label">AC / Speed:</span><span class="card-value">${c.ac?.value ?? c.armor_class}${c.ac?.manual ? ' (manual)' : ''} / ${c.speed} ft</span></div>
                 <div class="card-row"><span class="card-label">Feat Pool:</span><span class="card-value">${c.feat_pool} (earned: ${c.total_feats_earned})</span></div>
                 <div class="card-row"><span class="card-label">XP:</span><span class="card-value">${c.experience_points} (next: ${c.points_to_next_level})</span></div>
             </div>
@@ -344,7 +344,8 @@ async function editCharacter(id) {
                     </div>
                     <div class="form-group">
                         <label>Armor Class</label>
-                        <input type="number" name="armor_class" value="${c.armor_class || 10}" min="1">
+                        <input type="number" name="armor_class" value="${c.ac ? c.ac.override ?? '' : c.armor_class || 10}" min="1"
+                               ${c.ac ? `placeholder="Auto: ${c.ac.computed ?? '—'}" title="Leave blank to work AC out from equipped armor"` : ''}>
                     </div>
                 </div>
                 <div class="form-group">
