@@ -1,13 +1,13 @@
 # TASK-070: Add a read-only Story Bible tab with per-person access
 
 Owner role: Implementer
-Assigned agent:
+Assigned agent: Claude
 Proposed by: Claude, at Patrick's request
 Proposed date: 2026-12-29
 Approved by: Patrick
 Approved date: 2026-12-29
 Related contracts: None
-Related ADRs: ADR-009 (must be accepted first), ADR-005
+Related ADRs: ADR-009, ADR-005
 Dependencies: ADR-009 accepted
 
 ## Desired outcome
@@ -91,8 +91,28 @@ See ADR-009. Tests use invented text, so they do not depend on the story files.
 
 ## Blocker
 
-ADR-009 needs approval.
+None.
 
 ## Implementation handoff
 
-Not started.
+Implemented by Claude, 2026-12-29. Version 1.8.0 (database change).
+
+- **Server:** migration 022 (`story_bible_shares`), `src/utils/storyBible.js` (the one
+  access decision), `src/routes/story-bible.js`.
+- **Browser:** `public/js/story-bible/`, `public/css/story-bible.css`, and the tab on both
+  dashboards. Rendered text is rebuilt from a list of allowed tags instead of turning off
+  raw HTML in `marked`, so it does not depend on that library's version.
+- **Text:** first split in `story_bible/1/`, requested by Patrick alongside this task.
+
+Checked:
+
+- `npm test`: 456 passed, 14 of them new in `tests/story-bible.test.js`.
+- Edge, with a temporary database and four test accounts: the owner and two players saw
+  the right files, a third player had no tab, and sharing and "View as" worked. No page
+  errors.
+- Docker: the current files were layered onto the existing local image with the project's
+  `.dockerignore`, and the app code listed all six documents. The full Dockerfile was not
+  rebuilt.
+
+Not checked: the live app, including that its campaign ID is 1 and that
+`campaigns.owner_user_id` is Patrick's account.

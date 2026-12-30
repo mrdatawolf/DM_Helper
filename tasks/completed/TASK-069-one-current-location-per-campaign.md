@@ -1,7 +1,7 @@
 # TASK-069: Keep one current location per character and campaign
 
 Owner role: Implementer
-Assigned agent: openai-coder (Codex CLI); Claude reviews
+Assigned agent: Claude (reassigned from openai-coder by Patrick, 2026-12-29)
 Proposed by: Claude, at Patrick's request
 Proposed date: 2026-12-24
 Approved by: Patrick
@@ -112,4 +112,25 @@ None.
 
 ## Implementation handoff
 
-Not started.
+Implemented by Claude, 2026-12-29. Ships in version 1.8.0 with TASK-070. Because Claude
+wrote it, it has had no independent review.
+
+- **Migration 023** copies the location to the campaign link, by the rule in the plan.
+- **`src/utils/characterLocation.js`** reads, checks and saves the location.
+  `hydrateCharacterForCampaign` applies it, so every response that returns a character
+  uses the link and none returns the old column.
+- **DM form:** "Unknown" sends null for location and origin. The stored shadow is always
+  offered, so an unrelated save cannot erase it.
+- **CONTRACT-006** is amended.
+- **Added beyond the plan:** deleting a shadow first clears
+  `characters.current_shadow_id` where it points to that shadow. That unused column has a
+  foreign key that would otherwise block the delete. A shadow with a character in it can
+  now be deleted, and the character's location becomes Unknown.
+
+Checked:
+
+- `npm test`: 464 passed, 8 of them new in `tests/character-location.test.js`.
+- Migrations on copies of the local and `Samples` databases: locations unchanged, no
+  foreign key problems.
+- Edge, on the migrated copy: an unrelated edit, a move, and clearing the location and
+  origin. Details, sheet, Known Shadows and shadow pages agreed each time.

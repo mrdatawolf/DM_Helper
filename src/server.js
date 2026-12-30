@@ -30,6 +30,7 @@ const combatRoutes = require('./routes/combats');
 const universeContentRoutes = require('./routes/universe-content');
 const systemContentRoutes = require('./routes/system-content');
 const publicGuideRoutes = require('./routes/public-guides');
+const storyBibleRoutes = require('./routes/story-bible');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -84,6 +85,7 @@ app.use('/api/combats', combatRoutes);
 app.use('/api/universe/content', universeContentRoutes);
 app.use('/api/system/content', systemContentRoutes);
 app.use('/api/public/guides', publicGuideRoutes);
+app.use('/api/story-bible', storyBibleRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

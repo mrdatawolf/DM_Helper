@@ -64,6 +64,10 @@ production-grade SaaS tenant hardening are outside this architecture's scope.
   filters both by role before responding; `src/utils/mapImages.js` stores images
   in `MAP_UPLOAD_DIR`, outside `public/`, so they are only served through the
   authenticated route. `public/js/maps/` is the viewer both dashboards share.
+- **Story Bible** (ADR-009): `story_bible/<campaign id>/*.md` holds the text, which the
+  app only reads. `src/utils/storyBible.js` decides who may read each file, by campaign
+  owner or a row in `story_bible_shares`, never by role. `public/js/story-bible/` is the
+  tab both dashboards share.
 - **`public/js/dm/dm-story-drafts.js`**: keeps unsaved Story Arcs text, focus, and
   cursor across re-renders, and runs saves one at a time. New text boxes on that
   tab should opt in with `data-draft-key` and save through `saveBoxes`.

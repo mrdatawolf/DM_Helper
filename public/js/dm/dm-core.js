@@ -7,6 +7,7 @@ import { loadJournalEntries } from './dm-journal.js';
 import { loadPrimalPatterns } from './dm-primal-patterns.js';
 import { loadStoryArcs } from './dm-story-arcs.js';
 import { loadMaps } from './dm-maps.js';
+import { loadStoryBible } from '../story-bible/story-bible.js';
 
 // Initialize app
 document.addEventListener('DOMContentLoaded', async () => {
@@ -54,6 +55,9 @@ function switchTab(tabName) {
     }
     if (tabName === 'maps') {
         loadMaps();
+    }
+    if (tabName === 'story-bible') {
+        loadStoryBible();
     }
     if (tabName === 'sessions') {
         loadDMScenes();

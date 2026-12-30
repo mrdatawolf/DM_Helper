@@ -271,16 +271,22 @@ async function dmDeletePower(characterId, powerId) {
     }
 }
 
+// Always includes the stored shadow, even if the loaded list lacks it, so saving
+// an unrelated change cannot erase it.
+function shadowChoices(storedId, storedName) {
+    const listed = storedId == null || state.shadows.some(s => s.id == storedId);
+    const choices = listed ? state.shadows : [{ id: storedId, name: storedName || 'Current value' }, ...state.shadows];
+    return choices.map(s =>
+        `<option value="${s.id}"${storedId == s.id ? ' selected' : ''}>${escHtml(s.name)}</option>`
+    ).join('');
+}
+
 async function editCharacter(id) {
     try {
         const c = await apiFetch(`${API_BASE}/characters/${id}`);
 
-        const shadowOptions = state.shadows.map(s =>
-            `<option value="${s.id}"${c.shadow_origin_id == s.id ? ' selected' : ''}>${escHtml(s.name)}</option>`
-        ).join('');
-        const locationOptions = state.shadows.map(s =>
-            `<option value="${s.id}"${c.current_shadow_id == s.id ? ' selected' : ''}>${escHtml(s.name)}</option>`
-        ).join('');
+        const shadowOptions = shadowChoices(c.shadow_origin_id, c.shadow_origin_name);
+        const locationOptions = shadowChoices(c.current_shadow_id, c.current_shadow_name);
 
         showModal(`Edit: ${escHtml(c.name)}`, `
             <form onsubmit="handleEditCharacter(event, ${id})">
@@ -387,8 +393,9 @@ async function handleEditCharacter(event, id) {
     data.logrus_imprint = formData.has('logrus_imprint') ? 1 : 0;
     data.trump_artist = formData.has('trump_artist') ? 1 : 0;
 
-    if (!data.shadow_origin_id) delete data.shadow_origin_id;
-    if (!data.current_shadow_id) delete data.current_shadow_id;
+    // "Unknown" clears the stored value.
+    data.shadow_origin_id = data.shadow_origin_id ? Number(data.shadow_origin_id) : null;
+    data.current_shadow_id = data.current_shadow_id ? Number(data.current_shadow_id) : null;
 
     try {
         await apiFetch(`${API_BASE}/characters/${id}`, {

@@ -108,9 +108,9 @@ router.get('/character/:characterId/known', asyncHandler((req, res) => {
         `SELECT ${playerShadowColumns} FROM shadows s WHERE s.id = ? AND s.campaign_id = ?`
     ).get(id, req.campaign.id) || null);
     // The universe document holds the home shadow; the legacy column can be empty.
-    const { shadow_origin_id: homeId } = hydrateCharacterForCampaign(db, req.campaign.id, character);
+    const { shadow_origin_id: homeId, current_shadow_id: hereId } = hydrateCharacterForCampaign(db, req.campaign.id, character);
     const home = find(homeId);
-    const here = find(character.current_shadow_id);
+    const here = find(hereId);
     const current = here && here.id !== home?.id ? here : null;
     const pinned = [home?.id, current?.id];
     const visited = visitedShadows(db, character.id, req.campaign.id)
@@ -225,8 +225,13 @@ router.delete('/:id', asyncHandler((req, res) => {
         return res.status(403).json({ error: 'Only this shadow\'s creator or a super admin can delete it' });
     }
 
-    const result = db.prepare('DELETE FROM shadows WHERE id = ? AND campaign_id = ?')
-        .run(req.params.id, req.campaign.id);
+    const result = db.transaction(() => {
+        // The unused characters.current_shadow_id can still point here and would
+        // block the delete. Real locations are cleared by the campaign link.
+        db.prepare('UPDATE characters SET current_shadow_id = NULL WHERE current_shadow_id = ?').run(existing.id);
+        return db.prepare('DELETE FROM shadows WHERE id = ? AND campaign_id = ?')
+            .run(req.params.id, req.campaign.id);
+    })();
 
     if (result.changes === 0) {
         return res.status(404).json({ error: 'Shadow not found' });

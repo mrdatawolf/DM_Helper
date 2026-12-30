@@ -34,11 +34,10 @@ router.get('/:id/sheet', asyncHandler((req, res) => {
         return res.status(400).json({ error: 'This sheet is only available for D&D 5e characters.', code: 'unsupported_system' });
     }
     const row = db.prepare(`
-        SELECT c.*, so.name AS shadow_origin_name, cs.name AS current_shadow_name, u.username AS owner_username
+        SELECT c.*, so.name AS shadow_origin_name, u.username AS owner_username
         FROM characters c
         LEFT JOIN users u ON c.user_id = u.id
         LEFT JOIN shadows so ON c.shadow_origin_id = so.id
-        LEFT JOIN shadows cs ON c.current_shadow_id = cs.id
         WHERE c.id = ?
     `).get(req.params.id);
     const universe = getUniverseForCampaign(db, req.campaign.id);

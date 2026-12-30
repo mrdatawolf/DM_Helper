@@ -47,7 +47,8 @@ async function newCharacter(fields = {}) {
 
 const newShadow = (name, campaign = campaignId) => Number(db.prepare(
     'INSERT INTO shadows (name, description, campaign_id) VALUES (?, ?, ?)').run(name, `${name} description`, campaign).lastInsertRowid);
-const setCurrent = (id, shadowId) => db.prepare('UPDATE characters SET current_shadow_id = ? WHERE id = ?').run(shadowId, id);
+const setCurrent = (id, shadowId) => db.prepare(
+    'UPDATE campaign_characters SET current_shadow_id = ? WHERE character_id = ? AND campaign_id = ?').run(shadowId, id, campaignId);
 const known = async (id, token = alice) => {
     const res = await api('GET', `/api/shadows/character/${id}/known`, token);
     assert.strictEqual(res.status, 200, JSON.stringify(res.body));

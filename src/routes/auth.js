@@ -217,7 +217,7 @@ router.get('/characters', authenticate, asyncHandler((req, res, next) => {
         const characters = db.prepare(`
             SELECT
                 c.id, c.name, c.species, c.class_type, c.level,
-                c.shadow_origin_id, c.current_shadow_id,
+                c.shadow_origin_id,
                 c.order_chaos_value,
                 c.pattern_imprint, c.logrus_imprint,
                 c.blood_purity, c.trump_artist,

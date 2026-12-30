@@ -72,6 +72,7 @@ ADMIN_PASSWORD=your-admin-password
 - **`ADMIN_PASSWORD`** — The admin account is seeded/updated from this value every time the server starts. The admin username is always `admin`.
 - **`JWT_SECRET`** — Change to a strong random string in production.
 - **`MAP_UPLOAD_DIR`** — Optional. Where uploaded campaign maps are stored; defaults to `map_uploads/` beside the database file. Back it up with the database. In Docker it must be on a mounted volume, or maps are lost when the container is replaced.
+- **`STORY_BIBLE_DIR`** — Optional. Where Story Bible files are read from; defaults to `story_bible/` in the repository, with one folder per campaign ID. Edit the `.md` files in any editor. The campaign owner chooses who can read each one on the Story Bible tab. The files are part of the Docker image, so text changes go live with a new image.
 
 The database file (`dm_helper.db`) is excluded from git. Run `npm run init-db` to seed it.
 

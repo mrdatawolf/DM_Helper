@@ -1,0 +1,37 @@
+.tab-btn[hidden] { display: none !important; }
+
+#story-bible-owner { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 16px; }
+#story-bible-owner p { flex-basis: 100%; margin: 0; }
+#story-bible-owner select { margin-left: 6px; padding: 6px 10px; }
+.bible-note { opacity: 0.8; }
+
+.bible-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; }
+#story-bible-list { display: flex; flex-direction: column; gap: 4px; }
+.bible-file {
+    padding: 10px 12px; border: 0; border-left: 3px solid transparent; border-radius: 4px;
+    background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.bible-file:hover { background: rgba(52, 152, 219, 0.1); }
+.bible-file[aria-current] { border-left-color: #3498db; background: rgba(52, 152, 219, 0.14); font-weight: 600; }
+.bible-file small { display: block; margin-top: 2px; font-weight: 400; opacity: 0.75; }
+
+.bible-sharing {
+    display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 20px; padding: 10px 14px;
+    border: 1px solid rgba(127, 127, 127, 0.4); border-radius: 6px;
+}
+.bible-sharing label { cursor: pointer; }
+
+.bible-text { max-width: 75ch; line-height: 1.65; overflow-wrap: break-word; }
+.bible-text h1, .bible-text h2, .bible-text h3, .bible-text h4 { margin: 1.4em 0 0.5em; line-height: 1.25; }
+.bible-text > :first-child { margin-top: 0; }
+.bible-text p, .bible-text ul, .bible-text ol, .bible-text blockquote { margin: 0 0 1em; }
+.bible-text ul, .bible-text ol { padding-left: 1.5em; }
+.bible-text blockquote { padding-left: 1em; border-left: 3px solid rgba(127, 127, 127, 0.5); }
+.bible-text pre { white-space: pre-wrap; }
+.bible-table { margin: 0 0 1em; overflow-x: auto; }
+.bible-table table { border-collapse: collapse; }
+.bible-table th, .bible-table td {
+    padding: 7px 10px; border: 1px solid rgba(127, 127, 127, 0.4); text-align: left; vertical-align: top;
+}
+
+@media (max-width: 800px) { .bible-layout { grid-template-columns: 1fr; } }

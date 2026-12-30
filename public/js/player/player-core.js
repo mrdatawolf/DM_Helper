@@ -9,6 +9,7 @@ import { syncSpoilerButton, loadVisitedShadows } from './player-shadows.js';
 import { syncCreatureSpoilerButton, loadCreatures } from './player-creatures.js';
 import { loadPlayerMaps } from './player-maps.js';
 import { loadStoryTimeline } from './player-session-tracker.js';
+import { loadStoryBible } from '../story-bible/story-bible.js';
 
 // Initialize dashboard
 document.addEventListener('DOMContentLoaded', async () => {
@@ -99,6 +100,8 @@ function switchTab(tabName) {
         loadCreatures();
     } else if (tabName === 'maps') {
         loadPlayerMaps();
+    } else if (tabName === 'story-bible') {
+        loadStoryBible();
     } else if (tabName === 'sessions') {
         loadStoryTimeline();
     }

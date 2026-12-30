@@ -1,4 +1,5 @@
 const amber = require('./amber');
+const { withLocation } = require('../utils/characterLocation');
 
 const universes = new Map([[amber.id, amber]]);
 const universeCharacterFields = new Set([...universes.values()].flatMap(universe => universe.character.fields));
@@ -23,7 +24,7 @@ function stripUniverseCharacterFields(character) {
 }
 
 function hydrateCharacterForCampaign(db, campaignId, character) {
-    const core = stripUniverseCharacterFields(character);
+    const core = withLocation(db, campaignId, stripUniverseCharacterFields(character));
     const universe = getUniverseForCampaign(db, campaignId);
     return universe ? universe.character.hydrate(db, core, universe) : core;
 }

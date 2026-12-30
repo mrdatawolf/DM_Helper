@@ -3,8 +3,8 @@
 Status: Approved
 Approved by: Patrick
 Approved date: 2026-12-23
-Amended: 2026-12-24 by TASK-061 (computed AC; see "Armor class"). The amendment is accepted with that task. Amended: 2026-12-24 by TASK-065 (stored conditions; see "Conditions and ongoing effects"). Amended: 2026-12-24 by TASK-068 (short imprint names in the imprint mastery field).
-Related tasks: TASK-059 (this contract's deliverable); TASK-060 (implements it); TASK-061 (computed AC); TASK-065 (stored conditions); TASK-068 (short imprint names).
+Amended: 2026-12-24 by TASK-061 (computed AC; see "Armor class"). The amendment is accepted with that task. Amended: 2026-12-24 by TASK-065 (stored conditions; see "Conditions and ongoing effects"). Amended: 2026-12-24 by TASK-068 (short imprint names in the imprint mastery field). Amended: 2026-12-29 by TASK-069 (current shadow comes from the campaign link).
+Related tasks: TASK-059 (this contract's deliverable); TASK-060 (implements it); TASK-061 (computed AC); TASK-065 (stored conditions); TASK-068 (short imprint names); TASK-069 (current shadow source).
 Related ADRs: ADR-008.
 Related contracts: CONTRACT-003 (capability profile), CONTRACT-004 (D&D build
 choices), CONTRACT-005 (character wizard).
@@ -49,7 +49,7 @@ on screen and later as a PDF, without guessing.
 
 | Source | What it holds |
 | --- | --- |
-| **Character** | `characters` columns: name, level, species, class_type, subclass, background, languages, experience_points, points_to_next_level, feat_pool, current_shadow_id. |
+| **Character** | `characters` columns: name, level, species, class_type, subclass, background, languages, experience_points, points_to_next_level, feat_pool. |
 | **Profile** | The canonical ability profile (CONTRACT-003). Scores are read through the existing D&D projection (`scoreFromPercentile`). |
 | **Sheet** | The `system:dnd5e` document's fields (migration 014): armor_class, current_hp, max_hp, temp_hit_points, speed, proficiency_bonus, initiative_bonus, hit_dice_total/current, death saves, heroic_inspiration, skill_*/save_* flags, armor/weapon training flags, tools_proficiency, spellcasting_ability, spell slot totals and expended counts, class_features, species_traits, currency. Its arrays: spells, feats, weapons, gear, powers. Its `build` record (CONTRACT-004). |
 | **Content** | The campaign's D&D content pack (TASK-052): classes and level-1 progression, weapons and mastery properties, spells, feats. |
@@ -277,7 +277,7 @@ Liminal rules. It is universe content, not D&D.
 | `argent_refrain` | Universe | None | Blank; ignored for now (decision Q7). |
 | `trump_artist` | Universe | Amber trump_artist, trump_mastery_level | `Yes, mastery <n>` or `No`. |
 | `origin_shadow` | Universe | Amber shadow_origin_id → shadows.name | Name. |
-| `current_shadow` | Universe | Character current_shadow_id → shadows.name | Name. |
+| `current_shadow` | Universe | Campaign link `campaign_characters.current_shadow_id` → shadows.name (TASK-069) | Name. |
 | `imprint_mastery___broken_status` | Universe | Amber broken_imprint and mastery levels | `Broken` when broken_imprint is 1, otherwise the highest imprint mastery, by its short name: `Pattern mastery 1`, `Dream mastery 1` (the Argent Refrain) or `Logrus mastery 1`. An imprint with no type stays `Pattern mastery <n>`. |
 | `current_balance` | Universe | Amber order_chaos_value | The number on the 0 (Chaos) to 100 (Order) track. The printed track is artwork; TASK-060 marks the value on it on screen. |
 | `level_points_(xp)` | Universe | Character experience_points | Number. |
