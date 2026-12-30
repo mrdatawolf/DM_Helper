@@ -152,6 +152,15 @@ header {
     gap: 20px;
 }
 
+.known-shadows-picker {
+    grid-column: 1 / -1;
+    max-width: 320px;
+}
+
+.known-shadows-picker select {
+    width: 100%;
+}
+
 .character-card {
     background: white;
     border-radius: 8px;

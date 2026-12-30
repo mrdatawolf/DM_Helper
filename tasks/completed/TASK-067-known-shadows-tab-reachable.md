@@ -1,7 +1,7 @@
 # TASK-067: Make the Known Shadows tab reachable and reliable for players
 
 Owner role: Implementer
-Assigned agent: openai-coder (Codex CLI); Claude reviews
+Assigned agent: Claude (reassigned by Patrick 2026-12-24, Codex usage limit); Codex reviews
 Proposed by: Claude with Patrick
 Proposed date: 2026-12-24
 Approved by: Patrick
@@ -122,4 +122,38 @@ None.
 
 ## Implementation handoff
 
-Not started.
+Implementer: Claude, 2026-12-24. Independent review: pending (Codex).
+
+### What changed
+
+- `src/routes/shadows.js`: new `GET /api/shadows/character/:characterId/known`.
+  `/visited` returns the same data as before; both share the permission check
+  and query.
+- `public/js/player/player-shadows.js`: the tab has its own selected character
+  and picker, makes one authorised request, drops late responses and offers
+  Try again. "+ Add Known Shadow" is now "Set Home Shadow".
+- `player-core.js`, `player-dashboard.html` and `player-dashboard.css`: opening
+  the tab prefers the open character, neutral first text, picker layout.
+- `tests/known-shadows.test.js`: 12 API and jsdom tests.
+
+### Validated
+
+- Full `npm test`: 442 passing (includes TASK-068).
+- Edge (headless), on a scratch copy of the local database at 1300px and 390px:
+  the tab with and without the login cookie, switching character by keyboard,
+  a current shadow without a home, setting a home, and reopening after closing
+  a sheet.
+- Not tried in Edge: Try again, spoiler covers, creating a new shadow as home,
+  and reopening after the edit form. The edit form clears the same state as the
+  sheet. Creating a new shadow as home has no automated test either.
+
+### Decisions and risks
+
+- The last chosen character is remembered per user in the browser. An id that is
+  not one of the player's characters in this campaign is ignored.
+- The current location is `characters.current_shadow_id`, the field the DM's edit
+  form saves. `campaign_characters` has a second copy that no route updates, and
+  the character list in `GET /api/shadows/:id` reads that one (no page shows it).
+  This was already so, is out of scope, and is written up as TASK-069.
+- In a campaign without a universe, a home shadow cannot be saved, so Set Home
+  Shadow shows an error there. It did before too.

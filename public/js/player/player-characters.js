@@ -1,11 +1,18 @@
 // player-characters.js — split from player-dashboard.js (behavior unchanged)
 import { state } from './player-state.js';
-import { imprintLabel, switchTab } from './player-core.js';
+import '../imprint-labels.js';
+import { switchTab } from './player-core.js';
 import { loadCharacterClaims } from './player-claims.js';
 import { renderFamiliarsSection } from './player-familiars.js';
 import { renderGearSection, renderPowersSection } from './player-gear-powers.js';
 import { bindDndCharacterSheet, renderDndCharacterSheet } from './player-character-sheet.js';
 import { showModal } from './player-modal-utils.js';
+
+/** The character's Pattern imprint by its short name, with the full name as a tooltip. */
+function patternLabel(character) {
+    const imprint = ImprintLabels.patternImprint(character);
+    return imprint ? `<span title="${imprint.title}">${imprint.label}</span>` : 'None';
+}
 
 // Load user's characters
 async function loadCharacters() {
@@ -54,7 +61,7 @@ async function loadCharacters() {
                         </div>
                         <div class="stat-item">
                             <div class="stat-label">Pattern</div>
-                            <div class="stat-value">${imprintLabel(char.pattern_imprint)}</div>
+                            <div class="stat-value">${patternLabel(char)}</div>
                         </div>
                     </div>
                 </div>
@@ -165,10 +172,10 @@ async function displayCharacterSheet(character) {
                     </div>
                 </div>
                 <div class="stat-display">
-                    <strong>Pattern Imprint:</strong> ${imprintLabel(character.pattern_imprint)}
+                    <strong>Pattern Imprint:</strong> ${patternLabel(character)}
                 </div>
                 <div class="stat-display">
-                    <strong>Logrus Imprint:</strong> ${imprintLabel(character.logrus_imprint)}
+                    <strong>Logrus Imprint:</strong> ${character.logrus_imprint ? 'Logrus' : 'None'}
                 </div>
                 <div class="stat-display">
                     <strong>Blood Purity:</strong> ${escHtml(character.blood_purity) || 'None'}

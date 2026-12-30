@@ -3,8 +3,8 @@
 Status: Approved
 Approved by: Patrick
 Approved date: 2026-12-23
-Amended: 2026-12-24 by TASK-061 (computed AC; see "Armor class"). The amendment is accepted with that task. Amended: 2026-12-24 by TASK-065 (stored conditions; see "Conditions and ongoing effects").
-Related tasks: TASK-059 (this contract's deliverable); TASK-060 (implements it); TASK-061 (computed AC); TASK-065 (stored conditions).
+Amended: 2026-12-24 by TASK-061 (computed AC; see "Armor class"). The amendment is accepted with that task. Amended: 2026-12-24 by TASK-065 (stored conditions; see "Conditions and ongoing effects"). Amended: 2026-12-24 by TASK-068 (short imprint names in the imprint mastery field).
+Related tasks: TASK-059 (this contract's deliverable); TASK-060 (implements it); TASK-061 (computed AC); TASK-065 (stored conditions); TASK-068 (short imprint names).
 Related ADRs: ADR-008.
 Related contracts: CONTRACT-003 (capability profile), CONTRACT-004 (D&D build
 choices), CONTRACT-005 (character wizard).
@@ -278,7 +278,7 @@ Liminal rules. It is universe content, not D&D.
 | `trump_artist` | Universe | Amber trump_artist, trump_mastery_level | `Yes, mastery <n>` or `No`. |
 | `origin_shadow` | Universe | Amber shadow_origin_id → shadows.name | Name. |
 | `current_shadow` | Universe | Character current_shadow_id → shadows.name | Name. |
-| `imprint_mastery___broken_status` | Universe | Amber broken_imprint and mastery levels | `Broken` when broken_imprint is 1, otherwise the highest imprint mastery, for example `Pattern mastery 1`. |
+| `imprint_mastery___broken_status` | Universe | Amber broken_imprint and mastery levels | `Broken` when broken_imprint is 1, otherwise the highest imprint mastery, by its short name: `Pattern mastery 1`, `Dream mastery 1` (the Argent Refrain) or `Logrus mastery 1`. An imprint with no type stays `Pattern mastery <n>`. |
 | `current_balance` | Universe | Amber order_chaos_value | The number on the 0 (Chaos) to 100 (Order) track. The printed track is artwork; TASK-060 marks the value on it on screen. |
 | `level_points_(xp)` | Universe | Character experience_points | Number. |
 | `next_level_target` | Universe | Character points_to_next_level | Number, as stored. How the target is worked out is decided later (decision Q8). |

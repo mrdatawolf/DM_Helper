@@ -3,6 +3,7 @@ import { state, API_BASE } from './dm-state.js';
 import { patternInfluenceLabel, shadowBalanceBar, shadowBarClass, shadowBarLabel } from './dm-primal-patterns.js';
 import { updateJournalFilter } from './dm-journal.js';
 import { renderCreatureCard, shadowInfluenceCardStyle } from './dm-creature-card.js';
+import { patternBadge } from './dm-imprint-fields.js';
 import { closeModal, showModal } from './dm-modal-utils.js';
 
 // Characters
@@ -72,7 +73,7 @@ function renderCharacters() {
                 <span class="card-label" style="white-space:nowrap;margin-right:8px">Order/Chaos:</span>
                 <div class="balance-bar" style="background:linear-gradient(90deg,#3498db ${char.order_chaos_value}%,#e74c3c ${char.order_chaos_value}%)"></div>
             </div>
-            ${char.pattern_imprint ? '<span class="badge badge-pattern">Pattern</span>' : ''}
+            ${patternBadge(char)}
             ${char.logrus_imprint ? '<span class="badge badge-logrus">Logrus</span>' : ''}
             ${char.trump_artist ? '<span class="badge">Trump Artist</span>' : ''}
             <div style="margin-top: 15px;">

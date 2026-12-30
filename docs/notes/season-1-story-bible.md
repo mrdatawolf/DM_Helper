@@ -32,7 +32,7 @@ The items that most directly affect Corwin's play, with where to find them:
 4. The whole party is his family, and none of them knows it (section 6):
    - Lilly is of his bloodline.
    - Shorven is his grandson, Merlin's secret son.
-   - Wertycus is his grand-nephew, Fiona's grandson.
+   - Wertycus is his nephew, Fiona's son.
 5. The magic users who destroyed Shelvar answer to Dara, or one of her heirs.
    (Section 6)
 6. His travels with the party are how they start to learn what the sap really
@@ -262,7 +262,7 @@ season can turn when someone realises where the seams could lead. **[Idea]**
 |---|---|---|
 | **Lilly Lemondrop** 🌹 | An orphan. Broken Refrain imprint; companion Leluna. Has already shadow-walked through dream without knowing how. **Of Corwin's bloodline**, and does not know it. **[Open 2]** | To help her world heal. |
 | **Shorven** 🌹 | Heir of Shelvar, but secretly Merlin's son, which makes him Corwin's grandson. Primal Pattern tie, with Chaos blood through Merlin. Carries pure sap that seems to lessen or undo the corruption (section 5). **[Open 3]** | To help his world heal. |
-| **Wertycus** 🌹 | Joined last session. Fiona's grandson, sent by her to investigate the magic users. Now remembers only a life on Shadow Earth, at least a very close shadow to the one Corwin lived on. Primal Pattern tie. **[Open 4]** | To understand what happened to them, and to help. |
+| **Wertycus** 🌹 | Joined last session. Fiona's son, sent by her to investigate the magic users. Now remembers only a life on Shadow Earth, at least a very close shadow to the one Corwin lived on. Primal Pattern tie. **[Open 4]** | To understand what happened to them, and to help. |
 
 ### 🌹 Lilly: Corwin's blood **[Decided]**
 
@@ -281,15 +281,15 @@ is Shorven. That makes Shorven Corwin's grandson.
 Merlin is the son of Corwin and Dara, so he carries both Amber and the Courts.
 Through him, Shorven gives the party its Chaos side.
 
-### 🌹 Wertycus: Fiona's grandson **[Decided]**
+### 🌹 Wertycus: Fiona's son **[Decided]**
 
-Wertycus is the grandson of Fiona, Corwin's sister, which makes Wertycus
-Corwin's grand-nephew. Fiona sent Wertycus to learn more about the magic users,
+Wertycus is the son of Fiona, Corwin's sister, which makes Wertycus
+Corwin's nephew. Fiona sent Wertycus to learn more about the magic users,
 because they had found a way into the liminal shadows. This ties to the books,
 where Fiona takes a close interest in Corwin's Pattern and what it does to the
 balance.
 
-Wertycus knows Fiona is their grandmother. But something the magic users did
+Wertycus knows Fiona is their mother. But something the magic users did
 leaves them remembering only a life on Shadow Earth. Getting the rest of their
 memory back is Wertycus's own thread to explore in play.
 
@@ -336,13 +336,13 @@ the Order and Chaos conflict the liminal set off. The liminal did not kill
 Shorven's family, but it caused the chain of events that did.
 
 **🌹 Dara and Shorven.** Shorven is Merlin's son, and so Dara's
-great-grandson. If Dara's people destroyed Shelvar, she struck at her own
+grandson. If Dara's people destroyed Shelvar, she struck at her own
 blood. Did she know? **[Open 5]**
 
 ### 🌹 Wertycus's exile **[Decided]**
 
 Wertycus found the magic users while investigating them for Fiona. They could
-not kill Wertycus: killing Fiona's grandson would bring Amber's best sorceress
+not kill Wertycus: killing Fiona's son would bring Amber's best sorceress
 after them. So they did something that left Wertycus remembering only a life on
 Shadow Earth, and moved them to Xan-Time. They already had access to Xan-Time,
 having attacked it, and it puts Wertycus out of Fiona's direct reach.
@@ -406,7 +406,7 @@ uses "magic" is worth exploring.
 - **Lilly** is of his bloodline (section 6). **[Decided, Open 2]**
 - **Shorven** is his grandson, Merlin's secret son (section 6). **[Decided,
   Open 3]**
-- **Wertycus** is his grand-nephew, Fiona's grandson (section 6). Corwin knows
+- **Wertycus** is his nephew, Fiona's son (section 6). Corwin knows
   Wertycus's world is at least a very close shadow to the Shadow Earth he lived
   on. **[Decided]** Wertycus losing their memory echoes Corwin waking with
   amnesia at the start of *Nine Princes in Amber*. **[Idea]**

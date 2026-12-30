@@ -13,6 +13,8 @@
 
     const conversion = () => root.AbilityConversion
         || (typeof require === 'function' ? require('./ability-conversion') : null);
+    const imprintLabels = () => root.ImprintLabels
+        || (typeof require === 'function' ? require('./imprint-labels') : null);
 
     const STATS = [['STR', 'strength'], ['DEX', 'dexterity'], ['CON', 'constitution'],
         ['INT', 'intelligence'], ['WIS', 'wisdom'], ['CHA', 'charisma']];
@@ -444,7 +446,9 @@
             fields.trump_artist = num(character.trump_artist) ? `Yes, mastery ${num(character.trump_mastery_level) ?? 0}` : 'No';
             fields.origin_shadow = text(character.shadow_origin_name);
             fields.current_shadow = text(character.current_shadow_name);
-            const masteries = [['Pattern', character.pattern_imprint, character.pattern_mastery_level],
+            // An imprint with no stored type stays "Pattern" here.
+            const isDream = imprintLabels()?.patternImprint(character)?.label === 'Dream';
+            const masteries = [[isDream ? 'Dream' : 'Pattern', character.pattern_imprint, character.pattern_mastery_level],
                 ['Logrus', character.logrus_imprint, character.logrus_mastery_level]]
                 .filter(([, on]) => num(on)).sort((a, b) => (num(b[2]) || 0) - (num(a[2]) || 0));
             fields.imprint_mastery___broken_status = num(character.broken_imprint) ? 'Broken'

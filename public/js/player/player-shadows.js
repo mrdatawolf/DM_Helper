@@ -2,64 +2,102 @@
 // ── Known Shadows ─────────────────────────────────────────────────────────────
 import { state } from './player-state.js';
 
-async function loadVisitedShadows() {
+
+// The tab has its own selected character, so it works with no sheet open.
+let selectedCharacterId = null;
+// Bumped whenever the tab's content is replaced, so slow responses are dropped.
+let viewRequest = 0;
+
+const authHeaders = () => ({ 'Authorization': `Bearer ${localStorage.getItem('token')}` });
+const rememberedKey = () => `knownShadowsCharacter:${state.currentUser?.id ?? ''}`;
+
+/**
+ * The character this tab shows. Opening the tab prefers the character whose
+ * sheet is open; after that the tab's own choice stands, then the last one
+ * chosen on this browser, then the first. Only the player's own characters in
+ * this campaign count, so a stale id is ignored.
+ */
+function resolveSelectedCharacter(opening) {
+    const candidates = [
+        opening ? state.currentCharacter?.id : null,
+        selectedCharacterId,
+        localStorage.getItem(rememberedKey()),
+    ];
+    const owned = id => state.userCharacters.find(character => String(character.id) === String(id));
+    const character = candidates.map(owned).find(Boolean) || state.userCharacters[0] || null;
+    selectedCharacterId = character ? character.id : null;
+    return character;
+}
+
+function selectShadowsCharacter(characterId) {
+    selectedCharacterId = Number(characterId);
+    localStorage.setItem(rememberedKey(), String(selectedCharacterId));
+    return loadVisitedShadows();
+}
+
+function renderCharacterPicker() {
+    if (state.userCharacters.length < 2) return '';
+    const options = state.userCharacters.map(character =>
+        `<option value="${character.id}"${character.id === selectedCharacterId ? ' selected' : ''}>${escHtml(character.name)}</option>`).join('');
+    return `
+        <div class="form-group known-shadows-picker">
+            <label for="known-shadows-character">Character</label>
+            <select id="known-shadows-character" onchange="selectShadowsCharacter(this.value)">${options}</select>
+        </div>`;
+}
+
+// Redraws the tab. The picker is redrawn with it, so keyboard focus is put back.
+function setTabContent(html) {
     const container = document.getElementById('player-shadows-list');
-    if (!state.currentCharacter) {
-        container.innerHTML = '<div class="info-message"><p>Select a character from "My Characters" to see the shadows they have felt.</p></div>';
+    const pickerHadFocus = document.activeElement?.id === 'known-shadows-character';
+    container.innerHTML = renderCharacterPicker() + html;
+    if (pickerHadFocus) document.getElementById('known-shadows-character')?.focus();
+}
+
+async function loadVisitedShadows({ opening = false } = {}) {
+    const request = ++viewRequest;
+    const character = resolveSelectedCharacter(opening);
+    if (!character) {
+        setTabContent('<div class="info-message"><p>You have no characters here yet. Create one in "My Characters" to see the shadows they know.</p></div>');
         return;
     }
-    container.innerHTML = '<div class="loading">Loading shadows…</div>';
+    setTabContent('<div class="loading">Loading shadows…</div>');
     try {
-        const token = localStorage.getItem('token');
-        const fetches = [
-            apiFetch(`/api/shadows/character/${state.currentCharacter.id}/visited`, {
-                headers: { 'Authorization': `Bearer ${token}` }
-            })
-        ];
-        if (state.currentCharacter.shadow_origin_id) {
-            fetches.push(apiFetch(`/api/shadows/${state.currentCharacter.shadow_origin_id}`));
-        }
-        const currentIsDifferent = state.currentCharacter.current_shadow_id &&
-            state.currentCharacter.current_shadow_id !== state.currentCharacter.shadow_origin_id;
-        if (currentIsDifferent) {
-            fetches.push(apiFetch(`/api/shadows/${state.currentCharacter.current_shadow_id}`));
-        }
-        const [visited, originShadow, currentShadow] = await Promise.all(fetches);
-        renderVisitedShadows(visited, originShadow || null, currentShadow || null);
+        const known = await apiFetch(`/api/shadows/character/${character.id}/known`, { headers: authHeaders() });
+        if (request !== viewRequest) return;
+        renderVisitedShadows(known.visited, known.home, known.current);
     } catch (err) {
-        console.error('Error loading visited shadows:', err);
-        container.innerHTML = '<div class="info-message"><p>Could not load shadow data.</p></div>';
+        if (request !== viewRequest) return;
+        console.error('Error loading known shadows:', err);
+        setTabContent(`
+            <div class="info-message">
+                <p>Could not load shadow data.</p>
+                <button class="btn-secondary" onclick="loadVisitedShadows()">Try again</button>
+            </div>`);
     }
 }
 
 function renderVisitedShadows(visited, originShadow, currentShadow) {
-    const container = document.getElementById('player-shadows-list');
     const hasOrigin = !!originShadow;
     const hasCurrent = !!currentShadow;
 
-    const addButton = !hasOrigin ? `
-        <div style="margin-bottom:20px">
-            <button class="btn-secondary" onclick="showAddKnownShadowPanel()">+ Add Known Shadow</button>
+    const homeButton = !hasOrigin ? `
+        <div style="grid-column:1/-1">
+            <button class="btn-secondary" onclick="showSetHomeShadowPanel()">Set Home Shadow</button>
         </div>` : '';
 
     if (!hasOrigin && !hasCurrent && !visited.length) {
-        container.innerHTML = `
-            ${addButton}
-            <div class="info-message"><p>No shadows have left their mark on this character yet. Participate in sessions to begin feeling the worlds you pass through.</p></div>`;
+        setTabContent(`
+            ${homeButton}
+            <div class="info-message"><p>No shadows have left their mark on this character yet. Participate in sessions to begin feeling the worlds you pass through.</p></div>`);
         return;
     }
 
     const originCard = hasOrigin ? renderOriginShadowCard(originShadow) : '';
     const currentCard = hasCurrent ? renderCurrentShadowCard(currentShadow) : '';
 
-    const pinnedIds = new Set([
-        hasOrigin ? originShadow.id : null,
-        hasCurrent ? currentShadow.id : null,
-    ].filter(Boolean));
-
     const showSpoilers = localStorage.getItem('showSpoilers') === 'true';
     const visitedCards = visited
-        .filter(s => !pinnedIds.has(s.id))
         .map(s => {
             const style = visitedShadowCardStyle(s.pattern_influence);
             const infLabel = visitedInfluenceLabel(s.pattern_influence);
@@ -101,7 +139,7 @@ function renderVisitedShadows(visited, originShadow, currentShadow) {
             return card;
         }).join('');
 
-    container.innerHTML = addButton + originCard + currentCard + visitedCards;
+    setTabContent(homeButton + originCard + currentCard + visitedCards);
 }
 
 function renderOriginShadowCard(s) {
@@ -148,19 +186,21 @@ function renderCurrentShadowCard(s) {
     </div>`;
 }
 
-async function showAddKnownShadowPanel() {
+async function showSetHomeShadowPanel() {
+    const request = ++viewRequest;
     const container = document.getElementById('player-shadows-list');
     container.innerHTML = '<div class="loading">Loading shadows…</div>';
     try {
         // Kept on raw fetch rather than apiFetch: a non-ok response here
         // degrades gracefully to an empty option list (panel still
         // renders), a distinct behavior from apiFetch's throw-and-skip.
-        const res = await fetch('/api/shadows');
+        const res = await fetch('/api/shadows', { headers: authHeaders() });
         const allShadows = res.ok ? await res.json() : [];
+        if (request !== viewRequest) return;
         const options = allShadows.map(s => `<option value="${s.id}">${escHtml(s.name)}</option>`).join('');
         container.innerHTML = `
             <div class="add-known-shadow-panel" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:24px;max-width:560px">
-                <h4 style="margin:0 0 16px">Add Known Shadow</h4>
+                <h4 style="margin:0 0 16px">Set Home Shadow</h4>
                 <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:start">
                     <div>
                         <p style="font-size:0.85rem;color:#aaa;margin:0 0 8px">Choose an existing shadow</p>
@@ -168,30 +208,32 @@ async function showAddKnownShadowPanel() {
                             <option value="">— Select Shadow —</option>
                             ${options}
                         </select>
-                        <button class="btn-primary" onclick="addKnownShadow()">Set as Home Shadow</button>
+                        <button class="btn-primary" onclick="setExistingHomeShadow()">Set as Home Shadow</button>
                     </div>
                     <div style="display:flex;align-items:center;justify-content:center;font-size:0.85rem;color:#666;padding-top:28px">or</div>
                     <div>
                         <p style="font-size:0.85rem;color:#aaa;margin:0 0 8px">Name a new shadow</p>
                         <input type="text" id="new-shadow-name" placeholder="Shadow name *" style="width:100%;margin-bottom:8px;box-sizing:border-box">
                         <textarea id="new-shadow-desc" placeholder="Brief description of this world…" rows="3" style="width:100%;margin-bottom:10px;box-sizing:border-box;resize:vertical"></textarea>
-                        <button class="btn-primary" onclick="createAndSetKnownShadow()">Create & Set as Home</button>
+                        <button class="btn-primary" onclick="createAndSetHomeShadow()">Create & Set as Home</button>
                     </div>
                 </div>
                 <button class="btn-secondary" style="margin-top:16px" onclick="loadVisitedShadows()">Cancel</button>
             </div>`;
     } catch (err) {
+        if (request !== viewRequest) return;
         container.innerHTML = '<div class="info-message"><p>Could not load shadows list.</p></div>';
     }
 }
 
-async function addKnownShadow() {
+async function setExistingHomeShadow() {
     const shadowId = document.getElementById('existing-shadow-select').value;
     if (!shadowId) { showToast('Please select a shadow.'); return; }
     await setHomeShadow(parseInt(shadowId, 10));
 }
 
-async function createAndSetKnownShadow() {
+async function createAndSetHomeShadow() {
+    const characterId = selectedCharacterId;
     const name = document.getElementById('new-shadow-name').value.trim();
     if (!name) { showToast('Shadow name is required.'); return; }
     const description = document.getElementById('new-shadow-desc').value.trim();
@@ -202,21 +244,23 @@ async function createAndSetKnownShadow() {
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
             body: JSON.stringify({ name, description })
         });
-        await setHomeShadow(newShadow.id);
+        await setHomeShadow(newShadow.id, characterId);
     } catch (err) {
         showToast(`Failed to create shadow: ${err.message}`);
     }
 }
 
-async function setHomeShadow(shadowId) {
+async function setHomeShadow(shadowId, characterId = selectedCharacterId) {
     const token = localStorage.getItem('token');
     try {
-        await apiFetch(`/api/characters/${state.currentCharacter.id}`, {
+        await apiFetch(`/api/characters/${characterId}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
             body: JSON.stringify({ shadow_origin_id: shadowId })
         });
-        state.currentCharacter = { ...state.currentCharacter, shadow_origin_id: shadowId };
+        if (state.currentCharacter?.id === characterId) {
+            state.currentCharacter = { ...state.currentCharacter, shadow_origin_id: shadowId };
+        }
         await loadVisitedShadows();
     } catch (err) {
         showToast(`Failed to set home shadow: ${err.message}`);
@@ -294,8 +338,8 @@ function visitedBalanceBar(s) {
 
 // Referenced from generated onclick="..." HTML (see ADR-001).
 Object.assign(window, {
-    addKnownShadow, createAndSetKnownShadow, enableSpoilers, loadVisitedShadows,
-    showAddKnownShadowPanel, toggleSpoilers,
+    createAndSetHomeShadow, enableSpoilers, loadVisitedShadows, selectShadowsCharacter,
+    setExistingHomeShadow, showSetHomeShadowPanel, toggleSpoilers,
 });
 
 // Used by other player-*.js modules.

@@ -1,7 +1,7 @@
 # TASK-068: Show whether a character has the Pattern or the Dream imprint
 
 Owner role: Implementer
-Assigned agent: openai-coder (Codex CLI); Claude reviews
+Assigned agent: Claude (reassigned by Patrick 2026-12-24, Codex usage limit); Codex reviews
 Proposed by: Patrick, written up by Claude
 Proposed date: 2026-12-24
 Approved by: Patrick
@@ -107,4 +107,33 @@ None.
 
 ## Implementation handoff
 
-Not started.
+Implementer: Claude, 2026-12-24. Independent review: pending (Codex).
+
+### What changed
+
+- `public/js/imprint-labels.js`: the shared short label, tooltip and badge.
+- `public/js/dm/dm-imprint-fields.js`: the DM badge, the form select, and saving
+  the imprint and type together. Used by the DM list, details, create and edit.
+- `player-characters.js`: the player list and details use the short labels; the
+  old "Yes" helper in `player-core.js` is gone.
+- `dnd5e-sheet-fill.js` and CONTRACT-006: "Dream mastery n", as amended.
+- `public/js/dm/package.json`: marks the folder as ES modules, as the player
+  folder already does, so tests can load the DM pages.
+- `tests/imprint-labels.test.js`: 6 tests covering labels, sheet, forms and API.
+
+### Validated
+
+- Full `npm test`: 442 passing (includes TASK-067).
+- Edge (headless), on a scratch copy of the local database: the DM list and
+  details, setting and clearing a type, saving without changing it, and the
+  result after a reload; the player list and details.
+- Not checked in Edge: the DM create form and the D&D sheet's mastery line. Both
+  have automated tests.
+
+### Deviations and notes
+
+- The Dream badge uses the existing `badge-argent` style, which already has the
+  planned colour, instead of a new `badge-dream`.
+- Both dashboards only have a dark theme, so there was no second theme to check.
+- Older characters can store an imprint as a word such as "Basic". Without a
+  type, a Pattern imprint like that shows "Pattern (type not set)".

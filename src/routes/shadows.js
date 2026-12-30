@@ -6,7 +6,7 @@ const { getDatabase } = require('../database/connection');
 const { authenticate, isDMOrAdmin, requireCampaignMembership } = require('../middleware/auth');
 const { asyncHandler } = require('../middleware/errorHandler');
 const { buildUpdateQuery } = require('../utils/buildUpdateQuery');
-const { getUniverseForCampaign } = require('../universes/registry');
+const { getUniverseForCampaign, hydrateCharacterForCampaign } = require('../universes/registry');
 
 const LORE_DIR = path.join(__dirname, '..', '..', 'Shadow Lore');
 
@@ -42,29 +42,35 @@ router.get('/', asyncHandler((req, res) => {
     res.json(shadows);
 }));
 
-// Shadows a character has visited (player-facing)
-// Only counts completed or in-progress sessions — enough time to truly feel the world.
-router.get('/character/:characterId/visited', asyncHandler((req, res) => {
-    const db = getDatabase();
-    const characterId = parseInt(req.params.characterId, 10);
+// The shadow fields the player-facing cards show.
+const PLAYER_SHADOW_FIELDS = ['id', 'name', 'description', 'order_level', 'chaos_level', 'dream_level',
+    'pattern_influence', 'corruption_status', 'is_starting_shadow', 'is_spoiler'];
+const playerShadowColumns = PLAYER_SHADOW_FIELDS.map(field => `s.${field}`).join(', ');
 
-    // Verify the character belongs to the requesting user
+/** The campaign's character if this user may see its shadows; otherwise sends the error and returns null. */
+function requireViewableCharacter(req, res, db) {
     const character = db.prepare(`
-        SELECT c.id, c.user_id
+        SELECT c.*
         FROM characters c
         JOIN campaign_characters cc ON cc.character_id = c.id
         WHERE c.id = ? AND cc.campaign_id = ?
-    `).get(characterId, req.campaign.id);
-    if (!character) return res.status(404).json({ error: 'Character not found' });
-    if (character.user_id !== req.user.userId && !isDMOrAdmin(req.user)) {
-        return res.status(403).json({ error: 'Access denied' });
+    `).get(parseInt(req.params.characterId, 10), req.campaign.id);
+    if (!character) {
+        res.status(404).json({ error: 'Character not found' });
+        return null;
     }
+    if (character.user_id !== req.user.userId && !isDMOrAdmin(req.user)) {
+        res.status(403).json({ error: 'Access denied' });
+        return null;
+    }
+    return character;
+}
 
-    const visited = db.prepare(`
+// Only counts completed or in-progress sessions — enough time to truly feel the world.
+function visitedShadows(db, characterId, campaignId) {
+    return db.prepare(`
         SELECT
-            s.id, s.name, s.description,
-            s.order_level, s.chaos_level, s.dream_level,
-            s.pattern_influence, s.corruption_status, s.is_starting_shadow, s.is_spoiler,
+            ${playerShadowColumns},
             COUNT(DISTINCT cp.session_id)  AS visit_count,
             MIN(cs.session_date)           AS first_visit_date,
             MAX(cs.session_date)           AS last_visit_date,
@@ -80,9 +86,37 @@ router.get('/character/:characterId/visited', asyncHandler((req, res) => {
           AND cs.session_status IN ('completed', 'in-progress')
         GROUP BY s.id
         ORDER BY MIN(cs.session_date) ASC
-    `).all(characterId, req.campaign.id, req.campaign.id, req.campaign.id);
+    `).all(characterId, campaignId, campaignId, campaignId);
+}
 
-    res.json(visited);
+// Shadows a character has visited (player-facing)
+router.get('/character/:characterId/visited', asyncHandler((req, res) => {
+    const db = getDatabase();
+    const character = requireViewableCharacter(req, res, db);
+    if (!character) return;
+    res.json(visitedShadows(db, character.id, req.campaign.id));
+}));
+
+// Everything the Known Shadows tab shows: home, current location and visited.
+// Each shadow appears once; home wins over current, and both over visited.
+router.get('/character/:characterId/known', asyncHandler((req, res) => {
+    const db = getDatabase();
+    const character = requireViewableCharacter(req, res, db);
+    if (!character) return;
+
+    const find = id => (id == null ? null : db.prepare(
+        `SELECT ${playerShadowColumns} FROM shadows s WHERE s.id = ? AND s.campaign_id = ?`
+    ).get(id, req.campaign.id) || null);
+    // The universe document holds the home shadow; the legacy column can be empty.
+    const { shadow_origin_id: homeId } = hydrateCharacterForCampaign(db, req.campaign.id, character);
+    const home = find(homeId);
+    const here = find(character.current_shadow_id);
+    const current = here && here.id !== home?.id ? here : null;
+    const pinned = [home?.id, current?.id];
+    const visited = visitedShadows(db, character.id, req.campaign.id)
+        .filter(shadow => !pinned.includes(shadow.id));
+
+    res.json({ home, current, visited });
 }));
 
 // Get single shadow by ID

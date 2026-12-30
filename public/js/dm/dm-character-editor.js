@@ -2,6 +2,7 @@ import '../ability-conversion.js';
 import { state, API_BASE } from './dm-state.js';
 import { closeModal, showModal } from './dm-modal-utils.js';
 import { familiarFormFields, familiarPayloadFromForm } from './dm-creature-modals.js';
+import { applyPatternChoice, patternBadge, patternField } from './dm-imprint-fields.js';
 import { loadCharacters } from './dm-lists.js';
 const { scoreFromPercentile, dndModifier } = AbilityConversion;
 // Placeholder functions for view/edit (to be implemented)
@@ -15,7 +16,7 @@ async function viewCharacter(id) {
             .join('');
 
         const badges = [
-            c.pattern_imprint ? '<span class="badge badge-pattern">Pattern</span>' : '',
+            patternBadge(c),
             c.logrus_imprint  ? '<span class="badge badge-logrus">Logrus</span>' : '',
             c.trump_artist    ? '<span class="badge">Trump Artist</span>' : '',
         ].filter(Boolean).join(' ');
@@ -352,12 +353,7 @@ async function editCharacter(id) {
                     <label>Order/Chaos Balance (0=Chaos, 100=Order)</label>
                     <input type="number" name="order_chaos_value" value="${c.order_chaos_value || 50}" min="0" max="100">
                 </div>
-                <div class="form-group">
-                    <label class="checkbox-group">
-                        <input type="checkbox" name="pattern_imprint"${c.pattern_imprint ? ' checked' : ''}>
-                        Has Pattern Imprint
-                    </label>
-                </div>
+                ${patternField(c)}
                 <div class="form-group">
                     <label class="checkbox-group">
                         <input type="checkbox" name="logrus_imprint"${c.logrus_imprint ? ' checked' : ''}>
@@ -387,7 +383,7 @@ async function handleEditCharacter(event, id) {
     const formData = new FormData(event.target);
     const data = Object.fromEntries(formData);
 
-    data.pattern_imprint = formData.has('pattern_imprint') ? 1 : 0;
+    applyPatternChoice(data);
     data.logrus_imprint = formData.has('logrus_imprint') ? 1 : 0;
     data.trump_artist = formData.has('trump_artist') ? 1 : 0;
 

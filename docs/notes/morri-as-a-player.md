@@ -51,7 +51,7 @@ Lilly in Corwin's path.
 If Morrí arranged the group, the magic users' actions served his plan:
 
 - **Shelvar's destruction** is what sent Shorven out into the world.
-- **Wertycus's exile** dropped Fiona's grandson on the exact road where the
+- **Wertycus's exile** dropped Fiona's son on the exact road where the
   others would find them.
 - **The magic users' way into the liminal shadows** is a way into Morrí's own
   realm. Did they find it, or was a door left open for them?
@@ -64,7 +64,7 @@ stays true: Dara's people destroyed Shelvar, not the liminal.
 
 That still gives Shorven reason to hate him if he ever learns it. It also has a
 cruel edge: Shorven is Merlin's son, so Morrí led Dara to strike at her own
-great-grandson's home. Whether Dara knew Shorven was there is bible Open 5.
+grandson's home. Whether Dara knew Shorven was there is bible Open 5.
 
 ### Keeping Shorven from putting it together **[Decided]**
 

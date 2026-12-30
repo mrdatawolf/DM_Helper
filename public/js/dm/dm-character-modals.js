@@ -1,4 +1,5 @@
 import { state, API_BASE } from './dm-state.js';
+import { applyPatternChoice, patternField } from './dm-imprint-fields.js';
 import { loadCharacters } from './dm-lists.js';
 import { closeModal, showModal } from './dm-modal-utils.js';
 // Create Character Modal
@@ -42,12 +43,7 @@ function showCreateCharacterModal() {
                     <input type="number" name="level" value="1" min="1">
                 </div>
             </div>
-            <div class="form-group">
-                <label class="checkbox-group">
-                    <input type="checkbox" name="pattern_imprint">
-                    Has Pattern Imprint
-                </label>
-            </div>
+            ${patternField()}
             <div class="form-group">
                 <label class="checkbox-group">
                     <input type="checkbox" name="logrus_imprint">
@@ -74,8 +70,8 @@ async function createCharacter(event) {
     const formData = new FormData(event.target);
     const data = Object.fromEntries(formData);
 
+    applyPatternChoice(data);
     // Convert checkboxes
-    data.pattern_imprint = formData.has('pattern_imprint') ? 1 : 0;
     data.logrus_imprint = formData.has('logrus_imprint') ? 1 : 0;
     data.trump_artist = formData.has('trump_artist') ? 1 : 0;
 

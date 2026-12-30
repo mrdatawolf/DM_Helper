@@ -10,12 +10,6 @@ import { syncCreatureSpoilerButton, loadCreatures } from './player-creatures.js'
 import { loadPlayerMaps } from './player-maps.js';
 import { loadStoryTimeline } from './player-session-tracker.js';
 
-// Human label for imprint values: 0/1 booleans or legacy strings like "Basic"
-function imprintLabel(v) {
-    if (!v) return 'None';
-    return typeof v === 'string' ? escHtml(v) : 'Yes';
-}
-
 // Initialize dashboard
 document.addEventListener('DOMContentLoaded', async () => {
     // Check authentication - simple check, navigation.js handles validation
@@ -99,7 +93,7 @@ function switchTab(tabName) {
         loadProgress();
     } else if (tabName === 'shadows') {
         syncSpoilerButton();
-        loadVisitedShadows();
+        loadVisitedShadows({ opening: true });
     } else if (tabName === 'creatures') {
         syncCreatureSpoilerButton();
         loadCreatures();
@@ -111,5 +105,5 @@ function switchTab(tabName) {
 }
 
 // Referenced from other player-*.js modules.
-export { switchTab, imprintLabel };
+export { switchTab };
 
